@@ -807,7 +807,7 @@
                 </div>
             </details>
             <div class="p-3 bg-white border-t border-slate-200 flex items-center space-x-2">
-                <input type="text" id="chatInput" placeholder="Ask about courses, fees, admissions or campus services…" class="min-w-0 flex-1 border border-slate-300 rounded-lg px-3 py-2 text-xs sm:text-sm focus:outline-none focus:ring-1 focus:ring-blue-600" onkeypress="handleKeyPress(event)">
+                <input type="text" id="chatInput" placeholder="Ask about Trust mission and values, courses, fees, admissions or campus services…" class="min-w-0 flex-1 border border-slate-300 rounded-lg px-3 py-2 text-xs sm:text-sm focus:outline-none focus:ring-1 focus:ring-blue-600" onkeypress="handleKeyPress(event)">
                 <button id="campusChatMicButton" type="button" onclick="toggleCampusChatListening()" class="shrink-0 rounded-lg border border-slate-300 px-3 py-2 text-slate-700 hover:bg-slate-100" aria-label="Speak to the campus chatbot" aria-pressed="false"><i class="fa-solid fa-microphone"></i></button>
                 <button id="campusChatVoiceToggle" hidden type="button" onclick="toggleCampusChatVoice()" class="shrink-0 rounded-lg border border-slate-300 px-2.5 py-2 text-[10px] font-semibold text-slate-700" aria-label="Turn chatbot voice replies on" aria-pressed="false">Voice off</button>
                 <button onclick="sendMessage()" class="bg-blue-700 hover:bg-blue-800 text-white px-3 py-2 rounded-lg text-sm font-medium transition">
@@ -7120,7 +7120,7 @@ async function requestMentorAppointment(event) {
             let reply;
             if (onLandingPage && !campusKey) {
                 if (/^\s*(hi|hello|hey|good morning|good afternoon|good evening)\b/i.test(englishText)) {
-                    reply = 'Welcome to Ilahia Trust! I’m Ilahia AI, your campus guide. Tell me which institute you’re interested in, or ask about programmes, admissions, fees, facilities, or transport.';
+                    reply = 'Welcome to Ilahia Trust! I’m Ilahia AI, your campus guide. Ask about the Trust’s mission and values, or tell me which institute you’re interested in for programmes, admissions, fees, facilities, or transport.';
                 } else if (/\b(all|every|list|name|which)\b.{0,40}\b(colleges?|institutions?|campuses)\b|\b(colleges?|institutions?|campuses)\b.{0,40}\b(all|every|list|name|trust)\b/i.test(englishText)) {
                     reply = `Ilahia Trust institutions include: ${Object.values(collegeDatabase).map(item => item.name).join('; ')}. Select an institute from the list to see its specific campus details.`;
                 } else {
@@ -7135,7 +7135,8 @@ async function requestMentorAppointment(event) {
                     if (terms.some(term => lower.includes(term))) { reply = response; break; }
                 }
             }
-            const modelReply = onLandingPage && !campusKey ? null : await requestSmartAI('campus', englishText, campusKey || pageCampusKey || 'icet', getCampusChatHistory(messages));
+            const trustKnowledgeQuery = onLandingPage && !campusKey && /\b(?:trust|mission|vision|values|leadership)\b/i.test(englishText);
+            const modelReply = onLandingPage && !campusKey && !trustKnowledgeQuery ? null : await requestSmartAI('campus', englishText, campusKey || pageCampusKey || 'icet', getCampusChatHistory(messages));
             if (contextRevision !== campusChatContextRevision) return;
             if (modelReply) reply = modelReply;
             const bubble = document.createElement('div');
