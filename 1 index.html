@@ -60,6 +60,9 @@
         .trust-leadership-heading { font-family:"Palatino Linotype","Book Antiqua",Georgia,serif; letter-spacing:.035em; text-shadow:0 2px 14px #f6c95735; }
         #trustMascotStage { position:relative; height:12.25rem; overflow:visible; pointer-events:none; }
         #trustMascotMover { position:absolute; z-index:10; left:calc(50% - 2.4rem); bottom:.25rem; translate:none; display:flex; align-items:center; gap:.55rem; width:max-content; max-width:calc(100vw - 1rem); cursor:pointer; touch-action:manipulation; user-select:none; pointer-events:auto; }
+        #trustWelcome #trustMascotStage { width:100%; height:22rem; }
+        #trustWelcome #trustMascotMover { left:50%; bottom:0; transform:translateX(-50%); flex-direction:column; align-items:center; gap:.15rem; }
+        #trustWelcome .mila-animation-stage,#trustWelcome #trustMascotMover.is-sprite-emotion .mila-animation-stage { width:min(9.5rem,38vw); height:18.5rem; }
         #trustMascotMover.is-dragging { cursor:grabbing; }
         #trustMascotMover.is-popping { animation:trust-mascot-pop .82s cubic-bezier(.2,.85,.3,1) both; }
         @keyframes trust-mascot-pop { 0% { opacity:0; transform:translateY(18px) scale(.35) rotate(-10deg); } 70% { opacity:1; transform:translateY(-5px) scale(1.08) rotate(4deg); } 100% { opacity:1; transform:translateY(0) scale(1) rotate(0); } }
@@ -356,10 +359,26 @@
                     </div>
                     <div class="relative mx-auto flex w-full max-w-xs flex-col items-center justify-end md:min-h-[21rem]">
                         <div class="absolute inset-x-3 bottom-2 h-40 rounded-full bg-blue-400/20 blur-3xl" aria-hidden="true"></div>
-                        <button type="button" onclick="openLilyConversation()" aria-label="Chat with Tara, your Ilahia campus companion" class="group relative z-10 flex w-full flex-col items-center rounded-3xl border border-white/10 bg-white/[.06] px-4 pb-4 pt-2 text-center transition hover:border-amber-200/50 hover:bg-white/[.1] focus:outline-none focus:ring-2 focus:ring-amber-200">
-                            <img src="assets/mascots/ilahia-goldhoodie.png" alt="Tara, the Ilahia campus companion" class="h-56 w-full object-contain drop-shadow-[0_18px_22px_rgba(0,0,0,.35)] sm:h-64" loading="eager" decoding="async">
-                            <span class="-mt-1 rounded-2xl border border-amber-200/30 bg-slate-950/70 px-4 py-2.5 shadow-lg"><span class="block text-sm font-extrabold text-white">Hi, I’m Tara!</span><span class="mt-0.5 block text-[10px] text-blue-100 group-hover:text-white">Tap here to chat about campus news and services</span></span>
-                        </button>
+                        <div id="trustMascotStage" aria-label="Tara’s campus conversation greeting">
+                            <div id="trustMascotMover" tabindex="0" role="button" aria-label="Open Tara’s campus chat" title="Open Tara’s campus chat">
+                                <div class="mila-animation-stage" aria-label="Tara, Ilahia campus companion">
+                                    <img class="trust-mascot-character" src="assets/mascots/ilahia-goldhoodie.png" alt="Tara wearing the Ilahia navy and gold hoodie" loading="eager" decoding="async">
+                                    <img class="mila-expression-sprite mila-expression-happy" src="assets/mascots/emotions/mila-happy.webp" alt="" aria-hidden="true" loading="eager" decoding="async">
+                                    <img class="mila-expression-sprite mila-expression-curious" src="assets/mascots/emotions/mila-curious.webp" alt="" aria-hidden="true" loading="eager" decoding="async">
+                                    <img class="mila-expression-sprite mila-expression-sad" src="assets/mascots/emotions/mila-sad.webp" alt="" aria-hidden="true" loading="eager" decoding="async">
+                                    <img class="mila-expression-sprite mila-expression-angry" src="assets/mascots/emotions/mila-angry.webp" alt="" aria-hidden="true" loading="eager" decoding="async">
+                                    <img class="mila-expression-sprite mila-expression-love" src="assets/mascots/emotions/mila-love.webp" alt="" aria-hidden="true" loading="eager" decoding="async">
+                                    <svg class="mila-blink-overlay" viewBox="0 0 684 1508" aria-hidden="true" focusable="false">
+                                      <defs><radialGradient id="mila-blink-skin" cx="44%" cy="35%" r="75%"><stop stop-color="#ffd9c6"/><stop offset=".62" stop-color="#f5b9a5"/><stop offset="1" stop-color="#efa58f"/></radialGradient></defs>
+                                      <path d="M199 277 Q245 240 297 270 Q287 306 250 310 Q214 304 199 277Z" fill="url(#mila-blink-skin)"/>
+                                      <path d="M202 276 Q248 301 294 274" fill="none" stroke="#633a34" stroke-width="5" stroke-linecap="round"/>
+                                      <path d="M344 270 Q389 238 438 266 Q430 301 393 305 Q360 299 344 270Z" fill="url(#mila-blink-skin)"/>
+                                      <path d="M348 269 Q391 296 435 269" fill="none" stroke="#633a34" stroke-width="5" stroke-linecap="round"/>
+                                    </svg>
+                                </div>
+                                <span class="trust-mascot-greeting" aria-live="polite">Hi, I’m Tara! Tap me for campus news and upcoming events.</span>
+                            </div>
+                        </div>
                     </div>
                 </div>
             </section>
@@ -399,26 +418,6 @@
             </aside>
             <section id="trustLeadershipPanel" translate="no" class="notranslate min-w-0 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
                 <div id="trustLeadershipHeader" class="border-b border-slate-200 bg-gradient-to-r from-slate-950 via-blue-950 to-slate-950 px-5 py-3 text-white sm:px-7">
-                    <div id="trustMascotStage" aria-label="Tara’s campus conversation greeting">
-                        <div id="trustMascotMover" tabindex="0" role="button" aria-label="Open Tara’s campus chat" title="Open Tara’s campus chat">
-                            <div class="mila-animation-stage" aria-label="Tara, Ilahia campus companion">
-                                <img class="trust-mascot-character" src="assets/mascots/ilahia-goldhoodie.png" alt="Tara wearing the Ilahia navy and gold hoodie" loading="eager" decoding="async">
-                                <img class="mila-expression-sprite mila-expression-happy" src="assets/mascots/emotions/mila-happy.webp" alt="" aria-hidden="true" loading="eager" decoding="async">
-                                <img class="mila-expression-sprite mila-expression-curious" src="assets/mascots/emotions/mila-curious.webp" alt="" aria-hidden="true" loading="eager" decoding="async">
-                                <img class="mila-expression-sprite mila-expression-sad" src="assets/mascots/emotions/mila-sad.webp" alt="" aria-hidden="true" loading="eager" decoding="async">
-                                <img class="mila-expression-sprite mila-expression-angry" src="assets/mascots/emotions/mila-angry.webp" alt="" aria-hidden="true" loading="eager" decoding="async">
-                                <img class="mila-expression-sprite mila-expression-love" src="assets/mascots/emotions/mila-love.webp" alt="" aria-hidden="true" loading="eager" decoding="async">
-                                <svg class="mila-blink-overlay" viewBox="0 0 684 1508" aria-hidden="true" focusable="false">
-                                  <defs><radialGradient id="mila-blink-skin" cx="44%" cy="35%" r="75%"><stop stop-color="#ffd9c6"/><stop offset=".62" stop-color="#f5b9a5"/><stop offset="1" stop-color="#efa58f"/></radialGradient></defs>
-                                  <path d="M199 277 Q245 240 297 270 Q287 306 250 310 Q214 304 199 277Z" fill="url(#mila-blink-skin)"/>
-                                  <path d="M202 276 Q248 301 294 274" fill="none" stroke="#633a34" stroke-width="5" stroke-linecap="round"/>
-                                  <path d="M344 270 Q389 238 438 266 Q430 301 393 305 Q360 299 344 270Z" fill="url(#mila-blink-skin)"/>
-                                  <path d="M348 269 Q391 296 435 269" fill="none" stroke="#633a34" stroke-width="5" stroke-linecap="round"/>
-                                </svg>
-                            </div>
-                            <span class="trust-mascot-greeting" aria-live="polite">Hi, I’m Tara! Tap me for campus news and upcoming events.</span>
-                        </div>
-                    </div>
                     <h2 class="trust-leadership-heading text-center text-2xl font-bold text-amber-100 sm:text-3xl">Ilahia Trust Leadership</h2>
                 </div>
                 <div class="grid grid-cols-1 gap-3 bg-white p-4 sm:grid-cols-2 lg:grid-cols-3 sm:p-6">
