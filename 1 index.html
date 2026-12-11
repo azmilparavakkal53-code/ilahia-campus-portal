@@ -289,7 +289,12 @@
         @keyframes tara-campus-arrive { 0% { opacity:0; transform:scale(1.08); } 18%,72% { opacity:1; transform:scale(1); } 100% { opacity:.5; transform:scale(1.02); } }
         @keyframes tara-campus-welcome { 0%,10% { opacity:0; transform:translateY(2rem); } 24%,67% { opacity:1; transform:translateY(0); } 100% { opacity:0; transform:translateY(-.5rem); } }
         @media (max-width:600px) { #taraWelcomeIntro .tara-campus-photo { background-position:55% center; } #taraWelcomeIntro .tara-intro-stage img { width:min(12rem,55vw); max-height:52vh; } }
-        @media (prefers-reduced-motion:reduce) { #taraWelcomeIntro.is-playing .tara-campus-photo,#taraWelcomeIntro.is-playing .tara-intro-stage { animation-duration:.2s; } }
+        @media (prefers-reduced-motion:reduce) {
+            #taraWelcomeIntro.is-playing .tara-campus-photo { animation:tara-campus-reduced-photo 3s linear forwards; transform:none; }
+            #taraWelcomeIntro.is-playing .tara-intro-stage { animation:tara-campus-reduced-stage 3s linear forwards; transform:none; }
+            @keyframes tara-campus-reduced-photo { 0%,10% { opacity:0; } 20%,75% { opacity:1; } 100% { opacity:0; } }
+            @keyframes tara-campus-reduced-stage { 0%,16% { opacity:0; } 30%,76% { opacity:1; } 100% { opacity:0; } }
+        }
 </style>
 
 
