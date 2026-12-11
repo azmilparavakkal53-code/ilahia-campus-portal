@@ -273,9 +273,33 @@
         @keyframes mila-both-blink { 0%,91%,100%{opacity:0} 94%,97%{opacity:1} }
 
 </style>
+<style>
+        #taraCurtainIntro { position:fixed; inset:0; z-index:50000; display:grid; place-items:center; overflow:hidden; background:radial-gradient(ellipse at center,#17366b 0%,#061534 72%); color:#fff; }
+        #taraCurtainIntro[hidden] { display:none; }
+        #taraCurtainIntro .tara-curtain { position:absolute; inset:0 auto 0 0; z-index:2; width:51%; background:repeating-linear-gradient(90deg,#831d32 0,#a52b43 8%,#741a31 16%,#a52b43 24%,#68172b 32%); box-shadow:inset -14px 0 28px #310c1c70,inset 0 0 0 3px #e7ad3a; transform:translateX(0); }
+        #taraCurtainIntro .tara-curtain.is-right { inset:0 0 0 auto; transform:translateX(0); }
+        #taraCurtainIntro.is-playing .tara-curtain.is-left { animation:tara-curtain-left 3.8s cubic-bezier(.7,0,.2,1) forwards; }
+        #taraCurtainIntro.is-playing .tara-curtain.is-right { animation:tara-curtain-right 3.8s cubic-bezier(.7,0,.2,1) forwards; }
+        #taraCurtainIntro .tara-intro-stage { position:relative; z-index:3; display:flex; flex-direction:column; align-items:center; gap:.75rem; padding:1rem; text-align:center; opacity:0; transform:translateY(2rem) scale(.82); }
+        #taraCurtainIntro.is-playing .tara-intro-stage { animation:tara-intro-pop 3.8s ease forwards; }
+        #taraCurtainIntro .tara-intro-stage img { width:min(14rem,48vw); max-height:58vh; object-fit:contain; filter:drop-shadow(0 12px 24px #0009); }
+        #taraCurtainIntro .tara-intro-message { max-width:22rem; border:1px solid #f5d77b80; border-radius:1rem; background:#061534eF; padding:.7rem 1rem; color:#fff; font-weight:800; box-shadow:0 8px 24px #0005; }
+        #taraCurtainIntro .tara-intro-skip { position:absolute; z-index:5; right:1rem; top:1rem; border:1px solid #fff8; border-radius:.7rem; background:#061534cc; padding:.55rem .8rem; color:#fff; font:700 12px system-ui,sans-serif; }
+        #taraCurtainIntro .tara-intro-skip:focus-visible { outline:3px solid #f5d77b; outline-offset:3px; }
+        @keyframes tara-curtain-left { 0%,42% { transform:translateX(0); } 100% { transform:translateX(-102%); } }
+        @keyframes tara-curtain-right { 0%,42% { transform:translateX(0); } 100% { transform:translateX(102%); } }
+        @keyframes tara-intro-pop { 0%,12% { opacity:0; transform:translateY(2rem) scale(.82); } 23%,62% { opacity:1; transform:translateY(0) scale(1); } 84%,100% { opacity:0; transform:translateY(-.5rem) scale(.96); } }
+        @media (prefers-reduced-motion:reduce) { #taraCurtainIntro.is-playing .tara-curtain,#taraCurtainIntro.is-playing .tara-intro-stage { animation-duration:.2s; } }
+</style>
+
 
         </head>
 <body class="bg-slate-50 text-slate-900 font-sans antialiased">
+    <section id="taraCurtainIntro" role="dialog" aria-modal="true" aria-label="Welcome to Ilahia" aria-describedby="taraIntroMessage">
+        <div class="tara-curtain is-left" aria-hidden="true"></div><div class="tara-curtain is-right" aria-hidden="true"></div>
+        <div class="tara-intro-stage"><img src="/assets/mascots/ilahia-goldhoodie.png" alt="Tara, your Ilahia campus guide"><p id="taraIntroMessage" class="tara-intro-message">Hi, I’m Tara! Welcome to Ilahia. Let’s explore!</p></div>
+        <button type="button" class="tara-intro-skip" onclick="dismissTaraCurtainIntro()">Skip intro</button>
+    </section>
     <div id="lilyLoginGreeting" class="hidden fixed right-3 top-3 z-[30002] flex w-[min(25rem,calc(100vw-1.5rem))] items-start gap-3 rounded-2xl border border-amber-200 bg-white p-3 text-slate-800 shadow-2xl" role="status" aria-live="polite">
         <span class="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-amber-100 text-2xl" aria-hidden="true">🌼</span>
         <p id="lilyLoginGreetingText" class="m-0 flex-1 text-xs font-semibold leading-relaxed"></p>
@@ -359,8 +383,7 @@
                         <h1 id="trustWelcomeTitle" class="mt-4 max-w-3xl text-3xl font-black leading-tight tracking-tight text-white sm:text-4xl lg:text-5xl">Learning shaped by trust.<br class="hidden sm:block"> Leadership guided by service.</h1>
                         <p class="mt-4 max-w-2xl text-sm leading-relaxed text-blue-100 sm:text-base">Explore the Ilahia story, learn about our purpose and values, and meet the people guiding our schools and colleges.</p>
                         <div class="mt-6 flex flex-wrap gap-3">
-                            <a href="#trustInstitutes" class="inline-flex items-center gap-2 rounded-xl bg-blue-600 px-4 py-3 text-xs font-bold text-white shadow-lg shadow-blue-950/30 transition hover:bg-blue-500"><i class="fa-solid fa-compass" aria-hidden="true"></i> Explore institutes</a>
-                            <button type="button" onclick="openInstituteSelector()" class="inline-flex items-center gap-2 rounded-xl border border-amber-300/40 bg-amber-300/10 px-4 py-3 text-xs font-bold text-amber-100 transition hover:bg-amber-300/20" aria-haspopup="dialog" aria-controls="collegeSwitcherPanel"><i class="fa-solid fa-building-columns" aria-hidden="true"></i> Choose a college</button>
+                            <button type="button" onclick="openInstituteSelector()" class="inline-flex items-center gap-2 rounded-xl bg-blue-600 px-4 py-3 text-xs font-bold text-white shadow-lg shadow-blue-950/30 transition hover:bg-blue-500" aria-haspopup="dialog" aria-controls="collegeSwitcherPanel"><i class="fa-solid fa-compass" aria-hidden="true"></i> Explore institutes</button>
                             <a href="#trustLeadershipPanel" class="inline-flex items-center gap-2 rounded-xl border border-white/20 bg-white/5 px-4 py-3 text-xs font-bold text-white transition hover:bg-white/10"><i class="fa-solid fa-people-group" aria-hidden="true"></i> Meet trust leadership</a>
                         </div>
                         <div class="mt-7 grid max-w-2xl grid-cols-1 gap-2 sm:grid-cols-3">
@@ -18629,6 +18652,25 @@ function findAlignmentPattern(matrix, alignmentPatternQuads, topRight, topLeft, 
   document.addEventListener('keydown',function(event){
     if(event.key==='Escape'&&panel&&panel.style.display==='flex')window.closeCanteenBookingPanel();
   });
+})();
+</script>
+<script>
+(function () {
+  const intro = document.getElementById('taraCurtainIntro');
+  if (!intro) return;
+  let finishTimer = 0;
+  const previousOverflow = document.body.style.overflow;
+  window.dismissTaraCurtainIntro = function () {
+    if (intro.hidden) return;
+    window.clearTimeout(finishTimer);
+    intro.hidden = true;
+    intro.classList.remove('is-playing');
+    document.body.style.overflow = previousOverflow;
+  };
+  document.body.style.overflow = 'hidden';
+  requestAnimationFrame(() => intro.classList.add('is-playing'));
+  intro.querySelector('.tara-curtain.is-left')?.addEventListener('animationend', window.dismissTaraCurtainIntro, { once: true });
+  finishTimer = window.setTimeout(window.dismissTaraCurtainIntro, 4400);
 })();
 </script>
 <script src="/assets/campus-escape-room.js"></script>
