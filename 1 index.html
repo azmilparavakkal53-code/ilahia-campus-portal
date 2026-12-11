@@ -360,6 +360,7 @@
                         <p class="mt-4 max-w-2xl text-sm leading-relaxed text-blue-100 sm:text-base">Explore the Ilahia story, learn about our purpose and values, and meet the people guiding our schools and colleges.</p>
                         <div class="mt-6 flex flex-wrap gap-3">
                             <a href="#trustInstitutes" class="inline-flex items-center gap-2 rounded-xl bg-blue-600 px-4 py-3 text-xs font-bold text-white shadow-lg shadow-blue-950/30 transition hover:bg-blue-500"><i class="fa-solid fa-compass" aria-hidden="true"></i> Explore institutes</a>
+                            <button type="button" onclick="openInstituteSelector()" class="inline-flex items-center gap-2 rounded-xl border border-amber-300/40 bg-amber-300/10 px-4 py-3 text-xs font-bold text-amber-100 transition hover:bg-amber-300/20" aria-haspopup="dialog" aria-controls="collegeSwitcherPanel"><i class="fa-solid fa-building-columns" aria-hidden="true"></i> Choose a college</button>
                             <a href="#trustLeadershipPanel" class="inline-flex items-center gap-2 rounded-xl border border-white/20 bg-white/5 px-4 py-3 text-xs font-bold text-white transition hover:bg-white/10"><i class="fa-solid fa-people-group" aria-hidden="true"></i> Meet trust leadership</a>
                         </div>
                         <div class="mt-7 grid max-w-2xl grid-cols-1 gap-2 sm:grid-cols-3">
@@ -409,12 +410,15 @@
             </div></section>
             <aside>
                 <div id="collegeSwitcherBackdrop" hidden onclick="toggleCollegeSwitcher(false)" aria-hidden="true"></div>
-                <div id="collegeSwitcherPanel" aria-hidden="true">
+                <div id="collegeSwitcherPanel" role="dialog" aria-modal="true" aria-labelledby="collegeSwitcherTitle" aria-hidden="true" tabindex="-1">
                     <div class="mb-4 flex items-center justify-between gap-3">
-                        <div><h2 class="mt-1 text-lg font-extrabold text-slate-900">Choose institute</h2></div>
+                        <div><h2 id="collegeSwitcherTitle" class="mt-1 text-lg font-extrabold text-slate-900">Choose institute</h2></div>
                         <button type="button" onclick="toggleCollegeSwitcher(false)" aria-label="Close institute list" class="rounded-lg p-2 text-slate-500 hover:bg-slate-100 hover:text-slate-900"><i class="fa-solid fa-xmark"></i></button>
                     </div>
                     <p class="mb-3 text-xs text-slate-600">Select a campus to open its pages, portals, and map.</p>
+                    <label for="collegeSwitcherSearch" class="sr-only">Search colleges</label>
+                    <input id="collegeSwitcherSearch" type="search" oninput="filterCollegeSwitcher(this.value)" placeholder="Search colleges…" autocomplete="off" class="mb-2 w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-xs outline-none focus:border-blue-600 focus:ring-2 focus:ring-blue-100">
+                    <p id="collegeSwitcherSearchStatus" class="mb-2 text-[10px] text-slate-500" aria-live="polite">8 institutes available</p>
                 <div class="grid grid-cols-1 gap-2">
                 <button onclick="navigateCollegePage('icet')" id="btn-icet" class="college-tab-btn rounded-lg bg-slate-800 px-3 py-3 text-left text-xs sm:text-sm font-medium text-slate-100 hover:bg-blue-800 transition"><i class="fa-solid fa-graduation-cap mr-2 text-blue-300"></i>Ilahia College of Engineering &amp; Technology</button>
                 <button onclick="navigateCollegePage('arts')" id="btn-arts" class="college-tab-btn rounded-lg bg-slate-800 px-3 py-3 text-left text-xs sm:text-sm font-medium text-slate-100 hover:bg-blue-800 transition"><i class="fa-solid fa-book-open-reader mr-2 text-blue-300"></i>Ilahia College of Arts &amp; Science</button>
@@ -842,7 +846,7 @@
             </div>
             <div id="chatMessages" class="p-4 h-72 overflow-y-auto space-y-3 bg-slate-50 text-xs sm:text-sm">
                 <div id="chatWelcomeMsg" class="bg-blue-50 text-blue-950 p-3 rounded-xl rounded-tl-none max-w-[85%] border border-blue-100">
-                    Welcome to Ilahia Trust! I’m Ilahia AI, your campus guide. I can help you explore institutes and answer questions about programmes, admissions, fees, facilities, and transport. Ask about any campus in English, Malayalam, Tamil, Arabic, or Hindi.
+                    Welcome to Ilahia Trust! I’m Ilahia AI, your campus guide. Compare institutes and ask about published programmes, admissions, facilities, transport, and portal services in English, Malayalam, Tamil, Arabic, or Hindi. I’ll flag details that aren’t verified and can’t access private student records.
                 </div>
             </div>
             <details id="milaMemoryPanel" class="border-t border-slate-200 bg-white px-3 py-2">
@@ -1002,7 +1006,7 @@
         </div>
         <!-- View 4: Student Dashboard (Includes Dedicated ClassBot & Online Fee Payment System) -->
         <div id="studentDashboardCard" class="bg-white rounded-2xl max-w-4xl w-full max-h-[90vh] shadow-2xl hidden flex flex-col overflow-hidden border border-slate-200 relative">
-            <div class="bg-blue-900 text-white px-6 py-4 flex justify-between items-center">
+            <div class="bg-blue-900 text-white px-4 py-4 flex flex-wrap justify-between items-center gap-3 sm:px-6">
                 <div class="flex items-center space-x-3">
                     <div class="bg-blue-700 p-2 rounded-lg text-white">
                         <i class="fa-solid fa-user-graduate"></i>
@@ -1012,7 +1016,7 @@
                         <p id="studentDashboardWelcome" class="text-xs text-blue-200">Student portal</p>
                     </div>
                 </div>
-                <div class="flex items-center gap-3">
+                <div class="flex flex-wrap items-center justify-end gap-2">
                     <button onclick="openStudentDigitalId()" class="rounded-lg bg-blue-700 px-3 py-2 text-xs font-bold text-white hover:bg-blue-600" aria-label="Open my digital student ID" title="My digital student ID"><i class="fa-solid fa-id-card sm:mr-1"></i><span class="hidden sm:inline">Digital ID</span></button>
                     <button id="studentCampusHubButton" onclick="openStudentCampusHub()" class="rounded-lg bg-emerald-600 px-3 py-2 text-xs font-bold text-white hover:bg-emerald-500" aria-label="Open Campus Hub"><i class="fa-solid fa-compass mr-1"></i>Campus Hub</button>
                     <button id="studentSkillLearnerButton" onclick="openStudentSkillLearner()" class="hidden rounded-lg bg-violet-600 px-3 py-2 text-xs font-bold text-white hover:bg-violet-500" aria-label="Open Skill Learner"><i class="fa-solid fa-lightbulb mr-1"></i>Skill Learner</button>
@@ -1369,7 +1373,7 @@
                     </div>
                     <div id="studentChatMessages" class="p-3 h-60 overflow-y-auto space-y-2.5 bg-slate-100/60 text-xs">
                         <div id="studentChatWelcome" class="bg-white text-slate-900 p-2.5 rounded-xl rounded-tl-none max-w-[85%] border border-slate-200 shadow-xs">
-                            Hi! I'm ClassBot. Ask about your syllabus, timetable, subjects, assignments, exam preparation, attendance, or marks. Never send sign-in details here.
+                            Hi! I'm ClassBot. I can explain concepts step by step, show worked examples, help outline assignments, and plan revision using shared academic notes. Ask about your syllabus or timetable; check the portal for official personal marks and attendance. Never send sign-in details.
                         </div>
                     </div>
                     <div class="p-2.5 bg-white border-t border-slate-200 flex items-center space-x-2">
@@ -1676,7 +1680,7 @@
                     </div>
                     <div id="teacherChatMessages" class="p-3 h-60 overflow-y-auto space-y-2.5 bg-slate-100/60 text-xs">
                         <div id="teacherChatWelcome" class="bg-white text-slate-900 p-2.5 rounded-xl rounded-tl-none max-w-[85%] border border-slate-200 shadow-xs">
-                            Hi! I'm FacultyBot. Ask about syllabus planning, lesson outlines, assessments, practical activities, or shared academic notes. Never send sign-in details here.
+                            Hi! I'm FacultyBot. I can draft lesson plans, worksheets, practical activities, assessments, rubrics, and student-support ideas from shared academic notes. Include the subject, learner level, duration, and objective; verify drafts against your syllabus and local safety rules. Never send sign-in details or identifiable student records.
                         </div>
                     </div>
                     <div class="p-2.5 bg-white border-t border-slate-200 flex items-center space-x-2">
@@ -2971,7 +2975,7 @@
 
         document.addEventListener('keydown', event => {
             if (event.key === 'Escape' && document.getElementById('campus-navigation')?.classList.contains('campus-map-overlay-active')) closeCampusMapPage();
-            if (event.key === 'Escape' && document.getElementById('collegeSwitcherToggle')?.getAttribute('aria-expanded') === 'true') toggleCollegeSwitcher(false);
+            if (event.key === 'Escape' && document.getElementById('collegeSwitcherPanel')?.classList.contains('is-open')) toggleCollegeSwitcher(false);
         });
         let currentSessionCampusKey = '';
         let portalCampusAccounts = {};
@@ -5561,13 +5565,31 @@ async function requestMentorAppointment(event) {
             const toggle = document.getElementById('collegeSwitcherToggle');
             const chevron = document.getElementById('collegeSwitcherChevron');
             const backdrop = document.getElementById('collegeSwitcherBackdrop');
-            if (!panel || !toggle) return;
-            const open = typeof forceOpen === 'boolean' ? forceOpen : toggle.getAttribute('aria-expanded') !== 'true';
-            toggle.setAttribute('aria-expanded', String(open));
+            if (!panel) return;
+            const open = typeof forceOpen === 'boolean' ? forceOpen : !panel.classList.contains('is-open');
+            if (toggle) toggle.setAttribute('aria-expanded', String(open));
             panel.setAttribute('aria-hidden', String(!open));
             panel.classList.toggle('is-open', open);
             if (backdrop) backdrop.hidden = !open;
             if (chevron) chevron.classList.toggle('rotate-180', open);
+            if (open) {
+                const search = document.getElementById('collegeSwitcherSearch');
+                if (search) { search.value = ''; filterCollegeSwitcher(''); search.focus({ preventScroll: true }); }
+            }
+            else document.querySelector('[aria-controls="collegeSwitcherPanel"]')?.focus({ preventScroll: true });
+        }
+
+        function filterCollegeSwitcher(query = '') {
+            const normalized = String(query).trim().toLocaleLowerCase();
+            const buttons = [...document.querySelectorAll('#collegeSwitcherPanel .college-tab-btn')];
+            let visible = 0;
+            buttons.forEach(button => {
+                const matches = button.textContent.toLocaleLowerCase().includes(normalized);
+                button.hidden = !matches;
+                if (matches) visible++;
+            });
+            const status = document.getElementById('collegeSwitcherSearchStatus');
+            if (status) status.textContent = visible ? `${visible} institute${visible === 1 ? '' : 's'} available` : 'No institutes match that search.';
         }
 
         function returnToInstituteLanding() {
@@ -6717,8 +6739,8 @@ async function requestMentorAppointment(event) {
             if (!target) return;
             const campusName = collegeDatabase[currentSessionCampusKey]?.shortName || 'your institute';
             const greeting = isStudent
-                ? `Welcome, ${displayName}! I'm ClassBot for ${campusName}. I can help with syllabus topics, assignments, revision, and study questions. Please don't share passwords or sign-in details.`
-                : `Welcome, ${displayName}! I'm FacultyBot for ${campusName}. I can help with lesson planning, assessments, worksheets, practical activities, and shared academic notes. Please don't share passwords or sign-in details.`;
+                ? `Welcome, ${displayName}! I'm ClassBot for ${campusName}. I can explain concepts with worked examples, outline assignments, and plan revision using shared notes. The portal has your official attendance and marks. Don't share passwords or sign-in details.`
+                : `Welcome, ${displayName}! I'm FacultyBot for ${campusName}. I can draft lesson plans, worksheets, practicals, assessments, rubrics, and student-support ideas. Share subject, level, duration, and objective; verify drafts against your syllabus and local safety rules. Don't share student records or sign-in details.`;
             target.textContent = greeting;
             // Begin this login's in-page conversation with a name-aware greeting.
             // The name stays in browser memory and is never sent to the knowledge API.
@@ -7188,10 +7210,13 @@ async function requestMentorAppointment(event) {
         function handleKeyPress(event) {
             if (event.key === 'Enter') sendMessage();
         }
-        async function appendChatReply(inputText, messages, styleClass, entries, fallback, rules, pageCampusKey = currentActiveKey, milaContext = null) {
+        async function appendChatReply(inputText, messages, styleClass, entries, fallback, rules, pageCampusKey = currentActiveKey, milaContextPromise = Promise.resolve(null), pendingBubble = null, conversation = []) {
             const contextRevision = campusChatContextRevision;
-            const englishText = currentLang === 'en' ? inputText : await translateText(inputText, 'en', currentLang);
+            const englishText = currentLang === 'en' ? inputText : await Promise.race([translateText(inputText, 'en', currentLang), new Promise(resolve => setTimeout(() => resolve(inputText), 1500))]);
             if (contextRevision !== campusChatContextRevision) return;
+            const bubble = pendingBubble || document.createElement('div');
+            bubble.className = styleClass;
+            if (!bubble.isConnected) messages.appendChild(bubble);
             const lower = englishText.toLowerCase();
             const onLandingPage = document.getElementById('collegeContent')?.classList.contains('hidden');
             const campusKey = detectCampusInQuestion(englishText, onLandingPage ? null : pageCampusKey);
@@ -7213,16 +7238,19 @@ async function requestMentorAppointment(event) {
                     if (terms.some(term => lower.includes(term))) { reply = response; break; }
                 }
             }
+            reply ||= fallback || 'I can help with campus information and academic services. Tell me the institute and feature you want to know about.';
+            const renderAnswer = async value => {
+                let display = value;
+                if (currentLang !== 'en') display = await Promise.race([translateText(value, currentLang, 'en'), new Promise(resolve => setTimeout(() => resolve(value), 1800))]);
+                renderChatReply(bubble, display);
+                messages.scrollTop = messages.scrollHeight;
+            };
+            await renderAnswer(reply);
             const trustKnowledgeQuery = onLandingPage && !campusKey && /\b(?:trust|mission|vision|values|leadership)\b/i.test(englishText);
-            const modelReply = onLandingPage && !campusKey && !trustKnowledgeQuery ? null : await requestSmartAI('campus', englishText, campusKey || pageCampusKey || 'icet', getCampusChatHistory(messages));
+            const modelReply = onLandingPage && !campusKey && !trustKnowledgeQuery ? null : await requestSmartAI('campus', englishText, campusKey || pageCampusKey || 'icet', conversation);
             if (contextRevision !== campusChatContextRevision) return;
-            if (modelReply) reply = modelReply;
-            const bubble = document.createElement('div');
-            bubble.className = styleClass;
-            renderChatReply(bubble, currentLang === 'en' ? reply : await translateText(reply, currentLang, 'en'));
-            messages.appendChild(bubble);
-            messages.scrollTop = messages.scrollHeight;
-            void Promise.resolve(window.MilaCore?.onAssistantReply?.(reply, milaContext)).catch(error => console.warn("Mila response reaction could not finish:", error));
+            if (modelReply) { reply = modelReply; await renderAnswer(reply); }
+            void Promise.resolve(milaContextPromise).then(milaContext => window.MilaCore?.onAssistantReply?.(reply, milaContext)).catch(error => console.warn("Mila response reaction could not finish:", error));
             if (window.campusChatVoiceReplies) window.speakLilyText?.(bubble.textContent, currentLang);
         }
         async function sendMessage() {
@@ -7237,16 +7265,20 @@ async function requestMentorAppointment(event) {
             input.value = '';
             messages.scrollTop = messages.scrollHeight;
             window.resetLilyIdleMood?.();
-            let milaContext = null;
-            try { milaContext = await window.MilaCore?.onVisitorMessage?.(text) || null; } catch (error) { console.warn("Mila reaction could not start:", error); }
+            const conversation = getCampusChatHistory(messages);
+            const assistantBubble = document.createElement('div');
+            assistantBubble.className = 'bg-blue-50 text-blue-950 p-3 rounded-xl rounded-tl-none max-w-[85%] border border-blue-100 text-xs sm:text-sm';
+            assistantBubble.textContent = 'Checking campus information…';
+            messages.appendChild(assistantBubble);
+            const milaContextPromise = Promise.resolve().then(() => window.MilaCore?.onVisitorMessage?.(text)).catch(error => { console.warn("Mila reaction could not start:", error); return null; });
             const pageCampusKey = currentActiveKey;
-            if (!aiKnowledgeDatabaseReady || Date.now() - aiKnowledgeLastLoadedAt > 60000) await loadAIKnowledgeFromDatabase();
+            if (!aiKnowledgeDatabaseReady || Date.now() - aiKnowledgeLastLoadedAt > 60000) void loadAIKnowledgeFromDatabase();
             await appendChatReply(text, messages, 'bg-blue-50 text-blue-950 p-3 rounded-xl rounded-tl-none max-w-[85%] border border-blue-100 text-xs sm:text-sm', aiKnowledgeEntries,
                 'Thank you for your inquiry about Ilahia Trust Institutions. Explore the programs or sign into your portal for details.', [
                     [['fee', 'tuition'], 'I don\'t have a verified fee amount in the selected college records yet.'],
                     [['bus', 'transport', 'route'], 'Verified bus routes and schedules are not in the selected college records yet.'],
                     [['admission', 'seat'], 'I don\'t have a verified current admission date or seat count in the selected college records yet.']
-                ], pageCampusKey, milaContext);
+                ], pageCampusKey, milaContextPromise, assistantBubble, conversation);
         }
         // Shared academic chat support. Keep this local and resilient so chat still
         // replies when the knowledge API or translation service is unavailable.
@@ -7297,6 +7329,9 @@ async function requestMentorAppointment(event) {
             const campusName = collegeDatabase[currentSessionCampusKey]?.shortName || 'your institute';
             const name = currentPortalDisplayName || (role === 'student' ? 'there' : 'there');
             if (/^(hi|hello|hey|good morning|good afternoon|good evening)\b/i.test(q)) return `Hello, ${name}! I'm ${role === 'student' ? 'ClassBot' : 'FacultyBot'} for ${campusName}. What academic topic can I help with?`;
+            if (/\b(what can you do|what are your features|features|capabilities|how can you help)\b/i.test(lower)) return role === 'student'
+                ? 'ClassBot can explain concepts step by step, give worked examples, outline assignments, and build revision plans from shared academic notes. Include your subject and level. It cannot retrieve personal marks or attendance; check the student portal for official records.'
+                : 'FacultyBot can draft lesson plans, worksheets, practical activities, assessments, rubrics, and student-support ideas from shared notes. Include subject, learner level, duration, and objective. Verify drafts against your syllabus and local safety rules; don’t include identifiable student records.';
             const note = findAcademicNote(q, role);
             // Handle task requests before retrieval so a note about a subject cannot
             // replace the requested lesson plan, assessment, or study guidance.
@@ -7357,11 +7392,12 @@ async function requestMentorAppointment(event) {
             messages.appendChild(bubble);
             messages.scrollTop = messages.scrollHeight;
             try {
-                // Wait for the current campus's academic notes so a post-login query
-                // cannot race against the unauthenticated public-page database load.
-                await loadAIKnowledgeFromDatabase();
-                let reply;
-                reply = await requestSmartAI(role, contextualQuery, currentSessionCampusKey);
+                // Refresh notes in the background; the server selects the current
+                // signed-in campus's knowledge for this request.
+                void loadAIKnowledgeFromDatabase();
+                const modelReplyPromise = requestSmartAI(role, contextualQuery, currentSessionCampusKey);
+                let reply = await Promise.race([modelReplyPromise, new Promise(resolve => setTimeout(() => resolve(null), 3200))]);
+                const waitingForModel = !reply;
                 if (!reply && followUp && previousUser && /example/i.test(latest)) {
                     const topic = previousUser.replace(/[?.!]+$/, '');
                     if (/python|program|coding|loop|iteration/i.test(topic)) {
@@ -7388,6 +7424,18 @@ async function requestMentorAppointment(event) {
                 renderChatReply(bubble, reply);
                 memory.push({ role: 'user', text: latest }, { role: 'assistant', text: reply });
                 if (memory.length > 12) memory.splice(0, memory.length - 12);
+                if (waitingForModel) {
+                    const delayedReply = await modelReplyPromise;
+                    if (delayedReply && bubble.isConnected) {
+                        let displayReply = delayedReply;
+                        if (currentLang !== 'en') {
+                            try { displayReply = await Promise.race([translateText(delayedReply, currentLang, 'en'), new Promise(resolve => setTimeout(() => resolve(delayedReply), 1800))]); } catch (_) { }
+                        }
+                        renderChatReply(bubble, displayReply);
+                        const lastAssistant = [...memory].reverse().find(item => item.role === 'assistant');
+                        if (lastAssistant) lastAssistant.text = delayedReply;
+                    }
+                }
             } catch (error) {
                 bubble.textContent = 'I couldn’t prepare that reply just now. Please try again, or ask in a shorter way.';
                 console.error('Academic assistant reply failed:', error);

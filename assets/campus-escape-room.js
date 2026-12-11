@@ -16,8 +16,29 @@
       { prompt: 'Three sensor readings are 16, 20, and 24. What is their mean (average)?', choices: ['18', '20', '22', '24'], answer: 1, hints: ['Add all three readings, then divide by how many there are.', '(16 + 20 + 24) ÷ 3.'], digit: '2' },
       { prompt: 'The greenhouse starts at 18°C and warms by 3°C each hour. What is the temperature after 2 hours?', choices: ['21°C', '23°C', '24°C', '27°C'], answer: 2, hints: ['Find the total increase over two hours.', 'Add 3°C twice to 18°C.'], digit: '5' },
       { prompt: 'A 5-litre tank is 40% used. How much water remains?', choices: ['1 L', '2 L', '3 L', '4 L'], answer: 2, hints: ['If 40% is used, what percentage remains?', '60% of 5 litres is 3 litres.'], digit: '3' }
-    ] }
+    ] },
+    { id: 'number-ninja', title: 'Number Ninja', subject: 'Maths & patterns', icon: 'fa-calculator', story: 'A puzzle bot has scrambled the access code. Spot the patterns and restore its three number keys.', questions: [
+      { prompt: 'What comes next in the sequence 3, 6, 12, 24, …?', choices: ['30', '36', '48', '52'], answer: 2, hints: ['Look at how each number changes to the next.', 'Each number is doubled.'], digit: '4' },
+      { prompt: 'A club has 28 learners. Half join the robotics team. How many learners is that?', choices: ['7', '12', '14', '16'], answer: 2, hints: ['Half means divide by two.', '28 ÷ 2 = ?'], digit: '1' },
+      { prompt: 'A rectangle is 8 cm long and 5 cm wide. What is its perimeter?', choices: ['13 cm', '26 cm', '40 cm', '80 cm'], answer: 1, hints: ['Perimeter adds all four sides.', 'Use 2 × (length + width).'], digit: '6' }
+    ] },
+    { id: 'word-detective', title: 'Word Detective', subject: 'Language & reading', icon: 'fa-magnifying-glass', story: 'Three clues are hidden in the library archive. Use vocabulary and careful reading to unlock the word vault.', questions: [
+      { prompt: 'Which word is closest in meaning to “curious”?', choices: ['Eager to learn', 'Ready to sleep', 'Easy to break', 'Afraid to speak'], answer: 0, hints: ['A curious person wants to find something out.', 'Think of someone asking lots of questions.'], digit: '2' },
+      { prompt: 'Which sentence uses “their” correctly?', choices: ['Their going home now.', 'The books are over their.', 'Their project won first place.', 'Put it over their.'], answer: 2, hints: ['“Their” shows that something belongs to people.', 'Which sentence shows ownership?'], digit: '8' },
+      { prompt: 'A story says, “Mina packed an umbrella and hurried outside as dark clouds gathered.” What is most likely next?', choices: ['It may rain.', 'The sun will set at noon.', 'Mina is going swimming.', 'The clouds will turn into birds.'], answer: 0, hints: ['Look at the umbrella and the dark clouds.', 'What weather do umbrellas help with?'], digit: '3' }
+    ] },
+    { id: 'eco-rescue', title: 'Eco Rescue', subject: 'Environment & science', icon: 'fa-leaf', story: 'Help the campus eco-team protect water and wildlife by solving three practical science clues.', questions: [
+      { prompt: 'Which action usually saves the most water while brushing your teeth?', choices: ['Keep the tap running', 'Turn the tap off while brushing', 'Use a longer rinse', 'Fill a bucket and leave it'], answer: 1, hints: ['Water is not needed while the brush is moving.', 'Stop the flow until rinsing.'], digit: '5' },
+      { prompt: 'A reusable bottle holds 750 ml. How much water do two full bottles hold?', choices: ['750 ml', '1,000 ml', '1,250 ml', '1,500 ml'], answer: 3, hints: ['Two bottles means multiply the amount by two.', '750 + 750 = ?'], digit: '0' },
+      { prompt: 'Which choice best helps a local pollinator garden?', choices: ['Plant native flowers', 'Remove every flowering plant', 'Spray flowers daily with pesticide', 'Cover the soil with plastic'], answer: 0, hints: ['Pollinators need a safe source of nectar.', 'Choose flowers that grow naturally in the area.'], digit: '9' }
+    ] },
+    { id: 'sudoku-starter', title: 'Sudoku Starter', subject: 'Numbers & logic', icon: 'fa-border-all', gameType: 'sudoku', story: 'Fill the 4×4 grid so every row, column and 2×2 box contains the numbers 1 to 4 exactly once.', questions: [] }
   ];
+
+  const sudokuPuzzle = {
+    givens: [1, 0, 0, 4, 0, 4, 1, 0, 2, 0, 4, 0, 0, 3, 0, 1],
+    solution: [1, 2, 3, 4, 3, 4, 1, 2, 2, 1, 4, 3, 4, 3, 2, 1]
+  };
 
   let run = null;
   let timer = 0;
@@ -42,20 +63,20 @@
     const points = missions.reduce((sum, room) => sum + Number(progress.rooms[room.id]?.bestScore || 0), 0);
     const cards = missions.map((room, index) => {
       const record = progress.rooms[room.id] || {};
-      const unlocked = index === 0 || Boolean(progress.rooms[missions[index - 1].id]?.cleared);
-      const tone = ['border-cyan-400/30 bg-cyan-400/10 text-cyan-200', 'border-amber-400/30 bg-amber-400/10 text-amber-200', 'border-emerald-400/30 bg-emerald-400/10 text-emerald-200'][index];
-      return '<article class="flex flex-col rounded-xl border ' + (unlocked ? 'border-slate-700 bg-slate-800' : 'border-slate-800 bg-slate-900/50 opacity-70') + ' p-4"><div class="flex items-start justify-between gap-2"><span class="grid h-10 w-10 place-items-center rounded-xl ' + tone + '"><i class="fa-solid ' + room.icon + ' text-lg" aria-hidden="true"></i></span><span class="rounded-full border px-2 py-1 text-[9px] font-bold ' + (record.cleared ? 'border-emerald-400/40 bg-emerald-400/10 text-emerald-200' : 'border-slate-600 text-slate-300') + '">' + (record.cleared ? 'Room cleared' : 'Room ' + (index + 1)) + '</span></div><h4 class="mt-3 font-extrabold text-white">' + escapeHtml(room.title) + '</h4><p class="mt-1 text-[10px] font-bold uppercase tracking-wider text-amber-200">' + escapeHtml(room.subject) + '</p><p class="mt-2 min-h-12 text-xs leading-relaxed text-slate-300">' + escapeHtml(room.story) + '</p>' + (record.cleared ? '<p class="mt-2 text-[10px] font-bold text-emerald-200">Best score: ' + Number(record.bestScore || 0) + ' · Best time: ' + escapeHtml(record.bestTime || '—') + '</p>' : '<p class="mt-2 text-[10px] text-slate-400">3 puzzles · hints included</p>') + '<div class="mt-auto grid grid-cols-2 gap-2 pt-4"><button type="button" ' + (!unlocked ? 'disabled' : '') + ' onclick="startCampusEscapeRoom(\'' + room.id + '\',false)" class="rounded-lg bg-slate-700 px-2 py-2 text-[10px] font-bold text-white hover:bg-slate-600 disabled:cursor-not-allowed disabled:opacity-50">' + (unlocked ? 'Play relaxed' : 'Locked') + '</button><button type="button" ' + (!unlocked ? 'disabled' : '') + ' onclick="startCampusEscapeRoom(\'' + room.id + '\',true)" class="rounded-lg bg-amber-400 px-2 py-2 text-[10px] font-black text-slate-950 hover:bg-amber-300 disabled:cursor-not-allowed disabled:opacity-50"><i class="fa-solid fa-stopwatch mr-1"></i>3-min challenge</button></div></article>';
+      const unlocked = room.gameType === 'sudoku' || index === 0 || Boolean(progress.rooms[missions[index - 1].id]?.cleared);
+      const tone = ['border-cyan-400/30 bg-cyan-400/10 text-cyan-200', 'border-amber-400/30 bg-amber-400/10 text-amber-200', 'border-emerald-400/30 bg-emerald-400/10 text-emerald-200'][index % 3];
+      return `<article class="flex flex-col rounded-xl border ${unlocked ? 'border-slate-700 bg-slate-800' : 'border-slate-800 bg-slate-900/50 opacity-70'} p-4"><div class="flex items-start justify-between gap-2"><span class="grid h-10 w-10 place-items-center rounded-xl ${tone}"><i class="fa-solid ${room.icon} text-lg" aria-hidden="true"></i></span><span class="rounded-full border px-2 py-1 text-[9px] font-bold ${record.cleared ? 'border-emerald-400/40 bg-emerald-400/10 text-emerald-200' : 'border-slate-600 text-slate-300'}">${record.cleared ? 'Game cleared' : 'Game ' + (index + 1)}</span></div><h4 class="mt-3 font-extrabold text-white">${escapeHtml(room.title)}</h4><p class="mt-1 text-[10px] font-bold uppercase tracking-wider text-amber-200">${escapeHtml(room.subject)}</p><p class="mt-2 min-h-12 text-xs leading-relaxed text-slate-300">${escapeHtml(room.story)}</p>${record.cleared ? '<p class="mt-2 text-[10px] font-bold text-emerald-200">Best score: ' + Number(record.bestScore || 0) + ' · Best time: ' + escapeHtml(record.bestTime || '—') + '</p>' : '<p class="mt-2 text-[10px] text-slate-400">' + (room.gameType === 'sudoku' ? '4×4 Sudoku · hints included' : '3 puzzles · hints included') + '</p>'}<div class="mt-auto grid grid-cols-2 gap-2 pt-4"><button type="button" ${!unlocked ? 'disabled' : ''} onclick="startCampusEscapeRoom('${room.id}',false)" class="rounded-lg bg-slate-700 px-2 py-2 text-[10px] font-bold text-white hover:bg-slate-600 disabled:cursor-not-allowed disabled:opacity-50">${unlocked ? (room.gameType === 'sudoku' ? 'Play Sudoku' : 'Play relaxed') : 'Locked'}</button><button type="button" ${!unlocked ? 'disabled' : ''} onclick="startCampusEscapeRoom('${room.id}',true)" class="rounded-lg bg-amber-400 px-2 py-2 text-[10px] font-black text-slate-950 hover:bg-amber-300 disabled:cursor-not-allowed disabled:opacity-50"><i class="fa-solid fa-stopwatch mr-1"></i>${room.gameType === 'sudoku' ? 'Timed Sudoku' : '3-min challenge'}</button></div></article>`;
     }).join('');
-    root.innerHTML = '<div class="mb-5 flex flex-wrap items-end justify-between gap-3"><div><p class="text-[10px] font-black uppercase tracking-[.2em] text-amber-300">Ilahia Campus Quest</p><h3 class="mt-1 text-lg font-black">Choose a mission</h3><p class="mt-1 text-xs text-slate-300">Solve three clues, collect the code, and unlock the next room.</p></div><div class="rounded-xl border border-amber-300/30 bg-amber-300/10 px-4 py-2 text-right"><span class="block text-[9px] font-bold uppercase tracking-wider text-amber-200">Personal bests</span><strong class="text-xl text-white">' + cleared + ' / ' + missions.length + ' rooms</strong><span class="block text-[10px] text-amber-100">' + points + ' points combined</span></div></div><div class="grid gap-3 md:grid-cols-3">' + cards + '</div><p class="mt-4 rounded-lg border border-slate-700 bg-slate-800/70 p-3 text-[10px] leading-relaxed text-slate-300"><i class="fa-solid fa-shield-halved mr-1 text-amber-300"></i>Play relaxed or try the optional timer. Hints are always available. These scores never affect grades or official records.</p>';
+    root.innerHTML = '<div class="mb-5 flex flex-wrap items-end justify-between gap-3"><div><p class="text-[10px] font-black uppercase tracking-[.2em] text-amber-300">Ilahia Campus Quest</p><h3 class="mt-1 text-lg font-black">Choose a game</h3><p class="mt-1 text-xs text-slate-300">Six mini-games plus Sudoku across computing, maths, science, language and the environment.</p></div><div class="rounded-xl border border-amber-300/30 bg-amber-300/10 px-4 py-2 text-right"><span class="block text-[9px] font-bold uppercase tracking-wider text-amber-200">Personal bests</span><strong class="text-xl text-white">' + cleared + ' / ' + missions.length + ' games</strong><span class="block text-[10px] text-amber-100">' + points + ' points combined</span></div></div><div class="grid gap-3 md:grid-cols-2 xl:grid-cols-3">' + cards + '</div><p class="mt-4 rounded-lg border border-slate-700 bg-slate-800/70 p-3 text-[10px] leading-relaxed text-slate-300"><i class="fa-solid fa-shield-halved mr-1 text-amber-300"></i>Play relaxed or try the optional timer. Hints are always available. These scores never affect grades or official records.</p>';
   }
 
   function startCampusEscapeRoom(id, timed) {
     if (currentSessionRole !== 'student' || !currentSessionUserId) return;
     const index = missions.findIndex(room => room.id === id);
     const progress = loadProgress();
-    if (index < 0 || (index > 0 && !progress.rooms[missions[index - 1].id]?.cleared)) return;
+    if (index < 0 || (!missions[index].gameType && index > 0 && !progress.rooms[missions[index - 1].id]?.cleared)) return;
     stopTimer();
-    run = { id, timed: Boolean(timed), step: 0, score: 0, hints: 0, mistakes: 0, disabled: [], remaining: 180, startedAt: Date.now(), owner: key(), answered: false };
+    run = { id, timed: Boolean(timed), step: 0, score: 0, hints: 0, mistakes: 0, disabled: [], remaining: 180, startedAt: Date.now(), owner: key(), answered: false, sudokuGrid: missions[index].gameType === 'sudoku' ? [...sudokuPuzzle.givens] : null };
     renderPuzzle();
     if (run.timed) startTimer();
   }
@@ -76,13 +97,66 @@
     if (!root || !run) return;
     if (run.owner !== key()) { run = null; renderHome(); return; }
     const room = missions.find(item => item.id === run.id);
+    if (room?.gameType === 'sudoku') { renderSudokuPuzzle(); return; }
     const puzzle = room?.questions[run.step];
     if (!puzzle) return;
     root.innerHTML = '<div class="mb-5 flex flex-wrap items-center justify-between gap-3"><div><button type="button" onclick="quitCampusEscapeRoom()" class="mb-2 text-[10px] font-semibold text-slate-300 hover:text-white"><i class="fa-solid fa-arrow-left mr-1"></i>Mission list</button><p class="text-[9px] font-black uppercase tracking-[.2em] text-amber-300">' + escapeHtml(room.subject) + '</p><h3 class="mt-1 text-xl font-black">' + escapeHtml(room.title) + '</h3></div><div class="flex gap-2"><span class="rounded-lg border border-slate-700 bg-slate-800 px-3 py-2 text-center"><small class="block text-[8px] uppercase text-slate-400">Puzzle</small><strong>' + (run.step + 1) + ' / ' + room.questions.length + '</strong></span>' + (run.timed ? '<span class="rounded-lg border border-rose-300/30 bg-rose-400/10 px-3 py-2 text-center text-rose-100"><small class="block text-[8px] uppercase">Time left</small><strong id="escapeRoomTimer">' + formatTime(run.remaining) + '</strong></span>' : '<span class="rounded-lg border border-cyan-300/30 bg-cyan-400/10 px-3 py-2 text-center text-cyan-100"><small class="block text-[8px] uppercase">Mode</small><strong>Relaxed</strong></span>') + '<span class="rounded-lg border border-amber-300/30 bg-amber-400/10 px-3 py-2 text-center text-amber-100"><small class="block text-[8px] uppercase">Points</small><strong>' + run.score + '</strong></span></div></div><div class="mb-5 flex gap-2" aria-label="Mission progress">' + room.questions.map((_, index) => '<span class="h-1.5 flex-1 rounded-full ' + (index < run.step ? 'bg-emerald-400' : index === run.step ? 'bg-amber-300' : 'bg-slate-700') + '"></span>').join('') + '</div><article class="rounded-2xl border border-slate-700 bg-gradient-to-br from-slate-800 to-slate-900 p-4 sm:p-6"><div class="mb-3 flex items-center gap-2 text-amber-200"><i class="fa-solid fa-lock-open" aria-hidden="true"></i><span class="text-[9px] font-black uppercase tracking-widest">Door ' + (run.step + 1) + ' · Solve to collect its code digit</span></div><h4 class="text-base font-bold leading-relaxed text-white sm:text-lg">' + escapeHtml(puzzle.prompt) + '</h4><div class="mt-4 grid gap-2 sm:grid-cols-2">' + puzzle.choices.map((choice, index) => '<button type="button" ' + (run.disabled.includes(index) || run.answered ? 'disabled' : '') + ' onclick="answerCampusEscapeRoom(' + index + ')" class="rounded-xl border border-slate-600 bg-slate-950/60 px-4 py-3 text-left text-xs font-semibold text-slate-100 transition hover:border-amber-300 hover:bg-slate-800 disabled:cursor-not-allowed disabled:opacity-50">' + escapeHtml(choice) + '</button>').join('') + '</div><div class="mt-4 flex flex-wrap items-center gap-2"><button type="button" onclick="revealCampusEscapeHint()" ' + (run.answered || run.hints >= puzzle.hints.length ? 'disabled' : '') + ' class="rounded-lg border border-amber-300/40 px-3 py-2 text-[10px] font-bold text-amber-100 hover:bg-amber-300/10 disabled:opacity-50"><i class="fa-regular fa-lightbulb mr-1"></i>' + (run.hints >= puzzle.hints.length ? 'All hints used' : 'Hint ' + (run.hints + 1) + ' of ' + puzzle.hints.length) + '</button><span class="text-[9px] text-slate-400">Hints lower this puzzle’s points a little.</span></div><div id="escapeRoomHint" class="mt-2 hidden rounded-lg border border-amber-300/20 bg-amber-300/10 p-3 text-xs text-amber-100"></div><div id="escapeRoomFeedback" class="mt-3" aria-live="polite"></div></article><p class="mt-3 text-[10px] text-slate-400">Back to portal pauses the timer; your current puzzle stays here.</p>';
   }
 
+  function renderSudokuPuzzle() {
+    const root = view();
+    if (!root || !run) return;
+    const cells = run.sudokuGrid.map((value, index) => {
+      const given = sudokuPuzzle.givens[index] !== 0;
+      const row = Math.floor(index / 4), col = index % 4;
+      const borders = (col === 1 ? ' border-r-4 border-r-amber-300' : '') + (row === 1 ? ' border-b-4 border-b-amber-300' : '');
+      return `<input type="text" inputmode="numeric" pattern="[1-4]" maxlength="1" aria-label="Row ${row + 1}, column ${col + 1}" ${given ? 'readonly' : ''} value="${value || ''}" oninput="setCampusSudokuCell(${index},this.value)" class="aspect-square min-w-0 rounded-lg border border-slate-600 bg-slate-950 text-center text-2xl font-black text-white outline-none focus:border-amber-300 focus:ring-2 focus:ring-amber-300/40 read-only:bg-slate-700 read-only:text-amber-200${borders}">`;
+    }).join('');
+    const clock = run.timed ? `<span class="rounded-lg border border-rose-300/30 bg-rose-400/10 px-3 py-2 text-center text-rose-100"><small class="block text-[8px] uppercase">Time left</small><strong id="escapeRoomTimer">${formatTime(run.remaining)}</strong></span>` : '<span class="rounded-lg border border-cyan-300/30 bg-cyan-400/10 px-3 py-2 text-center text-cyan-100"><small class="block text-[8px] uppercase">Mode</small><strong>Relaxed</strong></span>';
+    root.innerHTML = `<div class="mb-5 flex flex-wrap items-center justify-between gap-3"><div><button type="button" onclick="quitCampusEscapeRoom()" class="mb-2 text-[10px] font-semibold text-slate-300 hover:text-white"><i class="fa-solid fa-arrow-left mr-1"></i>Game list</button><p class="text-[9px] font-black uppercase tracking-[.2em] text-amber-300">${escapeHtml(missions.find(item => item.id === run.id)?.subject)}</p><h3 class="mt-1 text-xl font-black">Sudoku Starter</h3></div><div class="flex gap-2">${clock}<span class="rounded-lg border border-amber-300/30 bg-amber-400/10 px-3 py-2 text-center text-amber-100"><small class="block text-[8px] uppercase">Hints used</small><strong>${run.hints}</strong></span></div></div><article class="mx-auto max-w-lg rounded-2xl border border-slate-700 bg-gradient-to-br from-slate-800 to-slate-900 p-4 text-center sm:p-6"><p class="text-xs leading-relaxed text-slate-300">Fill each row, column and 2×2 box with 1–4. The shaded cells are fixed clues.</p><div class="mx-auto mt-5 grid max-w-xs grid-cols-4 gap-1 rounded-xl border-2 border-amber-300 bg-slate-700 p-1" role="group" aria-label="4 by 4 Sudoku grid">${cells}</div><div id="escapeRoomFeedback" class="mt-3 min-h-8 text-xs" aria-live="polite">${run.hintMessage ? `<p class="rounded-lg border border-amber-300/20 bg-amber-300/10 p-2 text-amber-100">${escapeHtml(run.hintMessage)}</p>` : ''}</div><div class="mt-3 flex flex-wrap justify-center gap-2"><button type="button" onclick="revealCampusEscapeHint()" ${run.hints >= 3 ? 'disabled' : ''} class="rounded-lg border border-amber-300/40 px-3 py-2 text-[10px] font-bold text-amber-100 hover:bg-amber-300/10 disabled:opacity-50"><i class="fa-regular fa-lightbulb mr-1"></i>Reveal a hint (${Math.max(0, 3 - run.hints)} left)</button><button type="button" onclick="checkCampusSudoku()" class="rounded-lg bg-emerald-400 px-4 py-2 text-[10px] font-black text-emerald-950 hover:bg-emerald-300">Check Sudoku</button></div></article><p class="mt-3 text-center text-[10px] text-slate-400">Your best score is saved to this student account on this device.</p>`;
+  }
+
+  function setCampusSudokuCell(index, value) {
+    if (!run || run.id !== 'sudoku-starter' || sudokuPuzzle.givens[index]) return;
+    const digit = String(value).replace(/[^1-4]/g, '').slice(-1);
+    run.sudokuGrid[index] = digit ? Number(digit) : 0;
+    run.hintMessage = '';
+  }
+
+  function checkCampusSudoku() {
+    if (!run || run.id !== 'sudoku-starter') return;
+    const grid = run.sudokuGrid;
+    const feedback = document.getElementById('escapeRoomFeedback');
+    if (grid.some(value => !value)) { if (feedback) feedback.textContent = 'Fill every empty cell before checking.'; return; }
+    const groups = [];
+    for (let i = 0; i < 4; i++) {
+      groups.push(grid.slice(i * 4, i * 4 + 4));
+      groups.push([grid[i], grid[i + 4], grid[i + 8], grid[i + 12]]);
+    }
+    for (let boxRow = 0; boxRow < 2; boxRow++) for (let boxCol = 0; boxCol < 2; boxCol++) {
+      groups.push([0, 1, 2, 3].map(offset => grid[(boxRow * 2 + Math.floor(offset / 2)) * 4 + boxCol * 2 + offset % 2]));
+    }
+    if (groups.some(group => new Set(group).size !== 4)) { run.mistakes++; if (feedback) feedback.textContent = 'A row, column or 2×2 box repeats a number. Check the grid and try again.'; return; }
+    if (grid.some((value, index) => value !== sudokuPuzzle.solution[index])) { run.mistakes++; if (feedback) feedback.textContent = 'The grid follows the rules, but one or more numbers conflict with the clues. Keep going!'; return; }
+    finishSudoku();
+  }
+
+  function finishSudoku() {
+    stopTimer();
+    const room = missions.find(item => item.id === run.id);
+    const progress = loadProgress(), previous = progress.rooms[room.id] || {};
+    const bonus = run.timed ? Math.ceil(run.remaining / 6) : 0;
+    const score = Math.max(50, 300 - run.hints * 40 - run.mistakes * 20) + bonus;
+    const elapsed = Math.max(1, run.timed ? 180 - run.remaining : Math.round((Date.now() - run.startedAt) / 1000));
+    const isBest = !previous.cleared || score > Number(previous.bestScore || 0);
+    progress.rooms[room.id] = { cleared: true, bestScore: Math.max(score, Number(previous.bestScore || 0)), bestTime: isBest ? formatTime(elapsed) : previous.bestTime || formatTime(elapsed), completedAt: new Date().toISOString() };
+    saveProgress(progress); run = null;
+    view().innerHTML = `<div class="mx-auto max-w-lg py-8 text-center"><div class="mx-auto grid h-16 w-16 place-items-center rounded-2xl border border-emerald-300/50 bg-emerald-300/10 text-3xl text-emerald-200"><i class="fa-solid fa-check" aria-hidden="true"></i></div><p class="mt-4 text-[10px] font-black uppercase tracking-[.22em] text-emerald-300">Puzzle complete</p><h3 class="mt-1 text-2xl font-black">Sudoku solved!</h3><p class="mt-3 text-2xl font-black text-amber-200">${score} <span class="text-xs">points</span></p><p class="mt-3 rounded-lg border border-slate-700 bg-slate-800 p-3 text-xs text-slate-300">${isBest ? 'New personal best saved!' : `Your best score is ${progress.rooms[room.id].bestScore}.`} ${bonus ? `Includes ${bonus} time bonus points.` : ''}</p><div class="mt-5 flex justify-center gap-2"><button type="button" onclick="renderCampusEscapeRoomHome()" class="rounded-lg bg-amber-400 px-4 py-2.5 text-xs font-black text-slate-950">Game list</button><button type="button" onclick="startCampusEscapeRoom('sudoku-starter',false)" class="rounded-lg border border-slate-600 px-4 py-2.5 text-xs font-bold text-white">Play again</button></div></div>`;
+  }
+
   function answerCampusEscapeRoom(index) {
     if (!run || run.answered) return;
+    if (run.id === 'sudoku-starter') { checkCampusSudoku(); return; }
     const room = missions.find(item => item.id === run.id), puzzle = room?.questions[run.step];
     if (!puzzle || !Number.isInteger(index) || index < 0 || index >= puzzle.choices.length) return;
     if (index !== puzzle.answer) {
@@ -105,6 +179,16 @@
 
   function revealCampusEscapeHint() {
     if (!run || run.answered) return;
+    if (run.id === 'sudoku-starter') {
+      if (run.hints >= 3) return;
+      const empty = run.sudokuGrid.findIndex((value, index) => !value && !sudokuPuzzle.givens[index]);
+      if (empty < 0) return;
+      run.sudokuGrid[empty] = sudokuPuzzle.solution[empty];
+      run.hints++;
+      run.hintMessage = `Hint ${run.hints}: row ${Math.floor(empty / 4) + 1}, column ${(empty % 4) + 1} is ${sudokuPuzzle.solution[empty]}.`;
+      renderSudokuPuzzle();
+      return;
+    }
     const puzzle = missions.find(item => item.id === run.id)?.questions[run.step];
     if (!puzzle || run.hints >= puzzle.hints.length) return;
     const hint = document.getElementById('escapeRoomHint');
@@ -151,6 +235,8 @@
   window.answerCampusEscapeRoom = answerCampusEscapeRoom;
   window.revealCampusEscapeHint = revealCampusEscapeHint;
   window.continueCampusEscapeRoom = continueCampusEscapeRoom;
+  window.setCampusSudokuCell = setCampusSudokuCell;
+  window.checkCampusSudoku = checkCampusSudoku;
   window.quitCampusEscapeRoom = quitCampusEscapeRoom;
   window.renderCampusEscapeRoomHome = renderHome;
 })();
