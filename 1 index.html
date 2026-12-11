@@ -274,31 +274,32 @@
 
 </style>
 <style>
-        #taraCurtainIntro { position:fixed; inset:0; z-index:50000; display:grid; place-items:center; overflow:hidden; background:radial-gradient(ellipse at center,#17366b 0%,#061534 72%); color:#fff; }
-        #taraCurtainIntro[hidden] { display:none; }
-        #taraCurtainIntro .tara-curtain { position:absolute; inset:0 auto 0 0; z-index:2; width:51%; background:repeating-linear-gradient(90deg,#831d32 0,#a52b43 8%,#741a31 16%,#a52b43 24%,#68172b 32%); box-shadow:inset -14px 0 28px #310c1c70,inset 0 0 0 3px #e7ad3a; transform:translateX(0); }
-        #taraCurtainIntro .tara-curtain.is-right { inset:0 0 0 auto; transform:translateX(0); }
-        #taraCurtainIntro.is-playing .tara-curtain.is-left { animation:tara-curtain-left 3.8s cubic-bezier(.7,0,.2,1) forwards; }
-        #taraCurtainIntro.is-playing .tara-curtain.is-right { animation:tara-curtain-right 3.8s cubic-bezier(.7,0,.2,1) forwards; }
-        #taraCurtainIntro .tara-intro-stage { position:relative; z-index:3; display:flex; flex-direction:column; align-items:center; gap:.75rem; padding:1rem; text-align:center; opacity:0; transform:translateY(2rem) scale(.82); }
-        #taraCurtainIntro.is-playing .tara-intro-stage { animation:tara-intro-pop 3.8s ease forwards; }
-        #taraCurtainIntro .tara-intro-stage img { width:min(14rem,48vw); max-height:58vh; object-fit:contain; filter:drop-shadow(0 12px 24px #0009); }
-        #taraCurtainIntro .tara-intro-message { max-width:22rem; border:1px solid #f5d77b80; border-radius:1rem; background:#061534eF; padding:.7rem 1rem; color:#fff; font-weight:800; box-shadow:0 8px 24px #0005; }
-        #taraCurtainIntro .tara-intro-skip { position:absolute; z-index:5; right:1rem; top:1rem; border:1px solid #fff8; border-radius:.7rem; background:#061534cc; padding:.55rem .8rem; color:#fff; font:700 12px system-ui,sans-serif; }
-        #taraCurtainIntro .tara-intro-skip:focus-visible { outline:3px solid #f5d77b; outline-offset:3px; }
-        @keyframes tara-curtain-left { 0%,42% { transform:translateX(0); } 100% { transform:translateX(-102%); } }
-        @keyframes tara-curtain-right { 0%,42% { transform:translateX(0); } 100% { transform:translateX(102%); } }
-        @keyframes tara-intro-pop { 0%,12% { opacity:0; transform:translateY(2rem) scale(.82); } 23%,62% { opacity:1; transform:translateY(0) scale(1); } 84%,100% { opacity:0; transform:translateY(-.5rem) scale(.96); } }
-        @media (prefers-reduced-motion:reduce) { #taraCurtainIntro.is-playing .tara-curtain,#taraCurtainIntro.is-playing .tara-intro-stage { animation-duration:.2s; } }
+        #taraWelcomeIntro { position:fixed; inset:0; z-index:50000; display:grid; place-items:center; overflow:hidden; background:#071a34; color:#fff; }
+        #taraWelcomeIntro[hidden] { display:none; }
+        #taraWelcomeIntro .tara-campus-photo { position:absolute; inset:-3%; background:url('/assets/campuses/ilahia-public-school-hero.jpg') center 48%/cover no-repeat; opacity:0; transform:scale(1.08); }
+        #taraWelcomeIntro.is-playing .tara-campus-photo { animation:tara-campus-arrive 3.8s ease-out forwards; }
+        #taraWelcomeIntro .tara-campus-shade { position:absolute; inset:0; background:linear-gradient(90deg,#061534d9,#06153477 55%,#061534b8),linear-gradient(0deg,#061534b8,transparent 70%); }
+        #taraWelcomeIntro .tara-campus-caption { position:absolute; left:clamp(1rem,5vw,4rem); top:clamp(1rem,5vh,3rem); z-index:2; border:1px solid #f5d77b70; border-radius:999px; background:#061534b8; padding:.55rem .85rem; color:#fff3c5; font:800 10px/1.2 system-ui,sans-serif; letter-spacing:.14em; text-transform:uppercase; }
+        #taraWelcomeIntro .tara-intro-stage { position:relative; z-index:3; display:flex; flex-direction:column; align-items:center; gap:.6rem; padding:1rem; text-align:center; opacity:0; transform:translateY(2rem); }
+        #taraWelcomeIntro.is-playing .tara-intro-stage { animation:tara-campus-welcome 3.8s ease forwards; }
+        #taraWelcomeIntro .tara-intro-stage img { width:min(16rem,49vw); max-height:62vh; object-fit:contain; filter:drop-shadow(0 12px 24px #0009); }
+        #taraWelcomeIntro .tara-intro-message { max-width:23rem; border:1px solid #f5d77b80; border-radius:1rem; background:#061534eF; padding:.75rem 1rem; color:#fff; font-weight:800; box-shadow:0 8px 24px #0005; }
+        #taraWelcomeIntro .tara-intro-skip { position:absolute; z-index:5; right:1rem; top:1rem; border:1px solid #fff8; border-radius:.7rem; background:#061534cc; padding:.55rem .8rem; color:#fff; font:700 12px system-ui,sans-serif; }
+        #taraWelcomeIntro .tara-intro-skip:focus-visible { outline:3px solid #f5d77b; outline-offset:3px; }
+        @keyframes tara-campus-arrive { 0% { opacity:0; transform:scale(1.08); } 18%,72% { opacity:1; transform:scale(1); } 100% { opacity:.5; transform:scale(1.02); } }
+        @keyframes tara-campus-welcome { 0%,10% { opacity:0; transform:translateY(2rem); } 24%,67% { opacity:1; transform:translateY(0); } 100% { opacity:0; transform:translateY(-.5rem); } }
+        @media (max-width:600px) { #taraWelcomeIntro .tara-campus-photo { background-position:55% center; } #taraWelcomeIntro .tara-intro-stage img { width:min(12rem,55vw); max-height:52vh; } }
+        @media (prefers-reduced-motion:reduce) { #taraWelcomeIntro.is-playing .tara-campus-photo,#taraWelcomeIntro.is-playing .tara-intro-stage { animation-duration:.2s; } }
 </style>
 
 
         </head>
 <body class="bg-slate-50 text-slate-900 font-sans antialiased">
-    <section id="taraCurtainIntro" role="dialog" aria-modal="true" aria-label="Welcome to Ilahia" aria-describedby="taraIntroMessage">
-        <div class="tara-curtain is-left" aria-hidden="true"></div><div class="tara-curtain is-right" aria-hidden="true"></div>
+    <section id="taraWelcomeIntro" role="dialog" aria-modal="true" aria-label="Welcome to Ilahia" aria-describedby="taraIntroMessage">
+        <div class="tara-campus-photo" aria-hidden="true"></div><div class="tara-campus-shade" aria-hidden="true"></div>
+        <p class="tara-campus-caption">Ilahia Public School · Muvattupuzha</p>
         <div class="tara-intro-stage"><img src="/assets/mascots/ilahia-goldhoodie.png" alt="Tara, your Ilahia campus guide"><p id="taraIntroMessage" class="tara-intro-message">Hi, I’m Tara! Welcome to Ilahia. Let’s explore!</p></div>
-        <button type="button" class="tara-intro-skip" onclick="dismissTaraCurtainIntro()">Skip intro</button>
+        <button type="button" class="tara-intro-skip" onclick="dismissTaraWelcomeIntro()">Skip intro</button>
     </section>
     <div id="lilyLoginGreeting" class="hidden fixed right-3 top-3 z-[30002] flex w-[min(25rem,calc(100vw-1.5rem))] items-start gap-3 rounded-2xl border border-amber-200 bg-white p-3 text-slate-800 shadow-2xl" role="status" aria-live="polite">
         <span class="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-amber-100 text-2xl" aria-hidden="true">🌼</span>
@@ -18656,11 +18657,11 @@ function findAlignmentPattern(matrix, alignmentPatternQuads, topRight, topLeft, 
 </script>
 <script>
 (function () {
-  const intro = document.getElementById('taraCurtainIntro');
+  const intro = document.getElementById('taraWelcomeIntro');
   if (!intro) return;
   let finishTimer = 0;
   const previousOverflow = document.body.style.overflow;
-  window.dismissTaraCurtainIntro = function () {
+  window.dismissTaraWelcomeIntro = function () {
     if (intro.hidden) return;
     window.clearTimeout(finishTimer);
     intro.hidden = true;
@@ -18669,8 +18670,8 @@ function findAlignmentPattern(matrix, alignmentPatternQuads, topRight, topLeft, 
   };
   document.body.style.overflow = 'hidden';
   requestAnimationFrame(() => intro.classList.add('is-playing'));
-  intro.querySelector('.tara-curtain.is-left')?.addEventListener('animationend', window.dismissTaraCurtainIntro, { once: true });
-  finishTimer = window.setTimeout(window.dismissTaraCurtainIntro, 4400);
+  intro.querySelector('.tara-campus-photo')?.addEventListener('animationend', window.dismissTaraWelcomeIntro, { once: true });
+  finishTimer = window.setTimeout(window.dismissTaraWelcomeIntro, 4400);
 })();
 </script>
 <script src="/assets/campus-escape-room.js"></script>
