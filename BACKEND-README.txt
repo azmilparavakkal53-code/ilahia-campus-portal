@@ -45,6 +45,13 @@ To deploy a demo:
    secret values to GitHub.
 6. Deploy and open the HTTPS URL Render provides.
 
+The Blueprint sets PUBLIC_DEMO_LOGIN_ENABLED=true. This publishes the configured
+student, teacher, and HOD sign-in details to the demo login UI and enables its
+one-click sign-in buttons. Use throwaway demo accounts with sample records only;
+never use real institutional passwords or real student data while this setting
+is enabled. This flag does not expose admin or campus-security credentials;
+those are shared only when their account IDs are explicitly marked as demo.
+
 Campus keys:
 icet, arts, poly, school, iti, law, pharmacy, kmlps
 

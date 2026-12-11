@@ -93,6 +93,7 @@ const OPENAI_MODEL = process.env.OPENAI_MODEL || 'gpt-4.1-mini';
 // Production already binds to all interfaces; override HOST=127.0.0.1 to keep a local-only session.
 const HOST = process.env.HOST || '0.0.0.0';
 const REQUIRE_CONFIGURED_ACCOUNTS = process.env.NODE_ENV === 'production' || process.env.REQUIRE_CONFIGURED_ACCOUNTS === 'true';
+const PUBLIC_DEMO_LOGIN_ENABLED = process.env.PUBLIC_DEMO_LOGIN_ENABLED === 'true';
 function isExplicitDemoAccount(account) { return /(?:^|[-_])DEMO(?:[-_]|$)/i.test(String(account?.[0] || '')); }
 const TEACHER_ID = process.env.TEACHER_ID || 'FAC-CS-902';
 const TEACHER_PASSWORD = process.env.TEACHER_PASSWORD || 'teacher123';
@@ -1048,7 +1049,7 @@ const server = http.createServer(async (req, res) => {
       sendJson(res, 200, CAMPUS_KEYS.map(campusKey => ({ key: campusKey, name: names[campusKey], accounts: Object.fromEntries(['student', 'teacher', 'hod'].map(role => {
         const legacyPasswordEnv = { student: 'STUDENT_PASSWORD', teacher: 'TEACHER_PASSWORD', hod: 'HOD_PASSWORD' }[role];
         const demoPasswordMayBeShown = localDemoMode && !(campusKey === 'icet' && process.env[legacyPasswordEnv]);
-        const allowDemoPassword = demoPasswordMayBeShown || isExplicitDemoAccount(CAMPUS_ACCOUNTS[campusKey][role]);
+        const allowDemoPassword = demoPasswordMayBeShown || isExplicitDemoAccount(CAMPUS_ACCOUNTS[campusKey][role]) || (PUBLIC_DEMO_LOGIN_ENABLED && ['student', 'teacher', 'hod'].includes(role));
         return [role, { id: CAMPUS_ACCOUNTS[campusKey][role][0], ...(allowDemoPassword ? { demoPassword: CAMPUS_ACCOUNTS[campusKey][role][1] } : {}) }];
       })), ...(campusKey === 'icet' ? localAdminDemo : {}) })));
       return;

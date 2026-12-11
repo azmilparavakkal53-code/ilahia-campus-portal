@@ -67,6 +67,17 @@
         #trustMascotMover.is-popping { animation:trust-mascot-pop .82s cubic-bezier(.2,.85,.3,1) both; }
         @keyframes trust-mascot-pop { 0% { opacity:0; transform:translateY(18px) scale(.35) rotate(-10deg); } 70% { opacity:1; transform:translateY(-5px) scale(1.08) rotate(4deg); } 100% { opacity:1; transform:translateY(0) scale(1) rotate(0); } }
         .mila-animation-stage { position:relative; width:5.05rem; height:11.12rem; flex:none; overflow:visible; filter:drop-shadow(0 5px 8px #02081770); }
+        /* Give Tara a gentle idle presence; expressive chat and dance animations take over when active. */
+        #trustMascotMover:not(.is-dancing) .mila-animation-stage { animation:tara-idle-float 3.8s ease-in-out infinite; transform-origin:50% 88%; }
+        #trustMascotMover .mila-animation-stage::before,#trustMascotMover .mila-animation-stage::after { position:absolute; z-index:2; color:#ffe28a; font-size:1.15rem; line-height:1; pointer-events:none; text-shadow:0 1px 8px #fbbf2470; opacity:0; }
+        #trustMascotMover .mila-animation-stage::before { content:"✦"; top:20%; right:-.65rem; animation:tara-sparkle 4.6s ease-in-out 1s infinite; }
+        #trustMascotMover .mila-animation-stage::after { content:"✧"; top:42%; left:-.7rem; font-size:.9rem; animation:tara-sparkle 4.6s ease-in-out 3s infinite; }
+        #trustMascotMover .trust-mascot-greeting { animation:tara-greeting-float 3.4s ease-in-out infinite; transform-origin:50% 100%; }
+        #trustMascotMover.is-dancing .mila-animation-stage,#trustMascotMover.is-emotion-angry .mila-animation-stage { animation:none; }
+        @keyframes tara-idle-float { 0%,100% { transform:translateY(0) rotate(0); } 30% { transform:translateY(-5px) rotate(-.7deg); } 62% { transform:translateY(-2px) rotate(.6deg); } }
+        @keyframes tara-sparkle { 0%,62%,100% { opacity:0; transform:translateY(4px) scale(.55) rotate(-18deg); } 70%,84% { opacity:.95; transform:translateY(-3px) scale(1) rotate(12deg); } }
+        @keyframes tara-greeting-float { 0%,100% { transform:translateY(0) rotate(0); } 50% { transform:translateY(-2px) rotate(-.4deg); } }
+        @media (prefers-reduced-motion:reduce) { #trustMascotMover:not(.is-dancing) .mila-animation-stage,#trustMascotMover .mila-animation-stage::before,#trustMascotMover .mila-animation-stage::after,#trustMascotMover .trust-mascot-greeting { animation:none !important; } }
         .trust-mascot-character { display:block; width:100%; height:100%; object-fit:contain; }
         .mila-blink-overlay { position:absolute; inset:0; width:100%; height:100%; overflow:visible; pointer-events:none; }
 .mila-blink-overlay { opacity:0; animation:ilahia-mascot-blink 5.2s ease-in-out infinite; }
@@ -904,9 +915,10 @@
                 <section class="rounded-xl border border-amber-300 bg-amber-50 p-4" aria-labelledby="portalDemoSignInTitle">
                     <h4 id="portalDemoSignInTitle" class="flex items-center gap-2 text-sm font-bold text-amber-950"><i class="fa-solid fa-flask text-amber-700" aria-hidden="true"></i>Temporary demo sign-in</h4>
                     <p class="mt-1 text-xs text-amber-900">Quickly open a demo account for the selected institute. Demo IDs and passwords will be filled automatically.</p>
-                    <div class="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-2">
+                    <div class="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-3">
                         <button type="button" onclick="openDemoPortalLogin('student')" class="min-h-11 rounded-lg bg-blue-700 px-3 py-2.5 text-xs font-bold text-white hover:bg-blue-800"><i class="fa-solid fa-user-graduate mr-1.5" aria-hidden="true"></i>Student demo login</button>
                         <button type="button" onclick="openDemoPortalLogin('teacher')" class="min-h-11 rounded-lg bg-slate-900 px-3 py-2.5 text-xs font-bold text-white hover:bg-slate-800"><i class="fa-solid fa-chalkboard-user mr-1.5" aria-hidden="true"></i>Staff demo login</button>
+                        <button type="button" onclick="openDemoPortalLogin('teacher','hod')" class="min-h-11 rounded-lg bg-indigo-800 px-3 py-2.5 text-xs font-bold text-white hover:bg-indigo-700"><i class="fa-solid fa-user-tie mr-1.5" aria-hidden="true"></i>HOD demo login</button>
                     </div>
                 </section>
             </div>
@@ -1004,6 +1016,7 @@
                     <button onclick="openStudentDigitalId()" class="rounded-lg bg-blue-700 px-3 py-2 text-xs font-bold text-white hover:bg-blue-600" aria-label="Open my digital student ID" title="My digital student ID"><i class="fa-solid fa-id-card sm:mr-1"></i><span class="hidden sm:inline">Digital ID</span></button>
                     <button id="studentCampusHubButton" onclick="openStudentCampusHub()" class="rounded-lg bg-emerald-600 px-3 py-2 text-xs font-bold text-white hover:bg-emerald-500" aria-label="Open Campus Hub"><i class="fa-solid fa-compass mr-1"></i>Campus Hub</button>
                     <button id="studentSkillLearnerButton" onclick="openStudentSkillLearner()" class="hidden rounded-lg bg-violet-600 px-3 py-2 text-xs font-bold text-white hover:bg-violet-500" aria-label="Open Skill Learner"><i class="fa-solid fa-lightbulb mr-1"></i>Skill Learner</button>
+                    <button type="button" onclick="openCampusEscapeRoom()" class="rounded-lg bg-amber-500 px-3 py-2 text-xs font-bold text-slate-950 hover:bg-amber-400" aria-label="Open Campus Escape Room"><i class="fa-solid fa-door-open mr-1"></i>Escape Room</button>
                     <button onclick="toggleStudentLeaveInbox()" class="relative text-blue-100 hover:text-white text-lg" title="Leave request updates" aria-label="Open leave request updates">
                         <i class="fa-solid fa-envelope"></i><span id="studentLeaveBadge" class="hidden absolute -top-2 -right-2 min-w-4 h-4 px-1 rounded-full bg-amber-400 text-blue-950 text-[9px] font-bold"></span>
                     </button>
@@ -1108,6 +1121,16 @@
                         <div id="skillChatPanel" class="hidden rounded-xl border border-violet-200 bg-white p-4 shadow-sm"><div class="mb-3 flex items-center justify-between"><div><strong class="text-sm">Private student chat</strong><p class="text-[10px] text-slate-500">Only available after the other student accepts.</p></div><button onclick="closeSkillChat()" class="rounded px-2 py-1 text-slate-500" aria-label="Close chat">✕</button></div><div id="skillChatMessages" class="max-h-64 min-h-24 space-y-2 overflow-y-auto rounded-lg bg-slate-50 p-3"></div><form onsubmit="sendSkillChatMessage(event)" class="mt-3 flex gap-2"><input id="skillChatInput" maxlength="1000" required class="min-w-0 flex-1 rounded-lg border border-slate-300 p-2 text-xs" placeholder="Write a private message…"><button class="rounded-lg bg-violet-700 px-4 text-xs font-bold text-white">Send</button></form></div>
                         <section id="demoStudentChatPanel" class="hidden overflow-hidden rounded-xl border border-violet-200 bg-white shadow-sm" aria-label="Demo student chat"><div class="flex items-center justify-between bg-violet-900 p-3 text-white"><div><h5 id="demoStudentChatTitle" class="text-xs font-bold">Demo Student Chat</h5><p class="text-[10px] text-violet-200">Interactive simulation · messages are not sent to real students</p></div><button type="button" onclick="closeDemoStudentChat()" class="rounded px-2 py-1 text-sm hover:bg-white/10" aria-label="Close demo chat">✕</button></div><div id="demoStudentChatMessages" class="flex max-h-64 min-h-36 flex-col gap-2 overflow-y-auto bg-slate-50 p-3 text-xs" aria-live="polite"></div><form onsubmit="sendDemoStudentChat(event)" class="flex gap-2 border-t border-slate-200 p-3"><input id="demoStudentChatInput" maxlength="500" required class="min-w-0 flex-1 rounded-lg border border-slate-300 p-2 text-xs" placeholder="Message the demo student…"><button class="rounded-lg bg-violet-700 px-4 py-2 text-xs font-bold text-white">Send</button></form></section>
                     </div>
+                    </div>
+                </section>
+                <section id="campusEscapeRoomSection" class="hidden absolute inset-0 z-30 overflow-y-auto bg-slate-950 p-4 text-white sm:p-6" aria-label="Campus Escape Room" aria-live="polite">
+                    <div class="mx-auto max-w-5xl">
+                        <header class="mb-5 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-amber-300/25 bg-gradient-to-r from-indigo-950 via-slate-900 to-slate-900 p-4 shadow-xl sm:p-6">
+                            <div><p class="text-[10px] font-black uppercase tracking-[.22em] text-amber-300">Ilahia Campus Quest</p><h2 class="mt-1 text-2xl font-black sm:text-3xl">Campus Escape Room</h2><p class="mt-2 max-w-2xl text-xs leading-relaxed text-slate-300">Solve quick subject puzzles, collect clues, and unlock the next room. No grades—just practice and points.</p></div>
+                            <button type="button" onclick="closeCampusEscapeRoom()" class="rounded-lg bg-white/10 px-3 py-2 text-xs font-bold text-white hover:bg-white/20"><i class="fa-solid fa-arrow-left mr-1"></i>Back to portal</button>
+                        </header>
+                        <div id="escapeRoomView" class="rounded-2xl border border-slate-700 bg-slate-900 p-4 shadow-2xl sm:p-6"></div>
+                        <p class="mt-3 text-center text-[10px] text-slate-400">Your room clears and points are saved in this browser for this student account. They are not official marks.</p>
                     </div>
                 </section>
                 <section id="studentCampusHubSection" class="hidden absolute inset-0 z-20 overflow-y-auto bg-slate-50 p-4 sm:p-6">
@@ -1692,7 +1715,7 @@
                 </div>
                 <div id="adminDemoCredentialHint" class="hidden rounded-lg border border-blue-100 bg-blue-50 p-3 text-xs text-blue-900" aria-live="polite">
                     <p><strong>Local demo sign-in</strong> · <span id="adminDemoCredentialText"></span></p>
-                    <button type="button" onclick="fillAdminDemoCredentials()" class="mt-2 rounded-md bg-blue-700 px-3 py-1.5 font-semibold text-white hover:bg-blue-800">Fill demo sign-in</button>
+                    <div class="mt-2 flex flex-wrap gap-2"><button type="button" onclick="fillAdminDemoCredentials()" class="rounded-md border border-blue-300 bg-white px-3 py-1.5 font-semibold text-blue-900 hover:bg-blue-100">Fill demo sign-in</button><button type="button" onclick="openAdminDemoLogin()" class="rounded-md bg-blue-700 px-3 py-1.5 font-semibold text-white hover:bg-blue-800">Sign in automatically</button></div>
                 </div>
                 <button onclick="verifyAdminLogin()" class="w-full bg-slate-900 hover:bg-slate-800 text-white font-medium py-2.5 rounded-lg text-sm transition shadow-sm">
                     Launch Expanded Dashboard
@@ -5005,7 +5028,7 @@ async function requestMentorAppointment(event) {
                 if (!response.ok || !demo.demoEnabled) return;
                 window.securityDemoCredentials = demo;
                 panel.hidden = false;
-                panel.innerHTML = '<strong>Demo sign-in · ' + escapeHTML(demo.campusKey.toUpperCase()) + '</strong><p class="mt-1">Security ID: <code>' + escapeHTML(demo.id) + '</code><br>Login code: <code>' + escapeHTML(demo.password) + '</code></p><button type="button" onclick="fillSecurityDemoCredentials()" class="mt-2 rounded-lg border border-amber-400 bg-white px-3 py-2 font-bold">Fill demo login</button>';
+                panel.innerHTML = '<strong>Demo sign-in · ' + escapeHTML(demo.campusKey.toUpperCase()) + '</strong><p class="mt-1">Security ID: <code>' + escapeHTML(demo.id) + '</code><br>Login code: <code>' + escapeHTML(demo.password) + '</code></p><div class="mt-2 flex flex-wrap gap-2"><button type="button" onclick="fillSecurityDemoCredentials()" class="rounded-lg border border-amber-400 bg-white px-3 py-2 font-bold">Fill demo login</button><button type="button" onclick="openSecurityDemoLogin()" class="rounded-lg bg-emerald-800 px-3 py-2 font-bold text-white">Sign in automatically</button></div>';
             } catch { }
         }
         function fillSecurityDemoCredentials() {
@@ -5014,6 +5037,11 @@ async function requestMentorAppointment(event) {
             document.getElementById('securityCampusKey').value = demo.campusKey;
             document.getElementById('securityUserId').value = demo.id;
             document.getElementById('securityPassword').value = demo.password;
+        }
+        function openSecurityDemoLogin() {
+            if (!window.securityDemoCredentials) return;
+            fillSecurityDemoCredentials();
+            document.querySelector('#securityDeskContent form')?.requestSubmit();
         }
         async function securityDeskLogin(event) {
             event.preventDefault(); const button = event.submitter; if (button) button.disabled = true;
@@ -6736,9 +6764,14 @@ async function requestMentorAppointment(event) {
             } 
         } 
 
-        async function openDemoPortalLogin(role) {
+        async function openDemoPortalLogin(role, staffRole = 'teacher') {
             if (!['student', 'teacher'].includes(role)) return;
             if (!portalCampusInitPromise) portalCampusInitPromise = initializePortalCampusSelector();
+            await portalCampusInitPromise;
+            if (role === 'teacher') {
+                const roleSelect = document.getElementById('staffLoginRole');
+                if (roleSelect && ['teacher', 'hod'].includes(staffRole)) { roleSelect.value = staffRole; updateStaffLoginRole(); }
+            }
             await showLoginForm(role);
             const accountRole = role === 'teacher' ? (document.getElementById('staffLoginRole')?.value || 'teacher') : 'student';
             const account = portalCampusAccounts[currentActiveKey]?.[accountRole];
@@ -6746,8 +6779,8 @@ async function requestMentorAppointment(event) {
                 alert(`A demo ${accountRole} login is not configured for ${collegeDatabase[currentActiveKey]?.name || 'this institute'}.`);
                 return;
             }
-            if (role === 'student') fillStudentDemoCredentials();
-            else fillTeacherDemoCredentials();
+            if (role === 'student') { fillStudentDemoCredentials(); await verifyStudentLogin(); }
+            else { fillTeacherDemoCredentials(); await verifyTeacherLogin(); }
         }
 
         async function initializePortalCampusSelector() {
@@ -7052,6 +7085,13 @@ async function requestMentorAppointment(event) {
             if (!localAdminDemoCredentials) return;
             document.getElementById('adminUser').value = localAdminDemoCredentials.id;
             document.getElementById('adminPass').value = localAdminDemoCredentials.password;
+        }
+
+        async function openAdminDemoLogin() {
+            if (!localAdminDemoCredentials) { await loadAdminDemoCredentials(); }
+            if (!localAdminDemoCredentials) { alert('A demo admin account is not configured for this deployment.'); return; }
+            fillAdminDemoCredentials();
+            await verifyAdminLogin();
         }
  
         function closeAdminModal() { 
@@ -18543,5 +18583,6 @@ function findAlignmentPattern(matrix, alignmentPatternQuads, topRight, topLeft, 
   });
 })();
 </script>
+<script src="/assets/campus-escape-room.js"></script>
 </body>
 </html>
