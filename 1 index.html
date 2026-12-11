@@ -273,39 +273,12 @@
         @keyframes mila-both-blink { 0%,91%,100%{opacity:0} 94%,97%{opacity:1} }
 
 </style>
-<style>
-        #taraWelcomeIntro { position:fixed; inset:0; z-index:50000; display:grid; place-items:center; overflow:hidden; background:#071a34; color:#fff; }
-        #taraWelcomeIntro[hidden] { display:none; }
-        #taraWelcomeIntro .tara-campus-photo { position:absolute; inset:-3%; background:url('/assets/campuses/ilahia-public-school-hero.jpg') center 48%/cover no-repeat; opacity:0; transform:scale(1.08); }
-        #taraWelcomeIntro.is-playing .tara-campus-photo { animation:tara-campus-arrive 3.8s ease-out forwards; }
-        #taraWelcomeIntro .tara-campus-shade { position:absolute; inset:0; background:linear-gradient(90deg,#061534d9,#06153477 55%,#061534b8),linear-gradient(0deg,#061534b8,transparent 70%); }
-        #taraWelcomeIntro .tara-campus-caption { position:absolute; left:clamp(1rem,5vw,4rem); top:clamp(1rem,5vh,3rem); z-index:2; border:1px solid #f5d77b70; border-radius:999px; background:#061534b8; padding:.55rem .85rem; color:#fff3c5; font:800 10px/1.2 system-ui,sans-serif; letter-spacing:.14em; text-transform:uppercase; }
-        #taraWelcomeIntro .tara-intro-stage { position:relative; z-index:3; display:flex; flex-direction:column; align-items:center; gap:.6rem; padding:1rem; text-align:center; opacity:0; transform:translateY(2rem); }
-        #taraWelcomeIntro.is-playing .tara-intro-stage { animation:tara-campus-welcome 3.8s ease forwards; }
-        #taraWelcomeIntro .tara-intro-stage img { width:min(16rem,49vw); max-height:62vh; object-fit:contain; filter:drop-shadow(0 12px 24px #0009); }
-        #taraWelcomeIntro .tara-intro-message { max-width:23rem; border:1px solid #f5d77b80; border-radius:1rem; background:#061534eF; padding:.75rem 1rem; color:#fff; font-weight:800; box-shadow:0 8px 24px #0005; }
-        #taraWelcomeIntro .tara-intro-skip { position:absolute; z-index:5; right:1rem; top:1rem; border:1px solid #fff8; border-radius:.7rem; background:#061534cc; padding:.55rem .8rem; color:#fff; font:700 12px system-ui,sans-serif; }
-        #taraWelcomeIntro .tara-intro-skip:focus-visible { outline:3px solid #f5d77b; outline-offset:3px; }
-        @keyframes tara-campus-arrive { 0% { opacity:0; transform:scale(1.08); } 18%,72% { opacity:1; transform:scale(1); } 100% { opacity:.5; transform:scale(1.02); } }
-        @keyframes tara-campus-welcome { 0%,10% { opacity:0; transform:translateY(2rem); } 24%,67% { opacity:1; transform:translateY(0); } 100% { opacity:0; transform:translateY(-.5rem); } }
-        @media (max-width:600px) { #taraWelcomeIntro .tara-campus-photo { background-position:55% center; } #taraWelcomeIntro .tara-intro-stage img { width:min(12rem,55vw); max-height:52vh; } }
-        @media (prefers-reduced-motion:reduce) {
-            #taraWelcomeIntro.is-playing .tara-campus-photo { animation:tara-campus-reduced-photo 3s linear forwards; transform:none; }
-            #taraWelcomeIntro.is-playing .tara-intro-stage { animation:tara-campus-reduced-stage 3s linear forwards; transform:none; }
-            @keyframes tara-campus-reduced-photo { 0%,10% { opacity:0; } 20%,75% { opacity:1; } 100% { opacity:0; } }
-            @keyframes tara-campus-reduced-stage { 0%,16% { opacity:0; } 30%,76% { opacity:1; } 100% { opacity:0; } }
-        }
-</style>
+
 
 
         </head>
 <body class="bg-slate-50 text-slate-900 font-sans antialiased">
-    <section id="taraWelcomeIntro" role="dialog" aria-modal="true" aria-label="Welcome to Ilahia" aria-describedby="taraIntroMessage">
-        <div class="tara-campus-photo" aria-hidden="true"></div><div class="tara-campus-shade" aria-hidden="true"></div>
-        <p class="tara-campus-caption">Ilahia Public School · Muvattupuzha</p>
-        <div class="tara-intro-stage"><img src="/assets/mascots/ilahia-goldhoodie.png" alt="Tara, your Ilahia campus guide"><p id="taraIntroMessage" class="tara-intro-message">Hi, I’m Tara! Welcome to Ilahia. Let’s explore!</p></div>
-        <button type="button" class="tara-intro-skip" onclick="dismissTaraWelcomeIntro()">Skip intro</button>
-    </section>
+    
     <div id="lilyLoginGreeting" class="hidden fixed right-3 top-3 z-[30002] flex w-[min(25rem,calc(100vw-1.5rem))] items-start gap-3 rounded-2xl border border-amber-200 bg-white p-3 text-slate-800 shadow-2xl" role="status" aria-live="polite">
         <span class="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-amber-100 text-2xl" aria-hidden="true">🌼</span>
         <p id="lilyLoginGreetingText" class="m-0 flex-1 text-xs font-semibold leading-relaxed"></p>
@@ -18612,6 +18585,13 @@ function findAlignmentPattern(matrix, alignmentPatternQuads, topRight, topLeft, 
     stage.hidden = false;
     stage.classList.remove('hidden');
     Object.assign(mascot.style, { position:'', left:'', right:'', top:'', bottom:'', translate:'', zIndex:'' });
+    if (!stage.dataset.welcomeShown) {
+      stage.dataset.welcomeShown = 'true';
+      mascot.classList.remove('is-popping');
+      void mascot.offsetWidth;
+      mascot.classList.add('is-popping');
+      window.setTimeout(() => mascot.classList.remove('is-popping'), 900);
+    }
   };
   window.setTimeout(() => { window.lilyPopIntoCampusPage(false); window.lilyGreetVisitor?.(); }, 500);
   mascot.addEventListener('click', () => {
@@ -18660,25 +18640,7 @@ function findAlignmentPattern(matrix, alignmentPatternQuads, topRight, topLeft, 
   });
 })();
 </script>
-<script>
-(function () {
-  const intro = document.getElementById('taraWelcomeIntro');
-  if (!intro) return;
-  let finishTimer = 0;
-  const previousOverflow = document.body.style.overflow;
-  window.dismissTaraWelcomeIntro = function () {
-    if (intro.hidden) return;
-    window.clearTimeout(finishTimer);
-    intro.hidden = true;
-    intro.classList.remove('is-playing');
-    document.body.style.overflow = previousOverflow;
-  };
-  document.body.style.overflow = 'hidden';
-  requestAnimationFrame(() => intro.classList.add('is-playing'));
-  intro.querySelector('.tara-campus-photo')?.addEventListener('animationend', window.dismissTaraWelcomeIntro, { once: true });
-  finishTimer = window.setTimeout(window.dismissTaraWelcomeIntro, 4400);
-})();
-</script>
+
 <script src="/assets/campus-escape-room.js"></script>
 </body>
 </html>
