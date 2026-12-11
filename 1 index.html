@@ -5600,6 +5600,7 @@ async function requestMentorAppointment(event) {
             const collegeContent = document.getElementById('collegeContent');
             const nav = document.getElementById('mainNav');
             if (landing) landing.classList.remove('hidden');
+            document.title = 'Ilahia Ecosystem';
             if (collegeContent) collegeContent.classList.add('hidden');
             if (nav) nav.classList.add('hidden');
             updateCanteenBookingAvailability(false);
@@ -5631,6 +5632,7 @@ async function requestMentorAppointment(event) {
             currentActiveKey = key; 
             const data = collegeDatabase[key]; 
             if(!data) return;
+            document.title = (data.shortName || data.name || 'Ilahia Ecosystem') + ' | Ilahia Ecosystem';
             // Mila remains on the landing page; institute pages do not show the mascot.
             updateCanteenBookingAvailability(true);
             document.getElementById('campusNewsTicker')?.classList.add('hidden');
@@ -5914,6 +5916,8 @@ async function requestMentorAppointment(event) {
         function ensureCrowdHeatMap(center) {
             const container = document.getElementById('crowdHeatMap');
             if (!container || !window.L) return;
+            const bounds = container.getBoundingClientRect();
+            if (bounds.width < 2 || bounds.height < 2) return;
             if (!crowdHeatMapInstance) {
                 crowdHeatMapInstance = L.map(container, { scrollWheelZoom: false, zoomControl: true }).setView(center, 18);
                 L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
@@ -5927,7 +5931,10 @@ async function requestMentorAppointment(event) {
             } else {
                 crowdHeatMapInstance.setView(center, 18);
             }
-            setTimeout(() => crowdHeatMapInstance && crowdHeatMapInstance.invalidateSize(), 120);
+            setTimeout(() => {
+                const currentBounds = container.getBoundingClientRect();
+                if (crowdHeatMapInstance && currentBounds.width >= 2 && currentBounds.height >= 2) crowdHeatMapInstance.invalidateSize({ pan: false });
+            }, 160);
         }
 
         function toggleCrowdModel() {
@@ -5971,7 +5978,9 @@ async function requestMentorAppointment(event) {
             }).join('');
 
             ensureCrowdHeatMap([centerLat, centerLon]);
-            if (crowdHeatMapInstance && crowdHeatLayer && crowdZoneMarkers) {
+            const heatContainer = document.getElementById('crowdHeatMap');
+            const heatBounds = heatContainer?.getBoundingClientRect();
+            if (crowdHeatMapInstance && heatBounds && heatBounds.width >= 2 && heatBounds.height >= 2 && crowdHeatLayer && crowdZoneMarkers) {
                 const heatPoints = readings.map(reading => [reading.lat, reading.lon, reading.activity]);
                 if (typeof crowdHeatLayer.setLatLngs === 'function') {
                     crowdHeatLayer.setLatLngs(heatPoints);
@@ -18595,14 +18604,17 @@ function findAlignmentPattern(matrix, alignmentPatternQuads, topRight, topLeft, 
   };
   window.setTimeout(() => { window.lilyPopIntoCampusPage(false); window.lilyGreetVisitor?.(); }, 500);
   mascot.addEventListener('click', () => {
-    window.nilaGreetEmotion();
-    window.speakLilyText?.(greeting.textContent, currentLang);
+    window.expressMilaEmotion('happy', 3200);
+    greeting.textContent = currentLang === 'ml' ? 'ഞാൻ ശ്രദ്ധിച്ച് കേൾക്കുന്നു! എന്താണ് അറിയേണ്ടത്?' : currentLang === 'hi' ? 'मैं सुन रही हूँ! आप क्या जानना चाहेंगे?' : currentLang === 'ta' ? 'நான் கேட்கிறேன்! என்ன தெரிந்துகொள்ள விரும்புகிறீர்கள்?' : currentLang === 'ar' ? 'أنا أستمع إليك! ماذا تريد أن تعرف؟' : 'I’m listening! What would you like to know?';
+    mascot.classList.add('is-listening');
+    window.setTimeout(() => mascot.classList.remove('is-listening'), 3200);
     window.openLilyConversation?.();
   });
   mascot.addEventListener('keydown', event => {
     if (event.key === 'Enter' || event.key === ' ') {
       event.preventDefault();
-      window.nilaGreetEmotion();
+      window.expressMilaEmotion('happy', 3200);
+      greeting.textContent = 'I’m listening! What would you like to know?';
       window.openLilyConversation?.();
     }
   });
