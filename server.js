@@ -1260,11 +1260,21 @@ const server = http.createServer(async (req, res) => {
       if (campusKey !== 'all' && !CAMPUS_KEYS.includes(campusKey)) { sendJson(res, 400, { error: 'Choose a valid campus.' }); return; }
       const data = readCampusLife(), visible = item => campusKey === 'all' || item.campusKey === campusKey || item.campusKey === 'all';
       const items = [
-        ...readJsonArray(CAMPUS_NEWS_FILE).filter(item => item.status === 'published' && visible(item) && (!item.expiresOn || item.expiresOn >= campusLocalDate())).map(item => ({ id: item.id, campusKey: item.campusKey || 'all', type: item.type || 'news', title: item.title, details: item.details, createdAt: item.createdAt, expiresOn: item.expiresOn || '', celebrationDate: item.celebrationDate || '' })),
+        ...readJsonArray(CAMPUS_NEWS_FILE).filter(item => item.status === 'published' && visible(item) && (!item.expiresOn || item.expiresOn >= campusLocalDate())).map(item => ({ id: item.id, campusKey: item.campusKey || 'all', type: item.type || 'news', title: item.title, details: item.details, createdAt: item.createdAt, expiresOn: item.expiresOn || '', celebrationDate: item.celebrationDate || '', posterData: item.posterData || '' })),
         ...data.alerts.filter(item => item.status === 'active' && visible(item)).map(item => ({ id: item.id, campusKey: item.campusKey || 'all', type: 'alert', title: item.title, details: item.details, location: item.location || '', createdAt: item.createdAt })),
         ...data.events.filter(item => item.status === 'published' && visible(item) && (!item.date || item.date >= campusLocalDate())).map(item => ({ id: item.id, campusKey: item.campusKey || 'all', type: item.type || 'event', title: item.title, details: item.details, date: item.date || '', location: item.location || '', celebration: item.celebration === true, createdAt: item.createdAt }))
       ].sort((a, b) => String(b.createdAt || '').localeCompare(String(a.createdAt || ''))).slice(0, 12);
-      sendJson(res, 200, { items }, { 'Cache-Control': 'public, max-age=60' });
+      let publicPosterCount = 0;
+      const publicItems = items.map(item => {
+        if (!item.posterData) return item;
+        if (publicPosterCount >= 3 || Buffer.byteLength(item.posterData, 'utf8') > 3 * 1024 * 1024) {
+          const { posterData, ...publicItem } = item;
+          return publicItem;
+        }
+        publicPosterCount += 1;
+        return item;
+      });
+      sendJson(res, 200, { items: publicItems }, { 'Cache-Control': 'public, max-age=60' });
       return;
     }
     if (pathname === '/api/admin/news' && req.method === 'GET') {
