@@ -1020,6 +1020,7 @@
                 </div>
                 <div class="flex flex-wrap items-center justify-end gap-2">
                     <button onclick="openStudentDigitalId()" class="rounded-lg bg-blue-700 px-3 py-2 text-xs font-bold text-white hover:bg-blue-600" aria-label="Open my digital student ID" title="My digital student ID"><i class="fa-solid fa-id-card sm:mr-1"></i><span class="hidden sm:inline">Digital ID</span></button>
+                    <button id="studentPersonalUpdatesButton" onclick="openStudentPersonalUpdates()" class="relative rounded-lg bg-cyan-600 px-3 py-2 text-xs font-bold text-white hover:bg-cyan-500" aria-label="Open personal updates"><i class="fa-solid fa-bell mr-1"></i>Updates<span id="studentPersonalUpdatesBadge" class="hidden absolute -right-1.5 -top-1.5 min-w-5 h-5 items-center justify-center rounded-full bg-amber-300 px-1 text-[9px] font-extrabold text-slate-950" aria-label="Unread updates"></span></button>
                     <button id="studentCampusHubButton" onclick="openStudentCampusHub()" class="rounded-lg bg-emerald-600 px-3 py-2 text-xs font-bold text-white hover:bg-emerald-500" aria-label="Open Campus Hub"><i class="fa-solid fa-compass mr-1"></i>Campus Hub</button>
                     <button id="studentSkillLearnerButton" onclick="openStudentSkillLearner()" class="hidden rounded-lg bg-violet-600 px-3 py-2 text-xs font-bold text-white hover:bg-violet-500" aria-label="Open Skill Learner"><i class="fa-solid fa-lightbulb mr-1"></i>Skill Learner</button>
                     <button type="button" onclick="openCampusEscapeRoom()" class="rounded-lg bg-amber-500 px-3 py-2 text-xs font-bold text-slate-950 hover:bg-amber-400" aria-label="Open Campus Escape Room"><i class="fa-solid fa-door-open mr-1"></i>Escape Room</button>
@@ -1388,6 +1389,24 @@
             </div>
             <!-- END OF CLASSBOT WIDGET -->
         </div>
+            <section id="studentPersonalUpdatesSection" class="hidden absolute inset-0 z-30 overflow-y-auto bg-slate-50" aria-labelledby="studentPersonalUpdatesTitle">
+                <header class="sticky top-0 z-10 flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 bg-white px-4 py-3 shadow-sm sm:px-6">
+                    <div class="flex items-center gap-3"><button type="button" onclick="closeStudentPersonalUpdates()" class="rounded-lg border border-slate-300 px-3 py-2 text-xs font-bold text-slate-700 hover:bg-slate-100"><i class="fa-solid fa-arrow-left mr-1"></i>Back</button><div><h3 id="studentPersonalUpdatesTitle" class="text-base font-extrabold text-slate-900">Personal Updates</h3><p class="text-[10px] text-slate-500">Your campus notices, class work, schedule, and request updates.</p></div></div>
+                    <div class="flex gap-2"><button type="button" onclick="markAllPersonalUpdatesRead()" class="rounded-lg border border-cyan-200 px-3 py-2 text-[10px] font-bold text-cyan-900 hover:bg-cyan-50">Mark all read</button><button type="button" onclick="loadPersonalUpdates()" class="rounded-lg bg-cyan-700 px-3 py-2 text-[10px] font-bold text-white hover:bg-cyan-800"><i class="fa-solid fa-rotate mr-1"></i>Sync now</button></div>
+                </header>
+                <div class="mx-auto max-w-5xl space-y-4 p-4 sm:p-6">
+                    <div class="rounded-2xl bg-gradient-to-br from-cyan-800 to-blue-950 p-5 text-white shadow-sm"><p class="text-[10px] font-bold uppercase tracking-[.18em] text-cyan-200">One feed · your campus</p><h4 id="personalUpdatesSummary" class="mt-1 text-xl font-extrabold">Checking your updates…</h4><p class="mt-1 text-xs text-blue-100">Updates come from the portal features you already use. Open any item to continue in its original section.</p></div>
+                    <nav class="flex flex-wrap gap-2" aria-label="Filter personal updates">
+                        <button type="button" data-personal-update-filter="all" onclick="setPersonalUpdatesFilter('all')" class="rounded-full bg-cyan-800 px-3 py-2 text-[10px] font-bold text-white">All</button>
+                        <button type="button" data-personal-update-filter="learning" onclick="setPersonalUpdatesFilter('learning')" class="rounded-full border border-slate-300 bg-white px-3 py-2 text-[10px] font-semibold text-slate-700">Learning</button>
+                        <button type="button" data-personal-update-filter="campus" onclick="setPersonalUpdatesFilter('campus')" class="rounded-full border border-slate-300 bg-white px-3 py-2 text-[10px] font-semibold text-slate-700">Campus</button>
+                        <button type="button" data-personal-update-filter="requests" onclick="setPersonalUpdatesFilter('requests')" class="rounded-full border border-slate-300 bg-white px-3 py-2 text-[10px] font-semibold text-slate-700">My requests</button>
+                    </nav>
+                    <p id="personalUpdatesSyncStatus" class="text-[10px] text-slate-500" aria-live="polite">Updates sync when you open this page and when you press Sync now.</p>
+                    <div id="personalUpdatesList" class="space-y-3" aria-live="polite"><p class="rounded-xl border border-slate-200 bg-white p-4 text-xs text-slate-500">Loading your updates…</p></div>
+                    <p class="pb-3 text-center text-[10px] text-slate-400">Private items are visible only to your signed-in account.</p>
+                </div>
+            </section>
         <!-- View 5: Teacher Dashboard (With Integrated AI FacultyBot Widget) -->
         <div id="teacherDashboardCard" class="bg-white rounded-2xl max-w-4xl w-full max-h-[90vh] shadow-2xl hidden flex flex-col overflow-hidden border border-slate-200 relative">
             <div class="bg-slate-900 text-white px-6 py-4 flex justify-between items-center">
@@ -3814,6 +3833,148 @@
                 }
                 return result;
             })();
+        }
+        let personalUpdateItems = [];
+        let personalUpdatesFilter = 'all';
+        let personalUpdatesPollTimer = null;
+        let personalUpdatesLoading = false;
+        function personalUpdatesSeenKey() { return 'ilahia_personal_updates_seen_' + currentSessionCampusKey + '_' + currentSessionUserId; }
+        function getSeenPersonalUpdates() { try { return new Set(JSON.parse(localStorage.getItem(personalUpdatesSeenKey()) || '[]')); } catch (_) { return new Set(); } }
+        async function fetchPersonalUpdateSource(url) {
+            const response = await fetch(url, { credentials: 'same-origin', cache: 'no-store' });
+            const data = await response.json().catch(() => ({}));
+            if (!response.ok) throw new Error(data.error || `Could not load ${url}.`);
+            return data;
+        }
+        function setPersonalUpdateBadge(count) {
+            const badge = document.getElementById('studentPersonalUpdatesBadge'); if (!badge) return;
+            badge.textContent = count > 99 ? '99+' : String(count);
+            badge.classList.toggle('hidden', count < 1);
+            badge.classList.toggle('flex', count > 0);
+            const button = document.getElementById('studentPersonalUpdatesButton');
+            if (button) button.setAttribute('aria-label', count ? `Open personal updates, ${count} unread` : 'Open personal updates');
+        }
+        function openStudentPersonalUpdates() {
+            if (currentSessionRole !== 'student') return;
+            document.getElementById('studentPersonalUpdatesSection')?.classList.remove('hidden');
+            void loadPersonalUpdates();
+            if (!personalUpdatesPollTimer) personalUpdatesPollTimer = setInterval(() => {
+                if (currentSessionRole === 'student' && !document.getElementById('studentPersonalUpdatesSection')?.classList.contains('hidden')) void loadPersonalUpdates();
+            }, 120000);
+        }
+        function closeStudentPersonalUpdates() {
+            document.getElementById('studentPersonalUpdatesSection')?.classList.add('hidden');
+            if (personalUpdatesPollTimer) { clearInterval(personalUpdatesPollTimer); personalUpdatesPollTimer = null; }
+        }
+        function setPersonalUpdatesFilter(filter) {
+            personalUpdatesFilter = ['learning', 'campus', 'requests'].includes(filter) ? filter : 'all';
+            document.querySelectorAll('[data-personal-update-filter]').forEach(button => {
+                const active = button.dataset.personalUpdateFilter === personalUpdatesFilter;
+                button.className = active ? 'rounded-full bg-cyan-800 px-3 py-2 text-[10px] font-bold text-white' : 'rounded-full border border-slate-300 bg-white px-3 py-2 text-[10px] font-semibold text-slate-700';
+                button.setAttribute('aria-pressed', String(active));
+            });
+            renderPersonalUpdates();
+        }
+        function markPersonalUpdateRead(key) {
+            const seen = getSeenPersonalUpdates(); seen.add(key);
+            try { localStorage.setItem(personalUpdatesSeenKey(), JSON.stringify([...seen].slice(-500))); } catch (_) {}
+            renderPersonalUpdates();
+        }
+        function markAllPersonalUpdatesRead() {
+            const seen = getSeenPersonalUpdates(); personalUpdateItems.forEach(item => seen.add(item.key));
+            try { localStorage.setItem(personalUpdatesSeenKey(), JSON.stringify([...seen].slice(-500))); } catch (_) {}
+            renderPersonalUpdates();
+        }
+        function openPersonalUpdateSource(item) {
+            markPersonalUpdateRead(item.key);
+            closeStudentPersonalUpdates();
+            const destinations = {
+                assignment: 'studentAssignmentList', timetable: 'studentNextClass', survey: 'studentFeedbackSection',
+                planner: 'studyPlanTaskList', leave: 'studentLeaveInbox', gatepass: 'studentGatepassListSection'
+            };
+            if (item.type === 'campus') { openStudentCampusHub(); return; }
+            if (item.type === 'leave') { toggleStudentLeaveInbox(); return; }
+            document.getElementById(destinations[item.type] || 'studentSuccessRadar')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
+        function openPersonalUpdateByKey(key) {
+            const item = personalUpdateItems.find(entry => entry.key === key);
+            if (item) openPersonalUpdateSource(item);
+        }
+        function renderPersonalUpdates() {
+            const list = document.getElementById('personalUpdatesList'); if (!list) return;
+            const seen = getSeenPersonalUpdates();
+            const filtered = personalUpdateItems.filter(item => personalUpdatesFilter === 'all' || item.category === personalUpdatesFilter);
+            const sorted = [...filtered].sort((a, b) => Date.parse(b.sortDate || b.createdAt || '') - Date.parse(a.sortDate || a.createdAt || ''));
+            const unread = personalUpdateItems.filter(item => item.countsUnread && !seen.has(item.key)).length;
+            const summary = document.getElementById('personalUpdatesSummary');
+            if (summary) summary.textContent = unread ? `${unread} update${unread === 1 ? '' : 's'} need your attention` : `${personalUpdateItems.length} update${personalUpdateItems.length === 1 ? '' : 's'} in your feed`;
+            setPersonalUpdateBadge(unread);
+            list.innerHTML = sorted.length ? sorted.map(item => {
+                const isUnread = item.countsUnread && !seen.has(item.key);
+                return `<article class="rounded-xl border ${isUnread ? 'border-cyan-200 bg-cyan-50/60' : 'border-slate-200 bg-white'} p-4 shadow-sm"><div class="flex items-start gap-3"><span class="grid h-10 w-10 shrink-0 place-items-center rounded-xl ${item.iconTone}"><i class="fa-solid ${item.icon}" aria-hidden="true"></i></span><div class="min-w-0 flex-1"><div class="flex flex-wrap items-center gap-2"><span class="text-[9px] font-extrabold uppercase tracking-wider ${item.labelTone}">${escapeHTML(item.label)}</span>${isUnread ? '<span class="rounded-full bg-cyan-700 px-2 py-0.5 text-[9px] font-bold text-white">New</span>' : ''}${item.status ? `<span class="rounded-full bg-slate-100 px-2 py-0.5 text-[9px] font-semibold text-slate-600">${escapeHTML(item.status)}</span>` : ''}</div><h5 class="mt-1 text-sm font-bold text-slate-900">${escapeHTML(item.title)}</h5><p class="mt-1 text-[11px] leading-relaxed text-slate-600">${escapeHTML(item.details || '')}</p><div class="mt-2 flex flex-wrap items-center justify-between gap-2"><time class="text-[9px] text-slate-500">${escapeHTML(item.when || '')}</time><button type="button" data-update-key="${escapeHTML(item.key)}" onclick="openPersonalUpdateByKey(this.dataset.updateKey)" class="rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-[10px] font-bold text-slate-700 hover:border-cyan-500 hover:text-cyan-800">${escapeHTML(item.action || 'Open section')} <i class="fa-solid fa-arrow-up-right-from-square ml-1" aria-hidden="true"></i></button></div></div></div></article>`;
+            }).join('') : '<div class="rounded-xl border border-slate-200 bg-white p-5 text-center"><p class="text-sm font-bold text-slate-800">Nothing in this filter yet</p><p class="mt-1 text-xs text-slate-500">New assignments, campus posts, and request updates will appear here automatically.</p></div>';
+        }
+        async function loadPersonalUpdates() {
+            if (currentSessionRole !== 'student' || personalUpdatesLoading) return;
+            personalUpdatesLoading = true;
+            const status = document.getElementById('personalUpdatesSyncStatus');
+            if (status) status.textContent = 'Syncing your portal updates…';
+            try {
+                const groupInput = document.getElementById('studentTimetableGroup');
+                let group = groupInput?.value.trim() || '';
+                try { if (!group) group = localStorage.getItem(studentTimetableStorageKey()) || ''; } catch (_) {}
+                const urls = [
+                    '/api/class-assignments',
+                    '/api/timetable?group=' + encodeURIComponent(group || 'General'),
+                    '/api/public/campus-events?campusKey=' + encodeURIComponent(currentSessionCampusKey),
+                    '/api/campus-life', '/api/leave-requests', '/api/gatepasses', '/api/feedback/forms', '/api/study-planner'
+                ];
+                const results = await Promise.allSettled(urls.map(fetchPersonalUpdateSource));
+                const data = results.map(result => result.status === 'fulfilled' ? result.value : null);
+                const [assignmentData, timetableData, campusData, campusLifeUpdates, leaveData, gatepassData, surveyData, plannerData] = data;
+                const updates = [];
+                const add = item => updates.push(item);
+                (assignmentData?.items || []).filter(item => !item.submitted).forEach(item => {
+                    const today = new Date(); today.setHours(0, 0, 0, 0);
+                    const due = new Date(`${item.dueDate}T23:59:59`), overdue = Number.isFinite(due.getTime()) && due < today;
+                    add({ key: `assignment:${item.id}`, type: 'assignment', category: 'learning', label: overdue ? 'Overdue assignment' : 'Assignment', title: item.title, details: `${item.subject || 'Class work'} · ${item.teacherName || 'Teacher'}${overdue ? ' · Deadline passed' : ''}`, when: item.dueDate ? `Due ${item.dueDate}` : '', sortDate: item.dueDate ? `${item.dueDate}T23:59:59` : item.createdAt, createdAt: item.createdAt, status: overdue ? 'Action needed' : 'Not submitted', action: 'Open assignment', countsUnread: true, icon: 'fa-book-open', iconTone: 'bg-blue-100 text-blue-800', labelTone: overdue ? 'text-rose-700' : 'text-blue-800' });
+                });
+                (campusData?.items || []).forEach(item => {
+                    const isAlert = item.type === 'alert', isEvent = ['event', 'workshop', 'club'].includes(item.type);
+                    add({ key: `campus:${item.type}:${item.id}`, type: 'campus', category: 'campus', label: isAlert ? 'Campus alert' : isEvent ? 'Campus event' : 'Announcement', title: item.title, details: item.details || item.location || 'A new update has been posted for your campus.', when: item.date ? `${isEvent ? 'Date' : 'Posted'} ${item.date}` : item.createdAt ? new Date(item.createdAt).toLocaleString() : '', sortDate: item.createdAt || item.date, createdAt: item.createdAt, status: isAlert ? 'Important' : '', action: 'Open Campus Hub', countsUnread: true, icon: isAlert ? 'fa-triangle-exclamation' : isEvent ? 'fa-calendar-day' : 'fa-bullhorn', iconTone: isAlert ? 'bg-rose-100 text-rose-800' : 'bg-emerald-100 text-emerald-800', labelTone: isAlert ? 'text-rose-800' : 'text-emerald-800' });
+                });
+                (campusLifeUpdates?.appointments || []).slice(0, 8).forEach(item => add({ key: `appointment:${item.id}:${item.reviewedAt || item.status}`, type: 'campus', category: 'requests', label: 'Mentor appointment', title: item.topic || 'Appointment request', details: `Status: ${String(item.status || 'pending').replaceAll('_', ' ')} · ${item.date || ''} ${item.time || ''}`, when: item.reviewedAt ? new Date(item.reviewedAt).toLocaleString() : item.createdAt ? new Date(item.createdAt).toLocaleDateString() : '', sortDate: item.reviewedAt || item.createdAt, status: String(item.status || 'pending').replaceAll('_', ' '), countsUnread: true, icon: 'fa-calendar-check', iconTone: 'bg-violet-100 text-violet-800', labelTone: 'text-violet-800', action: 'Open Campus Hub' }));
+                (campusLifeUpdates?.maintenance || []).slice(0, 8).forEach(item => add({ key: `maintenance:${item.id}:${item.updatedAt || item.status}`, type: 'campus', category: 'requests', label: 'Campus report', title: `${item.category || 'Campus issue'} · ${item.location || 'Reported location'}`, details: (item.notes || []).slice(-1).map(note => note.message).join('') || `Your report status is ${String(item.status || 'open').replaceAll('_', ' ')}.`, when: item.updatedAt ? new Date(item.updatedAt).toLocaleString() : item.createdAt ? new Date(item.createdAt).toLocaleDateString() : '', sortDate: item.updatedAt || item.createdAt, status: String(item.status || 'open').replaceAll('_', ' '), countsUnread: true, icon: 'fa-screwdriver-wrench', iconTone: 'bg-orange-100 text-orange-800', labelTone: 'text-orange-800', action: 'Open Campus Hub' }));
+                (campusLifeUpdates?.lostFound || []).filter(item => item.isMine).slice(0, 5).forEach(item => add({ key: `lostfound:${item.id}:${item.updatedAt || item.status}`, type: 'campus', category: 'requests', label: 'Lost & found', title: `${item.kind === 'found' ? 'Found' : 'Lost'}: ${item.itemName}`, details: `Status: ${String(item.status || 'open').replaceAll('_', ' ')}`, when: item.updatedAt ? new Date(item.updatedAt).toLocaleString() : item.createdAt ? new Date(item.createdAt).toLocaleDateString() : '', sortDate: item.updatedAt || item.createdAt, status: item.status || '', countsUnread: true, icon: 'fa-magnifying-glass', iconTone: 'bg-teal-100 text-teal-800', labelTone: 'text-teal-800', action: 'Open Campus Hub' }));
+                (campusLifeUpdates?.myApplications || []).slice(0, 6).forEach(item => add({ key: `placement:${item.id}:${item.status}`, type: 'campus', category: 'requests', label: 'Placement interest', title: item.title || 'Placement application', details: `${item.organization || 'Campus placement'} · Status: ${item.status || 'sent'}`, when: item.updatedAt ? new Date(item.updatedAt).toLocaleString() : item.createdAt ? new Date(item.createdAt).toLocaleDateString() : '', sortDate: item.updatedAt || item.createdAt, status: item.status || 'sent', countsUnread: true, icon: 'fa-briefcase', iconTone: 'bg-indigo-100 text-indigo-800', labelTone: 'text-indigo-800', action: 'Open Campus Hub' }));
+                (campusLifeUpdates?.counselling || []).slice(0, 6).forEach(item => add({ key: `support:${item.id}:${item.updatedAt || item.status}`, type: 'campus', category: 'requests', label: 'Private support request', title: item.topic || 'Student support', details: item.officeNote || `Status: ${String(item.status || 'received').replaceAll('_', ' ')}`, when: item.updatedAt ? new Date(item.updatedAt).toLocaleString() : item.createdAt ? new Date(item.createdAt).toLocaleDateString() : '', sortDate: item.updatedAt || item.createdAt, status: String(item.status || 'received').replaceAll('_', ' '), countsUnread: true, icon: 'fa-heart', iconTone: 'bg-pink-100 text-pink-800', labelTone: 'text-pink-800', action: 'Open Campus Hub' }));
+                (campusLifeUpdates?.myMentorshipRequests || []).slice(0, 6).forEach(item => add({ key: `mentor:${item.id}:${item.updatedAt || item.status}`, type: 'campus', category: 'requests', label: 'Mentor request', title: item.mentorName || 'Mentor introduction', details: `Status: ${String(item.status || 'received').replaceAll('_', ' ')}`, when: item.updatedAt ? new Date(item.updatedAt).toLocaleString() : item.createdAt ? new Date(item.createdAt).toLocaleDateString() : '', sortDate: item.updatedAt || item.createdAt, status: String(item.status || 'received').replaceAll('_', ' '), countsUnread: true, icon: 'fa-user-group', iconTone: 'bg-amber-100 text-amber-800', labelTone: 'text-amber-800', action: 'Open Campus Hub' }));
+                (campusLifeUpdates?.projects || []).filter(item => item.isMine && item.status !== 'published').slice(0, 6).forEach(item => add({ key: `project:${item.id}:${item.updatedAt || item.status}`, type: 'campus', category: 'requests', label: 'Campus project', title: item.title || 'Project submission', details: item.reviewNote || `Status: ${String(item.status || 'pending').replaceAll('_', ' ')}`, when: item.updatedAt ? new Date(item.updatedAt).toLocaleString() : item.createdAt ? new Date(item.createdAt).toLocaleDateString() : '', sortDate: item.updatedAt || item.createdAt, status: String(item.status || 'pending').replaceAll('_', ' '), countsUnread: true, icon: 'fa-diagram-project', iconTone: 'bg-cyan-100 text-cyan-800', labelTone: 'text-cyan-800', action: 'Open Campus Hub' }));
+                const routeNames = Object.fromEntries((campusLifeUpdates?.busRoutes || []).map(route => [route.id, route.name]));
+                (campusLifeUpdates?.busTracking || []).filter(item => ['delayed', 'cancelled'].includes(item.status)).slice(0, 4).forEach(item => add({ key: `bus:${item.id}:${item.updatedAt || item.status}`, type: 'campus', category: 'campus', label: 'Campus bus', title: routeNames[item.routeId] || 'Bus route update', details: item.status === 'cancelled' ? 'This route has been cancelled.' : `Route delayed${item.eta ? ` · ETA ${item.eta}` : ''}${item.note ? ` · ${item.note}` : ''}`, when: item.updatedAt ? new Date(item.updatedAt).toLocaleString() : '', sortDate: item.updatedAt, status: item.status, countsUnread: true, icon: 'fa-bus', iconTone: 'bg-teal-100 text-teal-800', labelTone: 'text-teal-800', action: 'Open Campus Hub' }));
+                const now = new Date(), todayIndex = now.getDay() || 7, clock = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+                const upcomingClasses = (timetableData?.items || []).map(item => {
+                    let offset = (Number(item.dayOfWeek) - todayIndex + 7) % 7;
+                    if (offset === 0 && item.startTime <= clock) offset = 7;
+                    const date = new Date(now.getFullYear(), now.getMonth(), now.getDate() + offset);
+                    return { item, date };
+                }).sort((a, b) => a.date - b.date || String(a.item.startTime).localeCompare(String(b.item.startTime))).slice(0, 3);
+                upcomingClasses.forEach(({ item, date }) => {
+                    const fresh = Date.now() - Date.parse(item.createdAt || 0) < 7 * 86400000;
+                    add({ key: `timetable:${item.id}:${date.toISOString().slice(0, 10)}`, type: 'timetable', category: 'campus', label: fresh ? 'New timetable item' : 'Upcoming class', title: item.subject || 'Class scheduled', details: `${item.group || group || 'Your class'} · ${item.startTime}–${item.endTime} · ${item.room || 'Venue TBA'}`, when: `${date.toLocaleDateString()} · ${item.instructor || 'Teaching staff'}`, sortDate: `${date.toISOString().slice(0, 10)}T${item.startTime || '00:00'}:00`, countsUnread: fresh, icon: 'fa-clock', iconTone: 'bg-amber-100 text-amber-800', labelTone: 'text-amber-800', action: 'View timetable' });
+                });
+                (leaveData || []).slice(0, 12).forEach(item => add({ key: `leave:${item.id}:${item.updatedAt || item.status}`, type: 'leave', category: 'requests', label: 'Leave request', title: item.subject || 'Leave request update', details: item.statusLabel || String(item.status || 'Request').replaceAll('_', ' '), when: item.updatedAt ? new Date(item.updatedAt).toLocaleString() : item.createdAt ? new Date(item.createdAt).toLocaleDateString() : '', sortDate: item.updatedAt || item.createdAt, status: item.statusLabel || '', countsUnread: true, icon: 'fa-envelope-open-text', iconTone: 'bg-violet-100 text-violet-800', labelTone: 'text-violet-800', action: 'Open leave inbox' }));
+                (gatepassData || []).slice(0, 12).forEach(item => add({ key: `gatepass:${item.id}:${item.updatedAt || item.status}`, type: 'gatepass', category: 'requests', label: 'Gate pass', title: item.destination || 'Gate-pass request', details: item.statusLabel || String(item.status || 'Request').replaceAll('_', ' '), when: item.updatedAt ? new Date(item.updatedAt).toLocaleString() : item.createdAt ? new Date(item.createdAt).toLocaleDateString() : '', sortDate: item.updatedAt || item.createdAt, status: item.statusLabel || '', countsUnread: true, icon: 'fa-id-card', iconTone: 'bg-indigo-100 text-indigo-800', labelTone: 'text-indigo-800', action: 'View gate passes' }));
+                (surveyData?.items || []).filter(item => item.state === 'pending').forEach(item => add({ key: `survey:${item.id}`, type: 'survey', category: 'learning', label: 'Class survey', title: item.title, details: item.description || `${(item.questions || []).length} question${(item.questions || []).length === 1 ? '' : 's'} from your teacher.`, when: item.createdAt ? `Posted ${new Date(item.createdAt).toLocaleDateString()}` : '', sortDate: item.createdAt, countsUnread: true, icon: 'fa-clipboard-question', iconTone: 'bg-fuchsia-100 text-fuchsia-800', labelTone: 'text-fuchsia-800', action: 'Open surveys' }));
+                const todayISO = new Date().toISOString().slice(0, 10);
+                (plannerData?.items || []).filter(item => !item.completed && item.dueDate >= todayISO).forEach(item => add({ key: `planner:${item.id}`, type: 'planner', category: 'learning', label: 'Study plan', title: item.task, details: `${item.subject || 'Study task'} · ${item.minutes || 30} minute study block`, when: `Due ${item.dueDate}`, sortDate: item.dueDate, countsUnread: true, icon: 'fa-list-check', iconTone: 'bg-sky-100 text-sky-800', labelTone: 'text-sky-800', action: 'Open study plan' }));
+                personalUpdateItems = updates.sort((a, b) => Date.parse(b.sortDate || b.createdAt || '') - Date.parse(a.sortDate || a.createdAt || ''));
+                renderPersonalUpdates();
+                const failed = results.filter(result => result.status === 'rejected').length;
+                if (status) status.textContent = `Last synced ${new Date().toLocaleTimeString()}${failed ? ` · ${failed} source${failed === 1 ? '' : 's'} could not be reached` : ''}.`;
+            } catch (error) {
+                if (status) status.textContent = error.message || 'Could not sync all updates.';
+            } finally { personalUpdatesLoading = false; }
         }
         function openStudentCampusHub() {
             if (currentSessionRole !== 'student') return;
@@ -6715,7 +6876,7 @@ async function requestMentorAppointment(event) {
                     document.getElementById('portalMenuCard').classList.add('hidden');
                     document.getElementById('studentLoginCard').classList.add('hidden');
                     document.getElementById('studentDashboardCard').classList.remove('hidden');
-                    void Promise.allSettled([loadAIKnowledgeFromDatabase(true), loadStudentFeedback(), loadStudentLeaveRequests(), loadMyGatepasses('student'), loadStudentCertificates(), loadFeeCatalog(), loadCampusLife(), ...(!['school', 'kmlps'].includes(currentSessionCampusKey) ? [loadSkillLearner()] : [])]);
+                    void Promise.allSettled([loadAIKnowledgeFromDatabase(true), loadStudentFeedback(), loadStudentLeaveRequests(), loadMyGatepasses('student'), loadStudentCertificates(), loadFeeCatalog(), loadCampusLife(), loadPersonalUpdates(), ...(!['school', 'kmlps'].includes(currentSessionCampusKey) ? [loadSkillLearner()] : [])]);
                 } else if (['teacher', 'hod'].includes(session.role)) {
                     customizeTeacherPortalForCampus(currentSessionCampusKey); updateAcademicBotGreeting('teacher', currentPortalDisplayName);
                     document.getElementById('staffDashboardTitle').textContent = `${collegeDatabase[currentSessionCampusKey]?.shortName || 'College'} ${session.role === 'hod' ? 'HOD' : 'Teacher'} Portal`;
