@@ -61,8 +61,11 @@
         #trustMascotStage { position:relative; height:12.25rem; overflow:visible; pointer-events:none; }
         #trustMascotMover { position:absolute; z-index:10; left:calc(50% - 2.4rem); bottom:.25rem; translate:none; display:flex; align-items:center; gap:.55rem; width:max-content; max-width:calc(100vw - 1rem); cursor:pointer; touch-action:manipulation; user-select:none; pointer-events:auto; }
         #trustWelcome #trustMascotStage { width:100%; height:22rem; }
-        #trustWelcome #trustMascotMover { left:auto; right:-7rem; bottom:0; transform:none; flex-direction:column; align-items:center; gap:.15rem; transition:right .65s cubic-bezier(.2,.85,.3,1), transform .65s cubic-bezier(.2,.85,.3,1); }
-        #trustWelcome #trustMascotMover.is-centered { right:50%; transform:translateX(50%); }
+        #trustWelcome #trustMascotMover { left:auto; right:-7rem; bottom:0; transform:none; flex-direction:column; align-items:center; gap:.15rem; }
+        #trustWelcome.tara-centered > .relative.grid > div:last-child { position:static; }
+        #trustWelcome.tara-centered > .relative.grid > div:first-child { position:relative; z-index:2; }
+        #trustWelcome.tara-centered #trustMascotStage { position:absolute; inset:0; z-index:1; width:100%; height:100%; pointer-events:none; }
+        #trustWelcome.tara-centered #trustMascotMover { left:50%; right:auto; top:50%; bottom:auto; transform:translate(-50%,-50%); pointer-events:auto; }
         #trustWelcome .mila-animation-stage,#trustWelcome #trustMascotMover.is-sprite-emotion .mila-animation-stage { width:min(9.5rem,38vw); height:18.5rem; }
         #trustMascotMover.is-dragging { cursor:grabbing; }
         #trustMascotMover.is-popping { animation:trust-mascot-pop .82s cubic-bezier(.2,.85,.3,1) both; }
@@ -18790,7 +18793,7 @@ function findAlignmentPattern(matrix, alignmentPatternQuads, topRight, topLeft, 
     }
   };
   window.setTimeout(() => { window.lilyPopIntoCampusPage(false); window.lilyGreetVisitor?.(); }, 500);
-  const placeTrustMascotAtCenter = () => mascot.classList.add('is-centered');
+  const placeTrustMascotAtCenter = () => { mascot.classList.add('is-centered'); mascot.closest('#trustWelcome')?.classList.add('tara-centered'); };
   mascot.addEventListener('click', () => {
     placeTrustMascotAtCenter();
     window.expressMilaEmotion('happy', 3200);
