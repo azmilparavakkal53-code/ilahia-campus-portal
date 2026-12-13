@@ -184,6 +184,16 @@ const DEFAULT_CANTEEN_MENU = [
   { id: 'coffee', name: 'Filter Coffee', category: 'Drinks', price: 25, emoji: '🧋', veg: true, popular: 82, prep: 4, desc: 'Strong filter coffee with milk or served black.', tags: ['4 min'], ingredients: 'Coffee, milk (optional)' },
   { id: 'lime-juice', name: 'Fresh Lime Juice', category: 'Drinks', price: 30, emoji: '🍋', veg: true, popular: 78, prep: 4, desc: 'Fresh lime, chilled water and a little sweetness.', tags: ['Cold', '4 min'], ingredients: 'Lime' },
   { id: 'buttermilk', name: 'Spiced Buttermilk', category: 'Drinks', price: 20, emoji: '🥛', veg: true, popular: 73, prep: 3, desc: 'Chilled yoghurt drink with gentle spices.', tags: ['Cold', '3 min'], ingredients: 'Milk, yoghurt' }
+,
+  { id: 'samosa', name: 'Samosa', category: 'Quick bites', price: 20, emoji: '🥟', veg: true, popular: 90, prep: 5, desc: 'Crisp pastry filled with spiced potato and peas.', tags: ["Quick pick","5 min"], ingredients: 'Wheat, potato, peas, spices' },
+  { id: 'idli-sambar', name: 'Idli & Sambar', category: 'Meals', price: 50, emoji: '🍽️', veg: true, popular: 86, prep: 8, desc: 'Soft steamed idlis served with sambar and coconut chutney.', tags: ["Breakfast","8 min"], ingredients: 'Rice, lentils, coconut, spices' },
+  { id: 'vada-pav', name: 'Vada Pav', category: 'Quick bites', price: 45, emoji: '🍔', veg: true, popular: 88, prep: 7, desc: 'Spiced potato fritter in a soft pav bun with chutneys.', tags: ["Popular","7 min"], ingredients: 'Wheat, potato, spices' },
+  { id: 'french-fries', name: 'French Fries', category: 'Quick bites', price: 60, emoji: '🍟', veg: true, popular: 82, prep: 7, desc: 'Golden potato fries served hot.', tags: ["Quick pick","7 min"], ingredients: 'Potato, vegetable oil, salt' },
+  { id: 'veg-fried-rice', name: 'Vegetable Fried Rice', category: 'Meals', price: 90, emoji: '🍚', veg: true, popular: 84, prep: 12, desc: 'Rice tossed with vegetables, garlic and light soy seasoning.', tags: ["Meal","12 min"], ingredients: 'Rice, mixed vegetables, soy' },
+  { id: 'egg-fried-rice', name: 'Egg Fried Rice', category: 'Meals', price: 100, emoji: '🍳', veg: false, popular: 80, prep: 12, desc: 'Fried rice with scrambled egg and spring onion.', tags: ["Meal","12 min"], ingredients: 'Rice, egg, spring onion, soy' },
+  { id: 'veg-biryani', name: 'Vegetable Biryani', category: 'Meals', price: 110, emoji: '🍛', veg: true, popular: 85, prep: 18, desc: 'Fragrant basmati rice cooked with vegetables and biryani spices.', tags: ["Popular","18 min"], ingredients: 'Basmati rice, vegetables, spices' },
+  { id: 'chicken-biryani', name: 'Chicken Biryani', category: 'Meals', price: 150, emoji: '🍛', veg: false, popular: 93, prep: 20, desc: 'Spiced basmati rice served with tender chicken.', tags: ["Bestseller","20 min"], ingredients: 'Basmati rice, chicken, spices' },
+  { id: 'chicken-noodles', name: 'Chicken Noodles', category: 'Meals', price: 125, emoji: '🍜', veg: false, popular: 86, prep: 12, desc: 'Stir-fried noodles with chicken and crisp vegetables.', tags: ["Popular","12 min"], ingredients: 'Wheat noodles, chicken, vegetables, soy' }
 ];
 const CANTEEN_CATEGORIES = ['Quick bites', 'Meals', 'Healthy', 'Drinks'];
 function getCanteenMenu(campusKey, includeUnavailable = false) {
