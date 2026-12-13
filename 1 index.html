@@ -372,8 +372,7 @@
                         <p class="mt-4 max-w-2xl text-sm leading-relaxed text-blue-100 sm:text-base">Explore the Ilahia story, learn about our purpose and values, and meet the people guiding our schools and colleges.</p>
                         <div class="mt-6 flex flex-wrap gap-3">
                             <button type="button" onclick="openInstituteSelector()" class="inline-flex items-center gap-2 rounded-xl bg-blue-600 px-4 py-3 text-xs font-bold text-white shadow-lg shadow-blue-950/30 transition hover:bg-blue-500" aria-haspopup="dialog" aria-controls="collegeSwitcherPanel"><i class="fa-solid fa-compass" aria-hidden="true"></i> Explore institutes</button>
-                            <button id="trustLeadershipOpenButton" type="button" onclick="showTrustLeadership()" aria-controls="trustLeadershipPanel" aria-expanded="false" class="inline-flex items-center gap-2 rounded-xl border border-white/20 bg-white/5 px-4 py-3 text-xs font-bold text-white transition hover:bg-white/10"><i class="fa-solid fa-people-group" aria-hidden="true"></i> Meet trust leadership</button>
-                            <button type="button" onclick="openCourseFinder()" class="inline-flex items-center gap-2 rounded-xl bg-amber-300 px-4 py-3 text-xs font-extrabold text-blue-950 shadow-lg shadow-blue-950/20 transition hover:bg-amber-200 focus:outline-none focus:ring-2 focus:ring-amber-200"><i class="fa-solid fa-compass" aria-hidden="true"></i> Find your course</button>
+                            <button id="trustLeadershipOpenButton" type="button" onclick="showTrustLeadership()" aria-controls="trustLeadershipPanel" aria-expanded="false" class="inline-flex items-center gap-2 rounded-xl border border-white/20 bg-white/5 px-4 py-3 text-xs font-bold text-white transition hover:bg-white/10"><i class="fa-solid fa-people-group" aria-hidden="true"></i> Meet trust leadership</button><button type="button" onclick="openCourseFinder()" class="inline-flex items-center gap-2 rounded-xl bg-amber-300 px-4 py-3 text-xs font-extrabold text-blue-950 shadow-lg shadow-blue-950/20 transition hover:bg-amber-200 focus:outline-none focus:ring-2 focus:ring-amber-200"><i class="fa-solid fa-compass" aria-hidden="true"></i> Find your course</button>
                         </div>
                         <div class="mt-7 grid max-w-2xl grid-cols-1 gap-2 sm:grid-cols-3">
                             <div class="rounded-xl border border-white/10 bg-white/5 p-3"><p class="text-[9px] font-extrabold uppercase tracking-wider text-amber-200">Established 1992</p><p class="mt-1 text-xs font-semibold text-white">Serving local learning needs</p></div>
@@ -18954,7 +18953,7 @@ function findAlignmentPattern(matrix, alignmentPatternQuads, topRight, topLeft, 
   async function evaluate(){
     if(busy)return;busy=true;body.replaceChildren();
     const status=document.createElement('p');status.className='rounded-xl bg-blue-50 p-4 text-sm font-semibold text-blue-900';status.textContent='Reviewing your answers and finding a suitable Ilahia campus…';body.append(status);
-    const localKey=localMatch();let key=localKey,reason='',source='Answer-based match';
+    const localKey=localMatch();let key=localKey,reason='',source='Interest-based match · AI unavailable';
     const set=questionSets[answers.interest]||questionSets.unsure;
     const detail=set.map((q,i)=>({question:q[0],answer:q[1][answers.quiz[i]]||''}));
     try{
