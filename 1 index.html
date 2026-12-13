@@ -61,9 +61,8 @@
         #trustMascotStage { position:relative; height:12.25rem; overflow:visible; pointer-events:none; }
         #trustMascotMover { position:absolute; z-index:10; left:calc(50% - 2.4rem); bottom:.25rem; translate:none; display:flex; align-items:center; gap:.55rem; width:max-content; max-width:calc(100vw - 1rem); cursor:pointer; touch-action:manipulation; user-select:none; pointer-events:auto; }
         #trustWelcome #trustMascotStage { width:100%; height:22rem; }
-        #trustWelcome #trustMascotMover { left:auto; right:-7rem; bottom:0; transform:none; flex-direction:column; align-items:center; gap:.15rem; }
-        #trustWelcome #trustMascotMover.is-jumping-center { animation:trust-mascot-peek-jump 1.1s cubic-bezier(.2,.85,.3,1) both; }
-        @keyframes trust-mascot-peek-jump { 0% { right:-7rem; transform:translateY(0) scale(.92); } 28% { right:50%; transform:translate(50%,-2.5rem) scale(1.05); } 58% { right:50%; transform:translate(50%,0) scale(1); } 78% { right:50%; transform:translate(50%,-.5rem) scale(1.02); } 100% { right:-7rem; transform:translateY(0) scale(.92); } }
+        #trustWelcome #trustMascotMover { left:auto; right:-7rem; bottom:0; transform:none; flex-direction:column; align-items:center; gap:.15rem; transition:right .65s cubic-bezier(.2,.85,.3,1), transform .65s cubic-bezier(.2,.85,.3,1); }
+        #trustWelcome #trustMascotMover.is-centered { right:50%; transform:translateX(50%); }
         #trustWelcome .mila-animation-stage,#trustWelcome #trustMascotMover.is-sprite-emotion .mila-animation-stage { width:min(9.5rem,38vw); height:18.5rem; }
         #trustMascotMover.is-dragging { cursor:grabbing; }
         #trustMascotMover.is-popping { animation:trust-mascot-pop .82s cubic-bezier(.2,.85,.3,1) both; }
@@ -18791,10 +18790,9 @@ function findAlignmentPattern(matrix, alignmentPatternQuads, topRight, topLeft, 
     }
   };
   window.setTimeout(() => { window.lilyPopIntoCampusPage(false); window.lilyGreetVisitor?.(); }, 500);
-  let trustMascotJumpTimer = null;
-  const jumpTrustMascotToCenter = () => { mascot.classList.remove('is-jumping-center'); void mascot.offsetWidth; mascot.classList.add('is-jumping-center'); clearTimeout(trustMascotJumpTimer); trustMascotJumpTimer = setTimeout(() => mascot.classList.remove('is-jumping-center'), 1200); };
+  const placeTrustMascotAtCenter = () => mascot.classList.add('is-centered');
   mascot.addEventListener('click', () => {
-    jumpTrustMascotToCenter();
+    placeTrustMascotAtCenter();
     window.expressMilaEmotion('happy', 3200);
     greeting.textContent = currentLang === 'ml' ? 'ഞാൻ ശ്രദ്ധിച്ച് കേൾക്കുന്നു! എന്താണ് അറിയേണ്ടത്?' : currentLang === 'hi' ? 'मैं सुन रही हूँ! आप क्या जानना चाहेंगे?' : currentLang === 'ta' ? 'நான் கேட்கிறேன்! என்ன தெரிந்துகொள்ள விரும்புகிறீர்கள்?' : currentLang === 'ar' ? 'أنا أستمع إليك! ماذا تريد أن تعرف؟' : 'I’m listening! What would you like to know?';
     mascot.classList.add('is-listening');
@@ -18804,7 +18802,7 @@ function findAlignmentPattern(matrix, alignmentPatternQuads, topRight, topLeft, 
   mascot.addEventListener('keydown', event => {
     if (event.key === 'Enter' || event.key === ' ') {
       event.preventDefault();
-      jumpTrustMascotToCenter();
+      placeTrustMascotAtCenter();
       window.expressMilaEmotion('happy', 3200);
       greeting.textContent = 'I’m listening! What would you like to know?';
       window.openLilyConversation?.();
