@@ -18809,7 +18809,6 @@ function findAlignmentPattern(matrix, alignmentPatternQuads, topRight, topLeft, 
     greeting.textContent = currentLang === 'ml' ? 'ഞാൻ ശ്രദ്ധിച്ച് കേൾക്കുന്നു! എന്താണ് അറിയേണ്ടത്?' : currentLang === 'hi' ? 'मैं सुन रही हूँ! आप क्या जानना चाहेंगे?' : currentLang === 'ta' ? 'நான் கேட்கிறேன்! என்ன தெரிந்துகொள்ள விரும்புகிறீர்கள்?' : currentLang === 'ar' ? 'أنا أستمع إليك! ماذا تريد أن تعرف؟' : 'I’m listening! What would you like to know?';
     mascot.classList.add('is-listening');
     window.setTimeout(() => mascot.classList.remove('is-listening'), 3200);
-    window.openLilyConversation?.();
   });
   mascot.addEventListener('keydown', event => {
     if (event.key === 'Enter' || event.key === ' ') {
@@ -18817,7 +18816,6 @@ function findAlignmentPattern(matrix, alignmentPatternQuads, topRight, topLeft, 
       placeTrustMascotAtCenter();
       window.expressMilaEmotion('happy', 3200);
       greeting.textContent = 'I’m listening! What would you like to know?';
-      window.openLilyConversation?.();
     }
   });
 })();
