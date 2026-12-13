@@ -8,13 +8,13 @@
   </style>
 </head>
 <body>
-  <header class="top"><a class="brand" href="/"><img class="mark" src="/assets/icons/ilahia-ecosystem-appicon-i-v35-192.png" alt="Ilahia Ecosystem I mark">Ilahia Ecosystem · MessBuzz Admin</a><a class="back" href="/">← Campus portal</a></header>
+  <header class="top"><a class="brand" href="/"><img class="mark" src="/assets/icons/ilahia-ecosystem-appicon-i-v35-192.png" alt="Ilahia Ecosystem I mark">Ilahia Ecosystem · MealHub Admin</a><a class="back" href="/">← Campus portal</a></header>
   <main class="wrap">
-    <section class="hero"><div class="eyebrow">MESS OPERATIONS</div><h1>Mess menu editor</h1><p>Add dishes, update prices and descriptions, or hide unavailable items. Changes are scoped to the selected college and appear in its MessBuzz menu.</p></section>
+    <section class="hero"><div class="eyebrow">MESS OPERATIONS</div><h1>Mess menu editor</h1><p>Add dishes, update prices and descriptions, or hide unavailable items. Changes are scoped to the selected college and appear in its MealHub menu.</p></section>
     <div id="status" class="status" role="status" aria-live="polite"></div>
     <section class="card"><div class="toolbar"><label><span class="label" for="campus">College menu</span><select id="campus" class="field" onchange="loadMenu()"><option value="icet">Ilahia College of Engineering &amp; Technology</option><option value="arts">Ilahia College of Arts &amp; Science</option><option value="poly">Ilahia Polytechnic</option><option value="iti">Ilahia ITI</option><option value="law">Ilahia Law College</option><option value="pharmacy">Ilahia Pharmacy College</option></select></label><button id="refresh" class="button outline" type="button" onclick="loadMenu()">↻ Refresh menu</button></div><p class="hint">You need an active Administrator sign-in from the campus portal to save changes.</p></section>
     <section id="editor" class="card" hidden>
-      <div class="form-head"><div><h2 id="formTitle">Add a dish</h2><p class="hint">Prices are in Indian rupees. Students see changes as soon as they refresh MessBuzz.</p></div><button class="button outline" type="button" onclick="resetForm()">Clear form</button></div>
+      <div class="form-head"><div><h2 id="formTitle">Add a dish</h2><p class="hint">Prices are in Indian rupees. Students see changes as soon as they refresh MealHub.</p></div><button class="button outline" type="button" onclick="resetForm()">Clear form</button></div>
       <form id="menuForm" onsubmit="saveDish(event)">
         <input id="editId" type="hidden">
         <div class="grid">
