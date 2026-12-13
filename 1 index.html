@@ -6869,6 +6869,7 @@ async function requestMentorAppointment(event) {
             document.getElementById('portalCampusMismatchCard')?.classList.add('hidden');
             document.getElementById('portalMenuCard').classList.remove('hidden');
             document.getElementById('portalModal').classList.add('hidden');
+            window.notifyCampusDiningSessionChanged?.();
             void loadAIKnowledgeFromDatabase(true);
         }
 
@@ -6919,7 +6920,7 @@ async function requestMentorAppointment(event) {
                     document.getElementById('adminLoginCard').classList.remove('hidden');
                     document.getElementById('adminDashboardCard').classList.add('hidden');
                 }
-                notifyCampus CaféSessionChanged();
+                notifyCampusDiningSessionChanged();
                 return true;
             } catch (_) { return false; }
         }
@@ -7153,6 +7154,7 @@ async function requestMentorAppointment(event) {
                 currentSessionUserId = uid;
                 currentSessionCampusKey = currentActiveKey;
                 currentPortalDisplayName = safeGreetingName(result.displayName, 'Student');
+                window.notifyCampusDiningSessionChanged?.();
                 void loadCampusRequestBoard(currentSessionCampusKey);
                 window.lilyGreetSignedInUser?.(currentPortalDisplayName, collegeDatabase[currentSessionCampusKey]?.shortName);
                 updateAcademicBotGreeting('student', currentPortalDisplayName);
@@ -7210,6 +7212,7 @@ async function requestMentorAppointment(event) {
                 currentSessionUserId = cid;
                 currentSessionCampusKey = currentActiveKey;
                 currentPortalDisplayName = safeGreetingName(result.displayName, role === 'hod' ? 'HOD' : 'Teacher');
+                window.notifyCampusDiningSessionChanged?.();
                 void loadCampusRequestBoard(currentSessionCampusKey);
                 window.lilyGreetSignedInUser?.(currentPortalDisplayName, collegeDatabase[currentSessionCampusKey]?.shortName);
                 updateAcademicBotGreeting('teacher', currentPortalDisplayName);
@@ -18834,9 +18837,12 @@ function findAlignmentPattern(matrix, alignmentPatternQuads, topRight, topLeft, 
   var panel=document.getElementById('canteenBookingPanel');
   var frame=document.getElementById('canteenBookingFrame');
   var previousOverflow='';
-  window.notifyCampus CaféSessionChanged=function(){
-    try{frame?.contentWindow?.postMessage({type:'ilahia-campus-session-changed'},location.origin)}catch(_){}
+  window.notifyCampusDiningSessionChanged=function(){
+    let role=null;
+    try{role=localStorage.getItem('ilahiaActiveSessionRole')}catch(_){}
+    try{frame?.contentWindow?.postMessage({type:'ilahia-campus-session-changed',role},location.origin)}catch(_){}
   };
+  frame?.addEventListener('load',window.notifyCampusDiningSessionChanged);
   window.openCanteenBookingPanel=function(){
     if(!panel||!frame)return;
     if(!document.getElementById('collegeContent')?.classList.contains('hidden')&&['school','kmlps'].includes(currentActiveKey))return;
