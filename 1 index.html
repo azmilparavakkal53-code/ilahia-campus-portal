@@ -372,7 +372,8 @@
                         <p class="mt-4 max-w-2xl text-sm leading-relaxed text-blue-100 sm:text-base">Explore the Ilahia story, learn about our purpose and values, and meet the people guiding our schools and colleges.</p>
                         <div class="mt-6 flex flex-wrap gap-3">
                             <button type="button" onclick="openInstituteSelector()" class="inline-flex items-center gap-2 rounded-xl bg-blue-600 px-4 py-3 text-xs font-bold text-white shadow-lg shadow-blue-950/30 transition hover:bg-blue-500" aria-haspopup="dialog" aria-controls="collegeSwitcherPanel"><i class="fa-solid fa-compass" aria-hidden="true"></i> Explore institutes</button>
-                            <button id="trustLeadershipOpenButton" type="button" onclick="showTrustLeadership()" aria-controls="trustLeadershipPanel" aria-expanded="false" class="inline-flex items-center gap-2 rounded-xl border border-white/20 bg-white/5 px-4 py-3 text-xs font-bold text-white transition hover:bg-white/10"><i class="fa-solid fa-people-group" aria-hidden="true"></i> Meet trust leadership</button>\n                            <button type="button" onclick="openCourseFinder()" class="inline-flex items-center gap-2 rounded-xl bg-amber-300 px-4 py-3 text-xs font-extrabold text-blue-950 shadow-lg shadow-blue-950/20 transition hover:bg-amber-200 focus:outline-none focus:ring-2 focus:ring-amber-200"><i class="fa-solid fa-compass" aria-hidden="true"></i> Find your course</button>
+                            <button id="trustLeadershipOpenButton" type="button" onclick="showTrustLeadership()" aria-controls="trustLeadershipPanel" aria-expanded="false" class="inline-flex items-center gap-2 rounded-xl border border-white/20 bg-white/5 px-4 py-3 text-xs font-bold text-white transition hover:bg-white/10"><i class="fa-solid fa-people-group" aria-hidden="true"></i> Meet trust leadership</button>
+                            <button type="button" onclick="openCourseFinder()" class="inline-flex items-center gap-2 rounded-xl bg-amber-300 px-4 py-3 text-xs font-extrabold text-blue-950 shadow-lg shadow-blue-950/20 transition hover:bg-amber-200 focus:outline-none focus:ring-2 focus:ring-amber-200"><i class="fa-solid fa-compass" aria-hidden="true"></i> Find your course</button>
                         </div>
                         <div class="mt-7 grid max-w-2xl grid-cols-1 gap-2 sm:grid-cols-3">
                             <div class="rounded-xl border border-white/10 bg-white/5 p-3"><p class="text-[9px] font-extrabold uppercase tracking-wider text-amber-200">Established 1992</p><p class="mt-1 text-xs font-semibold text-white">Serving local learning needs</p></div>
@@ -421,7 +422,7 @@
                 <button onclick="navigateCollegePage('iti')" class="group overflow-hidden rounded-xl border border-slate-200 bg-white text-left transition hover:-translate-y-0.5 hover:border-blue-300 hover:shadow-lg focus:outline-none focus:ring-2 focus:ring-blue-500"><div class="relative h-28 overflow-hidden bg-slate-100"><span class="absolute inset-0 flex items-center justify-center text-slate-400"><i class="fa-solid fa-building-columns text-2xl" aria-hidden="true"></i></span><img src="iti-campus.jpg" alt="Ilahia Private ITI campus" loading="lazy" decoding="async" class="relative z-10 h-full w-full object-cover transition duration-300 group-hover:scale-105" onerror="this.remove()"></div><span class="block p-3"><span class="block text-[9px] font-extrabold uppercase text-blue-700">Vocational training</span><span class="mt-1 block text-xs font-bold text-slate-900">Ilahia Private I.T.I.</span></span></button>
                 <button onclick="navigateCollegePage('school')" class="group overflow-hidden rounded-xl border border-slate-200 bg-white text-left transition hover:-translate-y-0.5 hover:border-blue-300 hover:shadow-lg focus:outline-none focus:ring-2 focus:ring-blue-500"><div class="relative h-28 overflow-hidden bg-slate-100"><span class="absolute inset-0 flex items-center justify-center text-slate-400"><i class="fa-solid fa-building-columns text-2xl" aria-hidden="true"></i></span><img src="/assets/campuses/ilahia-public-school-hero.jpg" alt="Ilahia Public School campus" loading="lazy" decoding="async" class="relative z-10 h-full w-full object-cover transition duration-300 group-hover:scale-105" onerror="this.remove()"></div><span class="block p-3"><span class="block text-[9px] font-extrabold uppercase text-blue-700">School · CBSE</span><span class="mt-1 block text-xs font-bold text-slate-900">Ilahia Public School</span></span></button>
                 <button onclick="navigateCollegePage('kmlps')" class="group overflow-hidden rounded-xl border border-slate-200 bg-white text-left transition hover:-translate-y-0.5 hover:border-blue-300 hover:shadow-lg focus:outline-none focus:ring-2 focus:ring-blue-500"><div class="flex h-28 items-center justify-center bg-gradient-to-br from-emerald-50 to-blue-100 text-blue-700" role="img" aria-label="Kavumkara Muslim LP School photo not available"><i class="fa-solid fa-school text-3xl" aria-hidden="true"></i></div><span class="block p-3"><span class="block text-[9px] font-extrabold uppercase text-blue-700">Primary education</span><span class="mt-1 block text-xs font-bold text-slate-900">Kavumkara Muslim L.P. School</span></span></button>
-            </div><div id="trustCourseFinder" class="mt-4 scroll-mt-24 flex flex-col items-start justify-between gap-3 rounded-xl border border-blue-100 bg-gradient-to-r from-blue-50 to-amber-50 p-4 sm:flex-row sm:items-center"><div><h3 class="text-sm font-extrabold text-slate-900">Not sure which path fits you?</h3><p class="mt-1 text-xs text-slate-600">Answer two quick questions to see courses and campuses to explore.</p></div><button type="button" onclick="openCourseFinder()" class="inline-flex shrink-0 items-center gap-2 rounded-xl bg-blue-800 px-4 py-2.5 text-xs font-bold text-white shadow-sm transition hover:bg-blue-900 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2"><i class="fa-solid fa-compass" aria-hidden="true"></i> Find your course</button></div></section>
+            </div><div id="trustCourseFinder" class="mt-4 scroll-mt-24 flex flex-col items-start justify-between gap-3 rounded-xl border border-blue-100 bg-gradient-to-r from-blue-50 to-amber-50 p-4 sm:flex-row sm:items-center"><div><h3 class="text-sm font-extrabold text-slate-900">Not sure which path fits you?</h3><p class="mt-1 text-xs text-slate-600">Answer a few questions and get a course and campus match.</p></div><button type="button" onclick="openCourseFinder()" class="inline-flex shrink-0 items-center gap-2 rounded-xl bg-blue-800 px-4 py-2.5 text-xs font-bold text-white shadow-sm transition hover:bg-blue-900 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2"><i class="fa-solid fa-compass" aria-hidden="true"></i> Find your course</button></div></section>
 <div id="courseFinderBackdrop" hidden class="hidden fixed inset-0 z-[30000] flex items-center justify-center bg-slate-950/60 p-3 backdrop-blur-sm" onclick="if(event.target===this)closeCourseFinder()">
   <section id="courseFinderDialog" role="dialog" aria-modal="true" aria-labelledby="courseFinderTitle" aria-describedby="courseFinderIntro" tabindex="-1" class="relative max-h-[92vh] w-full max-w-2xl overflow-y-auto rounded-2xl bg-white p-5 shadow-2xl sm:p-7">
     <button type="button" onclick="closeCourseFinder()" aria-label="Close course finder" class="absolute right-4 top-4 rounded-full p-2 text-slate-500 hover:bg-slate-100 hover:text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button>
@@ -18857,7 +18858,7 @@ function findAlignmentPattern(matrix, alignmentPatternQuads, topRight, topLeft, 
 (function(){
   const root=document.getElementById('courseFinderBackdrop'), body=document.getElementById('courseFinderBody');
   if(!root||!body)return;
-  let answers={stage:'',interest:''}, previousOverflow='', returnFocus=null;
+  let answers={stage:'',interest:'',quiz:[]}, previousOverflow='', returnFocus=null, busy=false;
   const stages=[
     {key:'primary',label:'LKG–Class 4',note:'Early and primary school'},
     {key:'school',label:'Class 5–10',note:'School studies'},
@@ -18890,10 +18891,28 @@ function findAlignmentPattern(matrix, alignmentPatternQuads, topRight, topLeft, 
     engineering:['engineering','technology','b.tech','diploma','automobile','mechanical','electrical','civil'],
     computing:['computer','cyber','artificial intelligence','data science','forensic','copa','cse'],
     business:['bba','b.com','ba ','b.sc','economics','management','commerce','psychology','logistics'],
-    health:['pharmacy','b.pharm','biomedical','food technology'],
-    law:['ll.b','law'],
-    handsOn:['diploma','trade','mechanical','electrical','automobile'],
-    school:['school','class','lkg','cbse','medium']
+    health:['pharmacy','b.pharm','biomedical','food technology'],law:['ll.b','law'],
+    handsOn:['diploma','trade','mechanical','electrical','automobile'],school:['school','class','lkg','cbse','medium'],unsure:[]
+  };
+  const questionSets={
+    engineering:[['Which challenge sounds most interesting?',['Design a machine or structure','Build and repair things','Learn a practical trade']],['How do you like to learn?',['Maths, science and design projects','Workshop practice','Job-focused trade training']],['What would you explore first?',['Engineering branches','Automobile and applied engineering','A specific technical trade']]],
+    computing:[['What would you most like to make or solve?',['Software, apps or intelligent systems','Computing with arts or science','Practical computer skills']],['Which topic catches your attention?',['Programming, AI, data or cybersecurity','Digital media or analytics','Computer hardware']],['Which study style fits you?',['Computer science projects','A flexible broad degree','Hands-on technical training']]],
+    business:[['Which subject area appeals to you?',['Business, management or commerce','Science and technology','Practical career skills']],['What future work sounds interesting?',['Business, finance or working with people','Creating technology','A technical career']],['Which study style fits you?',['A broad degree','Technical projects','Practical training']]],
+    health:[['Which health topic interests you most?',['Medicines and pharmacy','Biomedical or food science','I am still exploring']],['What kind of learning appeals to you?',['Pharmaceutical science','Laboratory science and technology','A mix of health and general science']],['Which future role sounds closer?',['Pharmacy-related work','Health technology or food science','I want to compare both']]],
+    law:[['What do you enjoy discussing?',['Rights and laws','Business and organisations','Public issues']],['Which activity sounds like you?',['Debate and research','Communication and social science','Broad academic study']],['What would you like to explore?',['Law','Arts, commerce or science','I am comparing options']]],
+    handsOn:[['Which practical work sounds best?',['Engineering workshops','A focused trade','Computers and digital skills']],['What course style fits you?',['Applied diploma learning','Trade training','Engineering design']],['Which area first?',['Automobile or electrical diploma','A specific trade','A path toward engineering']]],
+    school:[['Which school level do you need?',['LKG to Class 4','Class 5 to Class 10','Help choosing the level']],['What stage is the learner in?',['Primary school','Secondary school','Not sure yet']],['What matters most?',['A primary school','Continuing through secondary classes','Help comparing options']]],
+    unsure:[['Which subject do you enjoy most?',['Maths, science or technology','Business, arts or social science','Health and medicines','Law and public issues','Practical skills']],['How do you prefer to learn?',['Projects and problem-solving','Reading and discussion','Hands-on training','A focused professional course']],['Which path would you explore first?',['Engineering and technology','Business, commerce, arts or science','Pharmacy and health','Law','Diploma or trade skills']]]
+  };
+  const optionCampus={
+    engineering:[['icet','poly','iti'],['icet','poly','iti'],['icet','poly','iti']],
+    computing:[['icet','arts','poly'],['icet','arts','poly'],['icet','arts','poly']],
+    business:[['arts','icet','poly'],['arts','icet','poly'],['arts','icet','poly']],
+    health:[['pharmacy','icet','pharmacy'],['pharmacy','icet','icet'],['pharmacy','icet','pharmacy']],
+    law:[['law','arts','arts'],['law','arts','arts'],['law','arts','arts']],
+    handsOn:[['poly','iti','poly'],['poly','iti','icet'],['poly','iti','poly']],
+    school:[['kmlps','school','school'],['kmlps','school','school'],['kmlps','school','school']],
+    unsure:[['icet','arts','pharmacy','law','poly'],['icet','arts','poly','pharmacy'],['icet','arts','pharmacy','law','iti']]
   };
   function choices(title,caption,items,field,next){
     body.replaceChildren();
@@ -18903,35 +18922,68 @@ function findAlignmentPattern(matrix, alignmentPatternQuads, topRight, topLeft, 
     items.forEach(item=>{const b=document.createElement('button');b.type='button';b.className='rounded-xl border border-slate-200 p-3 text-left transition hover:border-blue-400 hover:bg-blue-50 focus:outline-none focus:ring-2 focus:ring-blue-500';b.innerHTML='<span class="block text-sm font-bold text-slate-900"></span><span class="mt-1 block text-[11px] text-slate-500"></span>';b.children[0].textContent=item.label;b.children[1].textContent=item.note||'';b.onclick=()=>{answers[field]=item.key;next();};grid.append(b);});
     body.append(grid);
   }
-  function showStage(){choices('What stage are you exploring for?','This helps us narrow the options to a useful next step.',stages,'stage',showInterest);}
-  function showInterest(){choices('What are you most interested in?','Pick the area that sounds closest.',interests.map(item=>({...item,note:''})),'interest',showResults);const back=document.createElement('button');back.type='button';back.className='mt-3 text-xs font-semibold text-blue-800 underline';back.textContent='← Change study stage';back.onclick=showStage;body.append(back);}
-  function showResults(){
-    body.replaceChildren();
-    const stage=stages.find(x=>x.key===answers.stage), interest=interests.find(x=>x.key===answers.interest);
-    const h=document.createElement('h3');h.className='text-base font-bold text-slate-900';h.textContent='A few good places to start';body.append(h);
-    const intro=document.createElement('p');intro.className='mb-4 mt-1 text-xs text-slate-500';intro.textContent='Based on '+stage.label+' and '+interest.label.toLowerCase()+'. Explore the listed programmes with each campus.';body.append(intro);
-    const order=['icet','arts','poly','school','law','pharmacy','iti','kmlps'];
-    let matches=order.filter(key=>fit[key].stages.includes(answers.stage)&&(answers.interest==='unsure'||fit[key].interests.includes(answers.interest)));
-    matches.sort((a,b)=>Number(fit[b].interests.includes(answers.interest))-Number(fit[a].interests.includes(answers.interest)));
-    matches.slice(0,3).forEach(key=>{
-      const campus=collegeDatabase[key];if(!campus)return;
-      const card=document.createElement('article');card.className='mb-3 rounded-xl border border-slate-200 p-4';
-      const title=document.createElement('h4');title.className='font-bold text-slate-900';title.textContent=campus.shortName||campus.name;card.append(title);
-      const selected=terms[answers.interest]||[];
-      let courses=(campus.offerings||[]).filter(item=>answers.interest==='unsure'||!selected.length||selected.some(term=>item.title.toLowerCase().includes(term)));
-      if(!courses.length)courses=campus.offerings||[];
-      const list=document.createElement('p');list.className='mt-1 text-xs leading-relaxed text-slate-700';list.textContent=courses.slice(0,3).map(item=>item.title).join(' · ')||campus.profileSummary||'Explore programmes and admissions with this institute.';card.append(list);
-      const note=document.createElement('p');note.className='mt-1 text-[11px] leading-relaxed text-slate-500';note.textContent=key==='iti'?'Current trade availability is not confirmed; check directly with the ITI.':(campus.admissionSummary||'Confirm current course and admission details with the institute.');card.append(note);
-      const link=document.createElement('button');link.type='button';link.className='mt-3 inline-flex items-center gap-2 rounded-lg bg-blue-800 px-3 py-2 text-xs font-bold text-white hover:bg-blue-900 focus:outline-none focus:ring-2 focus:ring-blue-500';link.innerHTML='Explore this institute <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>';link.onclick=()=>{close();navigateCollegePage(key);};card.append(link);body.append(card);
-    });
-    if(!body.querySelector('article')){const empty=document.createElement('p');empty.className='rounded-xl bg-amber-50 p-4 text-sm text-slate-700';empty.textContent='Those answers do not point to one direct match yet. Try “I’m not sure yet” to browse options for your study stage.';body.append(empty);}
-    const again=document.createElement('button');again.type='button';again.className='mt-1 text-xs font-semibold text-blue-800 underline';again.textContent='Start again';again.onclick=()=>{answers={stage:'',interest:''};showStage();};body.append(again);
+  function back(label,fn){const b=document.createElement('button');b.type='button';b.className='mt-3 text-xs font-semibold text-blue-800 underline';b.textContent=label;b.onclick=fn;body.append(b);}
+  function showStage(){choices('What stage are you exploring for?','This helps narrow the options to a useful next step.',stages,'stage',showInterest);}
+  function showInterest(){choices('What are you most interested in?','Choose a course area. Next, answer three short questions about your interests and learning style.',interests,'interest',()=>{answers.quiz=[];showQuestion(0);});back('← Change study stage',showStage);}
+  function showQuestion(n){
+    const key=answers.interest, list=questionSets[key]||questionSets.unsure, item=list[n];
+    body.replaceChildren();const h=document.createElement('h3');h.className='text-base font-bold text-slate-900';h.textContent='Question '+(n+1)+' of 3';body.append(h);
+    const p=document.createElement('p');p.className='mb-3 mt-1 text-sm text-slate-600';p.textContent=item[0];body.append(p);
+    const grid=document.createElement('div');grid.className='grid gap-2';
+    item[1].forEach((label,i)=>{const b=document.createElement('button');b.type='button';b.className='rounded-xl border border-slate-200 p-3 text-left text-sm font-semibold hover:border-blue-400 hover:bg-blue-50 focus:outline-none focus:ring-2 focus:ring-blue-500';b.textContent=label;b.onclick=()=>{answers.quiz[n]=i;if(n<2)showQuestion(n+1);else evaluate();};grid.append(b);});
+    body.append(grid);back(n?'← Previous question':'← Change course area',()=>n?showQuestion(n-1):showInterest());
   }
-  function close(){root.classList.add('hidden');root.hidden=true;document.body.style.overflow=previousOverflow;returnFocus?.focus();}
-  window.openCourseFinder=function(){answers={stage:'',interest:''};returnFocus=document.activeElement;previousOverflow=document.body.style.overflow;root.hidden=false;root.classList.remove('hidden');document.body.style.overflow='hidden';showStage();document.getElementById('courseFinderDialog').focus();};
+  function localMatch(){
+    const points={};function add(key,value){points[key]=(points[key]||0)+value;}
+    Object.keys(fit).forEach(key=>{if(fit[key].stages.includes(answers.stage)&&(answers.interest==='unsure'||fit[key].interests.includes(answers.interest)))add(key,2);});
+    const mapping=optionCampus[answers.interest]||optionCampus.unsure;
+    answers.quiz.forEach((choice,n)=>{const key=mapping[n]&&mapping[n][choice];if(key)add(key,4-n*.25);});
+    return Object.keys(points).sort((a,b)=>points[b]-points[a])[0]||'icet';
+  }
+  function courseFor(key){
+    const campus=collegeDatabase[key];if(!campus)return '';
+    const selected=terms[answers.interest]||[];
+    const items=(campus.offerings||[]).filter(item=>!selected.length||selected.some(term=>String(item.title).toLowerCase().includes(term)));
+    return (items[0]||(campus.offerings||[])[0])?.title||'Programmes at '+(campus.shortName||campus.name);
+  }
+  function parseAI(text){
+    let value=String(text||'').trim().replace(/^\x60\x60\x60(?:json)?\s*/i,'').replace(/\s*\x60\x60\x60$/,'');
+    try{return JSON.parse(value);}catch(_){const m=value.match(/\{[\s\S]*\}/);if(m)try{return JSON.parse(m[0]);}catch(__){}}
+    return null;
+  }
+  async function evaluate(){
+    if(busy)return;busy=true;body.replaceChildren();
+    const status=document.createElement('p');status.className='rounded-xl bg-blue-50 p-4 text-sm font-semibold text-blue-900';status.textContent='Reviewing your answers and finding a suitable Ilahia campus…';body.append(status);
+    const localKey=localMatch();let key=localKey,reason='',source='Answer-based match';
+    const set=questionSets[answers.interest]||questionSets.unsure;
+    const detail=set.map((q,i)=>({question:q[0],answer:q[1][answers.quiz[i]]||''}));
+    try{
+      const query='Evaluate this candidate only for course-interest guidance, not admissions or aptitude. Choose one campus key from this allowed list: '+Object.keys(fit).join(', ')+'. Study stage: '+answers.stage+'. Course area: '+answers.interest+'. Answers: '+JSON.stringify(detail)+'. Return only JSON: {"campusKey":"allowed key","reason":"one short sentence"}. Never claim guaranteed eligibility or admission.';
+      const response=await fetch('/api/ai-chat',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:JSON.stringify({role:'campus',query:query,campusKey:'icet'})});
+      const data=await response.json().catch(()=>({}));
+      if(response.ok&&data.source==='ai'){
+        const result=parseAI(data.answer);
+        if(result&&fit[result.campusKey]&&fit[result.campusKey].stages.includes(answers.stage)&&(answers.interest==='unsure'||fit[result.campusKey].interests.includes(answers.interest))){key=result.campusKey;reason=String(result.reason||'Your answers point toward this campus and related courses.').slice(0,240);source='AI-guided match';}
+      }
+    }catch(_){}
+    busy=false;showResult(key,reason,source);
+  }
+  function showResult(key,reason,source){
+    body.replaceChildren();const campus=collegeDatabase[key];
+    if(!campus){const p=document.createElement('p');p.className='rounded-xl bg-amber-50 p-4 text-sm text-slate-700';p.textContent='I could not find a matching campus right now. Please try again.';body.append(p);return;}
+    const card=document.createElement('article');card.className='rounded-2xl border border-blue-200 bg-blue-50/70 p-5';
+    const badge=document.createElement('p');badge.className='text-[10px] font-extrabold uppercase tracking-wider text-blue-800';badge.textContent=source;card.append(badge);
+    const title=document.createElement('h3');title.className='mt-2 text-xl font-extrabold text-slate-900';title.textContent='Your best starting point: '+(campus.shortName||campus.name);card.append(title);
+    const course=document.createElement('p');course.className='mt-2 text-sm font-semibold text-slate-800';course.textContent='Course to explore: '+courseFor(key);card.append(course);
+    const why=document.createElement('p');why.className='mt-2 text-sm leading-relaxed text-slate-700';why.textContent=reason||'Your study stage and answers about '+(interests.find(x=>x.key===answers.interest).label.toLowerCase())+' point toward this campus as a useful place to explore.';card.append(why);
+    const note=document.createElement('p');note.className='mt-3 text-xs leading-relaxed text-slate-600';note.textContent='This is a guidance suggestion, not an admission or eligibility decision. Confirm current course availability and entry requirements with the institute.';card.append(note);
+    const go=document.createElement('button');go.type='button';go.className='mt-4 inline-flex items-center gap-2 rounded-xl bg-blue-800 px-4 py-3 text-sm font-bold text-white hover:bg-blue-900 focus:outline-none focus:ring-2 focus:ring-blue-500';go.textContent='Open '+(campus.shortName||campus.name);go.onclick=()=>{close();navigateCollegePage(key);};card.append(go);body.append(card);
+    back('Start again',()=>{answers={stage:'',interest:'',quiz:[]};busy=false;showStage();});
+  }
+  function close(){root.classList.add('hidden');root.hidden=true;document.body.style.overflow=previousOverflow;busy=false;if(returnFocus)returnFocus.focus();}
+  window.openCourseFinder=function(){answers={stage:'',interest:'',quiz:[]};busy=false;returnFocus=document.activeElement;previousOverflow=document.body.style.overflow;root.hidden=false;root.classList.remove('hidden');document.body.style.overflow='hidden';showStage();document.getElementById('courseFinderDialog').focus();};
   window.closeCourseFinder=close;
   document.addEventListener('keydown',event=>{if(event.key==='Escape'&&!root.hidden)close();});
-})();
-</script><script src="/assets/campus-escape-room.js"></script>
+})();</script><script src="/assets/campus-escape-room.js"></script>
 </body>
 </html>
