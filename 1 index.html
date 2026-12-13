@@ -513,7 +513,7 @@
                 <a href="#details" class="hover:text-blue-700 transition">Programs</a>
                 <button type="button" onclick="openCampusMapPage()" class="hover:text-blue-700 transition">Campus Map</button>
                 <button type="button" onclick="openCampusEventInbox()" class="rounded-lg bg-amber-50 px-3 py-2 text-xs font-semibold text-amber-900 hover:bg-amber-100"><i class="fa-regular fa-bell mr-1"></i>Campus inbox</button>
-                <a id="desktopCanteenBookingLink" href="/canteen.html" onclick="openCanteenBookingPanel(); return false;" class="hover:text-blue-700 transition">MealHub · College Mess</a>
+                <a id="desktopCanteenBookingLink" href="/canteen.html" onclick="openCanteenBookingPanel(); return false;" class="hover:text-blue-700 transition">Campus Café · College Mess</a>
                 
                 <!-- Multi-language Selector -->
                 <div class="flex items-center space-x-1 bg-slate-100 border border-slate-200 rounded-lg px-2 py-1 text-xs">
@@ -595,7 +595,7 @@
                     <button type="button" onclick="openCampusMapPage()" class="bg-white/10 hover:bg-white/20 text-white font-semibold px-6 py-3 rounded-lg border border-white/30 transition">
                         Campus Navigation
                     </button>
-                    <button id="campusCourseFinderButton" type="button" onclick="openCourseFinderForCollege()" hidden class="bg-amber-400 hover:bg-amber-300 text-slate-950 font-semibold px-6 py-3 rounded-lg shadow transition"><i class="fa-solid fa-compass mr-2" aria-hidden="true"></i> Find a course</button><a id="landingCanteenBookingLink" href="/canteen.html" onclick="openCanteenBookingPanel(); return false;" class="bg-amber-500 hover:bg-amber-400 text-white font-semibold px-6 py-3 rounded-lg shadow transition">🍽️ MealHub · College Mess</a>
+                    <button id="campusCourseFinderButton" type="button" onclick="openCourseFinderForCollege()" hidden class="bg-amber-400 hover:bg-amber-300 text-slate-950 font-semibold px-6 py-3 rounded-lg shadow transition"><i class="fa-solid fa-compass mr-2" aria-hidden="true"></i> Find a course</button><a id="landingCanteenBookingLink" href="/canteen.html" onclick="openCanteenBookingPanel(); return false;" class="bg-amber-500 hover:bg-amber-400 text-white font-semibold px-6 py-3 rounded-lg shadow transition">🍽️ Campus Café · College Mess</a>
                 </div>
             </div>
         </div>
@@ -5696,7 +5696,7 @@ async function requestMentorAppointment(event) {
             ];
             const institutePageOpen = !document.getElementById('collegeContent')?.classList.contains('hidden');
             if (!(institutePageOpen && ['school', 'kmlps'].includes(currentActiveKey))) {
-                items.splice(4, 0, { label: 'MealHub · College Mess', detail: 'Browse menu, place an order and track pickup', icon: 'fa-utensils', run: () => openCanteenBookingPanel() });
+                items.splice(4, 0, { label: 'Campus Café · College Mess', detail: 'Browse menu, place an order and track pickup', icon: 'fa-utensils', run: () => openCanteenBookingPanel() });
             }
             document.querySelectorAll('#collegeSwitcherPanel .college-tab-btn').forEach(button => {
                 const key = button.id.replace(/^btn-/, '');
@@ -6919,7 +6919,7 @@ async function requestMentorAppointment(event) {
                     document.getElementById('adminLoginCard').classList.remove('hidden');
                     document.getElementById('adminDashboardCard').classList.add('hidden');
                 }
-                notifyMealHubSessionChanged();
+                notifyCampus CaféSessionChanged();
                 return true;
             } catch (_) { return false; }
         }
@@ -18487,7 +18487,7 @@ function findAlignmentPattern(matrix, alignmentPatternQuads, topRight, topLeft, 
     if (/\b(gate.?pass|leave pass|permission to leave|exit pass)\b|بوابة خروج|गेट पास|வெளியே செல்ல அனுமதி|ഗേറ്റ് പാസ്/.test(query)) return 'To request a gate pass, open Applications in your college student portal and choose Gate Pass. Add your destination, purpose, departure and return times, then send it to your class mentor for review. Approved passes can be checked at the security desk.';
     if (/\b(fee|fees|tuition|pay college)\b|رسوم|शुल्क|கட்டணம்|ഫീസ്/.test(query)) return 'For fee information, open Fees in your college student portal. Current amounts and payment options depend on your college and account; use the details shown there.';
     if (/\b(certificate|certificates|transcript)\b|شهادة|प्रमाणपत्र|சான்றிதழ்|സർട്ടിഫിക്കറ്റ്/.test(query)) return 'Open Certificate Locker in your college student portal to view certificate services available to your account. If a document is missing, contact your college office.';
-    if (/\b(mess|canteen|food|meal|menu|order food)\b|مقصف|भोजनालय|உணவகம்|കാന്റീൻ/.test(query)) return 'Open the MealHub or Canteen section on your college page to see the current menu and place a food booking. Payment choices are shown at checkout when available.';
+    if (/\b(mess|canteen|food|meal|menu|order food)\b|مقصف|भोजनालय|உணவகம்|കാന്റീൻ/.test(query)) return 'Open the Campus Café or Canteen section on your college page to see the current menu and place a food booking. Payment choices are shown at checkout when available.';
     if (/\b(news|headline|update|alert|breaking|announcement|new)\b|خبر|أخبار|समाचार|खबर|செய்தி|വാർത്ത|അറിയിപ്പ്/.test(query)) return latestNewsReply();
     if (/\b(event|events|workshop|activity|activities|happening|calendar)\b|حدث|فعاليات|कार्यक्रम|आयोजन|நிகழ்வு|நிகழ்ச்ச|പരിപാടി|ഇവന്റ്/.test(query)) return upcomingEventsReply();
     const greetingOnly = /^(hi|hello|hey|good morning|good afternoon|good evening|good night|namaste|vanakkam)(?: nila| bro| there)?[!,. ]*$/i.test(english.trim());
@@ -18821,20 +18821,20 @@ function findAlignmentPattern(matrix, alignmentPatternQuads, topRight, topLeft, 
   });
 })();
 </script>
-<!-- Embedded MealHub college-mess panel: uses the portal's existing signed-in session. -->
+<!-- Embedded Campus Café college-mess panel: uses the portal's existing signed-in session. -->
 <div id="canteenBookingPanel" role="dialog" aria-modal="true" aria-labelledby="canteenBookingTitle" style="display:none;position:fixed;inset:0;z-index:25000;background:#0f172a;flex-direction:column">
   <div style="height:58px;min-height:58px;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:0 16px;background:#fff;border-bottom:1px solid #cbd5e1">
-    <strong id="canteenBookingTitle" style="font:700 15px system-ui,sans-serif;color:#0f172a">MealHub · College Mess</strong>
+    <strong id="canteenBookingTitle" style="font:700 15px system-ui,sans-serif;color:#0f172a">Campus Café · College Mess</strong>
     <button type="button" onclick="closeCanteenBookingPanel()" aria-label="Close canteen booking and return to campus website" style="border:0;border-radius:8px;padding:9px 14px;background:#1e3a8a;color:#fff;font:600 13px system-ui,sans-serif;cursor:pointer">← Back to Campus</button>
   </div>
-  <iframe id="canteenBookingFrame" title="MealHub college mess" src="about:blank" style="flex:1;width:100%;height:calc(100% - 58px);border:0;background:#f7f3ed"></iframe>
+  <iframe id="canteenBookingFrame" title="Campus Café college mess" src="about:blank" style="flex:1;width:100%;height:calc(100% - 58px);border:0;background:#f7f3ed"></iframe>
 </div>
 <script>
 (function(){
   var panel=document.getElementById('canteenBookingPanel');
   var frame=document.getElementById('canteenBookingFrame');
   var previousOverflow='';
-  window.notifyMealHubSessionChanged=function(){
+  window.notifyCampus CaféSessionChanged=function(){
     try{frame?.contentWindow?.postMessage({type:'ilahia-campus-session-changed'},location.origin)}catch(_){}
   };
   window.openCanteenBookingPanel=function(){
