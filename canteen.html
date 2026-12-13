@@ -8,6 +8,10 @@
 .brand-logo{display:block;width:138px;height:46px;flex-shrink:0;object-fit:contain}.brand-copy{display:grid;gap:2px;line-height:1.1}.brand-copy strong{font-size:14px;color:#102b4e}.brand-copy small{font-size:10px;color:#7a6f65}
 .hero{background:linear-gradient(112deg,#1a1512 0%,#30271f 62%,#0d625d 100%)}
 .hero h1,.sectionhead h2,.modalhead h2{font-family:Georgia,"Times New Roman",serif}
+.food-art.has-photo{display:block;background:#eee9e1;overflow:hidden}
+.food-art.has-photo .food-fallback{display:none}
+.food-photo{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.food-badge,.food-art .fav{z-index:1}
 .cart-top{background:#1a1512;color:#f7f3ed}.cart-top b{background:#c4933a;color:#1a1512}
 .chip.active{background:#0d847a;border-color:#0d847a}.add{background:#0d625d}.dock{background:#1a1512}.dock button{background:#c4933a;color:#1a1512}
 .tabs{border-bottom-color:#e3ddd3}.tab.active{color:#0d625d;border-bottom-color:#c4933a}
@@ -78,6 +82,12 @@ let PRODUCTS=[
 {id:"buttermilk",name:"Spiced Buttermilk",category:"Drinks",price:20,emoji:"🥛",veg:true,popular:73,prep:3,desc:"Chilled yoghurt drink with gentle spices.",tags:["Cold","3 min"],ingredients:"Milk, yoghurt"}
 ];
 const CATEGORIES=["All","Quick bites","Meals","Healthy","Drinks"],CART_KEY="ilahia_canteen_cart_v1",FAV_KEY="ilahia_canteen_favs_v1";
+const PRODUCT_PHOTOS={
+ "veg-sandwich":"https://images.unsplash.com/photo-1528735602780-2552fd46c7af?auto=format&fit=crop&w=720&q=80",
+ "masala-dosa":"https://images.unsplash.com/photo-1743517894265-c86ab035adef?auto=format&fit=crop&w=720&q=80",
+ "fruit-bowl":"https://images.unsplash.com/photo-1655835584606-928da166debe?auto=format&fit=crop&w=720&q=80",
+ "chicken-wrap":"https://images.unsplash.com/photo-1646530208887-8a791bff4701?auto=format&fit=crop&w=720&q=80"
+};
 let cart=readStore(CART_KEY,{}),favs=new Set(readStore(FAV_KEY,[])),activeCategory="All",favoritesOnly=false,session=null,orders=[],canManage=false;
 function readStore(key,fallback){try{return JSON.parse(localStorage.getItem(key)||"null")??fallback}catch{return fallback}}
 function money(value){return "₹"+Number(value||0).toLocaleString("en-IN")}
@@ -94,7 +104,7 @@ function renderMenu(){
  if(sort==="price-low")rows.sort((a,b)=>a.price-b.price);else if(sort==="price-high")rows.sort((a,b)=>b.price-a.price);else rows.sort((a,b)=>b.popular-a.popular);
  const grid=document.getElementById("menuGrid");
  if(!rows.length){grid.innerHTML='<div class="empty">No dishes match. Try a different search or category.</div>';return}
- grid.innerHTML=rows.map(p=>{const quantity=Number(cart[p.id]||0);return '<article class="food-card"><div class="food-art"><span>'+p.emoji+'</span><span class="food-badge '+(p.veg?"":"nonveg")+'">'+(p.veg?"● Vegetarian":"● Contains meat/egg")+'</span><button class="fav '+(favs.has(p.id)?"selected":"")+'" aria-label="Toggle favourite" onclick="toggleFavorite('+JSON.stringify(p.id)+')">'+(favs.has(p.id)?"♥":"♡")+'</button></div><div class="food-info"><div class="food-title-row"><h3 class="food-title">'+escapeHTML(p.name)+'</h3><span class="price">'+money(p.price)+'</span></div><p class="food-desc">'+escapeHTML(p.desc)+'</p><div class="food-tags">'+p.tags.map(tag=>'<span class="tag">'+escapeHTML(tag)+'</span>').join("")+'</div><div class="card-bottom"><span class="qty">'+(quantity?quantity+" in basket":"~"+p.prep+" min prep")+'</span><button class="add" onclick="addToCart('+JSON.stringify(p.id)+')">'+(quantity?"Add more +":"Add +")+'</button></div></div></article>'}).join("")
+ grid.innerHTML=rows.map(p=>{const quantity=Number(cart[p.id]||0),photo=PRODUCT_PHOTOS[p.id];return '<article class="food-card"><div class="food-art '+(photo?'has-photo':'')+'">'+(photo?'<img class="food-photo" src="'+photo+'" alt="Photo of '+escapeHTML(p.name)+'" loading="lazy" referrerpolicy="no-referrer" onerror="this.parentElement.classList.remove(\'has-photo\');this.remove()">':'')+'<span class="food-fallback">'+p.emoji+'</span><span class="food-badge '+(p.veg?"":"nonveg")+'">'+(p.veg?"● Vegetarian":"● Contains meat/egg")+'</span><button class="fav '+(favs.has(p.id)?"selected":"")+'" aria-label="Toggle favourite" onclick="toggleFavorite('+JSON.stringify(p.id)+')">'+(favs.has(p.id)?"♥":"♡")+'</button></div><div class="food-info"><div class="food-title-row"><h3 class="food-title">'+escapeHTML(p.name)+'</h3><span class="price">'+money(p.price)+'</span></div><p class="food-desc">'+escapeHTML(p.desc)+'</p><div class="food-tags">'+p.tags.map(tag=>'<span class="tag">'+escapeHTML(tag)+'</span>').join("")+'</div><div class="card-bottom"><span class="qty">'+(quantity?quantity+" in basket":"~"+p.prep+" min prep")+'</span><button class="add" onclick="addToCart('+JSON.stringify(p.id)+')">'+(quantity?"Add more +":"Add +")+'</button></div></div></article>'}).join("")
 }
 function toggleFavorite(id){if(favs.has(id))favs.delete(id);else favs.add(id);localStorage.setItem(FAV_KEY,JSON.stringify([...favs]));renderMenu()}
 function addToCart(id){cart[id]=Math.min(10,Number(cart[id]||0)+1);localStorage.setItem(CART_KEY,JSON.stringify(cart));renderMenu();renderCartSummary();toast("Added to your basket")}
@@ -161,3 +171,4 @@ document.addEventListener("keydown",event=>{if(event.key==="Escape"){closeCart()
 document.getElementById("search").addEventListener("keydown",event=>{if(event.key==="Escape"){event.target.value="";renderMenu()}});
 renderFilters();renderMenu();renderCartSummary();syncSessionUI();loadPaymentOptions();loadLoginInstitutes();loadOrders();loadMenu();setInterval(()=>{if(session)loadOrders()},25000);
 </script></body></html>
+
