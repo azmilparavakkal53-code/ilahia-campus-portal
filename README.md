@@ -9,7 +9,7 @@ Ilahia Ecosystem is a multi-institute campus portal prototype. It combines publi
 3. In the VS Code PowerShell terminal, run `node server.js`.
 4. Open `http://127.0.0.1:3001/` in a browser. Keep the terminal open while using the app.
 
-The local server uses demonstration accounts and local files under `data/`. The included Render Blueprint also provisions separate public demo accounts for every portal role. Those demo accounts have real portal permissions, so keep only sample information on the public demo deployment. See [BACKEND-README.txt](BACKEND-README.txt) for the demo IDs, passwords, and deployment limits.
+The local server uses demonstration accounts and local files under `data/`. The included Render Blueprint also provisions separate public demo accounts for every portal role, including MessBuzz operations. Those demo accounts have real portal permissions, so keep only sample information on the public demo deployment. The separate mess console is `/canteen-admin.html`. See [BACKEND-README.txt](BACKEND-README.txt) for the demo IDs, passwords, and deployment limits.
 
 ## Deployment status
 

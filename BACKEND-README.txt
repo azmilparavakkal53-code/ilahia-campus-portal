@@ -61,11 +61,16 @@ Faculty: DemoStaff-2026! (ID: DEMO-<CAMPUS>-STAFF)
 HOD: DemoHod-2026! (ID: DEMO-<CAMPUS>-HOD)
 Security: DemoSecurity-2026! (ID: DEMO-<CAMPUS>-SECURITY)
 Administrator: DemoAdmin-2026! (ID: DEMO-ADMIN)
+Mess administrator: DemoMess-2026! (ID: DEMO-MESS-ADMIN)
 
 Replace <CAMPUS> with the uppercase campus key, such as ICET, ARTS, POLY,
 SCHOOL, ITI, LAW, PHARMACY, or KMLPS. Change these public demo passwords if
 you change the Blueprint defaults. The admin demo login is in the administrator
-sign-in screen; the security demo login is inside Security Desk.
+sign-in screen; the security demo login is inside Security Desk. The separate
+MessBuzz operations page is `/canteen-admin.html`. It manages menus and orders;
+the institution administrator account cannot edit menus or change kitchen
+order status. For a private non-demo mess account, set MESS_ADMIN_ID and
+MESS_ADMIN_PASSWORD in Render's private environment settings.
 
 Campus keys:
 icet, arts, poly, school, iti, law, pharmacy, kmlps

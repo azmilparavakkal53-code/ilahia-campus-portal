@@ -817,7 +817,7 @@ function getSession(req, securityOnly = false) {
     return splitAt < 0 ? ['', ''] : [part.slice(0, splitAt).trim(), part.slice(splitAt + 1).trim()];
   }).filter(([name]) => name));
   const selectedRole = String(req.headers['x-ilahia-session-role'] || '').toLowerCase();
-  const validRoles = ['student', 'teacher', 'hod', 'admin'];
+  const validRoles = ['student', 'teacher', 'hod', 'admin', 'mess-admin'];
   const candidateNames = validRoles.includes(selectedRole)
     ? [`ilahia_${selectedRole}_session`, 'ilahia_teacher_session']
     : ['ilahia_teacher_session'];
@@ -1130,6 +1130,39 @@ const server = http.createServer(async (req, res) => {
       sendJson(res, 200, { ok: true, role, displayName: accountDisplayName || 'User' }, { 'Set-Cookie': `ilahia_${role}_session=${token}; HttpOnly; SameSite=Lax; Path=/; Max-Age=2147483647${secureCookie}` });
       return;
     }
+    if (req.method === 'POST' && pathname === '/api/mess-admin/session/login') {
+      const ip = req.socket.remoteAddress || 'unknown';
+      let attempts = loginAttemptBuckets.get(ip);
+      if (!attempts || attempts.resetAt <= Date.now()) attempts = { count: 0, resetAt: Date.now() + LOGIN_ATTEMPT_WINDOW_MS };
+      if (attempts.count >= LOGIN_ATTEMPT_LIMIT) {
+        const waitSeconds = Math.max(1, Math.ceil((attempts.resetAt - Date.now()) / 1000));
+        sendJson(res, 429, { error: 'Too many sign-in attempts. Wait 15 minutes before trying again.' }, { 'Retry-After': String(waitSeconds) });
+        return;
+      }
+      const body = await readJson(req, 4 * 1024);
+      const id = String(body.id || '').trim();
+      const configuredDemo = configuredDemoAccount('messAdmin', 'icet');
+      const isEnvironmentAccount = Boolean(process.env.MESS_ADMIN_ID && process.env.MESS_ADMIN_PASSWORD && id === process.env.MESS_ADMIN_ID && body.password === process.env.MESS_ADMIN_PASSWORD);
+      const isDemoAccount = Boolean(configuredDemo && id === configuredDemo.id && body.password === configuredDemo.password);
+      if (!isEnvironmentAccount && !isDemoAccount) {
+        attempts.count++;
+        loginAttemptBuckets.set(ip, attempts);
+        sendJson(res, 401, { error: 'Mess Admin ID or password is incorrect.' });
+        return;
+      }
+      loginAttemptBuckets.delete(ip);
+      const session = { role: 'mess-admin', userId: isEnvironmentAccount ? process.env.MESS_ADMIN_ID : configuredDemo.id, displayName: isEnvironmentAccount ? 'Mess Administrator' : configuredDemo.displayName, campusKey: null, expires: 8.64e15 };
+      const payload = Buffer.from(JSON.stringify(session)).toString('base64url');
+      const signature = crypto.createHmac('sha256', GATEPASS_CODE_SECRET).update(payload).digest('base64url');
+      const secureCookie = process.env.NODE_ENV === 'production' ? '; Secure' : '';
+      sendJson(res, 200, { ok: true, role: session.role, displayName: session.displayName }, { 'Set-Cookie': `ilahia_mess-admin_session=${payload}.${signature}; HttpOnly; SameSite=Lax; Path=/; Max-Age=2147483647${secureCookie}` });
+      return;
+    }
+    if (req.method === 'GET' && pathname === '/api/mess-admin/session/demo-info') {
+      const account = configuredDemoAccount('messAdmin', 'icet');
+      sendJson(res, 200, account ? { demoEnabled: true, id: account.id, password: account.password } : { demoEnabled: false }, { 'Cache-Control': 'no-store' });
+      return;
+    }
     if (req.method === 'GET' && pathname === '/api/session') {
       const session = getSession(req);
       if (!session) { sendJson(res, 401, { error: 'Sign in to your campus account.' }); return; }
@@ -1433,7 +1466,7 @@ const server = http.createServer(async (req, res) => {
     }
     if (req.method === 'POST' && pathname === '/api/session/logout') {
       const requestedRole = String(req.headers['x-ilahia-session-role'] || '').toLowerCase();
-      const role = ['student', 'teacher', 'hod', 'admin'].includes(requestedRole) ? requestedRole : 'teacher';
+      const role = ['student', 'teacher', 'hod', 'admin', 'mess-admin'].includes(requestedRole) ? requestedRole : 'teacher';
       const secureCookie = process.env.NODE_ENV === 'production' ? '; Secure' : '';
       const clearCookies = [`ilahia_${role}_session=; HttpOnly; SameSite=Lax; Path=/; Max-Age=0${secureCookie}`];
       if (role === 'teacher') clearCookies.push(`ilahia_teacher_session=; HttpOnly; SameSite=Lax; Path=/; Max-Age=0${secureCookie}`);
@@ -1868,14 +1901,14 @@ const server = http.createServer(async (req, res) => {
     }
     if (pathname === '/api/canteen/menu' && req.method === 'GET') {
       const session = getSession(req), requestedCampus = String(url.searchParams.get('campusKey') || '');
-      const campusKey = session && session.role !== 'admin' ? session.campusKey : CAMPUS_KEYS.includes(requestedCampus) ? requestedCampus : session?.campusKey || 'icet';
+      const campusKey = session && !['admin', 'mess-admin'].includes(session.role) ? session.campusKey : CAMPUS_KEYS.includes(requestedCampus) ? requestedCampus : session?.campusKey || 'icet';
       if (!CAMPUS_KEYS.includes(campusKey) || ['school', 'kmlps'].includes(campusKey)) { sendJson(res, 403, { error: 'Canteen menu is not available for this school portal.' }); return; }
-      sendJson(res, 200, { campusKey, products: getCanteenMenu(campusKey, session?.role === 'admin') });
+      sendJson(res, 200, { campusKey, products: getCanteenMenu(campusKey, session?.role === 'mess-admin') });
       return;
     }
     const canteenMenuItemRoute = pathname.match(/^\/api\/canteen\/menu\/([a-z0-9-]+)$/i);
     if (pathname === '/api/canteen/menu' && req.method === 'POST') {
-      const role = requireStaff(req, res, ['admin']); if (!role) return;
+      const role = requireStaff(req, res, ['mess-admin']); if (!role) return;
       const session = getSession(req), body = await readJson(req, 8 * 1024), campusKey = String(body.campusKey || '');
       if (!CAMPUS_KEYS.includes(campusKey) || ['school', 'kmlps'].includes(campusKey)) { sendJson(res, 400, { error: 'Choose a college campus that has MessBuzz enabled.' }); return; }
       const name = safeText(body.name, 60), desc = safeText(body.desc, 240), category = String(body.category || ''), price = Number(body.price), prep = Number(body.prep);
@@ -1888,7 +1921,7 @@ const server = http.createServer(async (req, res) => {
       sendJson(res, 201, { product: item, products: getCanteenMenu(campusKey) }); return;
     }
     if (canteenMenuItemRoute && ['PATCH', 'DELETE'].includes(req.method)) {
-      const role = requireStaff(req, res, ['admin']); if (!role) return;
+      const role = requireStaff(req, res, ['mess-admin']); if (!role) return;
       const session = getSession(req), body = await readJson(req, 8 * 1024), campusKey = String(body.campusKey || '');
       if (!CAMPUS_KEYS.includes(campusKey) || ['school', 'kmlps'].includes(campusKey)) { sendJson(res, 400, { error: 'Choose a college campus that has MessBuzz enabled.' }); return; }
       const menu = getCanteenMenu(campusKey, true), item = menu.find(entry => entry.id === canteenMenuItemRoute[1]);
@@ -1978,10 +2011,10 @@ const server = http.createServer(async (req, res) => {
     if (pathname === '/api/canteen/orders' && req.method === 'GET') {
       const session = getSession(req);
       if (!session) { sendJson(res, 401, { error: 'Sign in through your campus portal to place or view food orders.' }); return; }
-      if (['school', 'kmlps'].includes(session.campusKey)) { sendJson(res, 403, { error: 'Canteen booking is not available for school portals.' }); return; }
+      if (session.role !== 'mess-admin' && ['school', 'kmlps'].includes(session.campusKey)) { sendJson(res, 403, { error: 'Canteen booking is not available for school portals.' }); return; }
       const allOrders = readJsonArray(CANTEEN_ORDERS_FILE);
-      const canManage = ['teacher', 'hod', 'admin'].includes(session.role);
-      const orders = allOrders.filter(order => session.role === 'admin' || (order.campusKey === session.campusKey && (canManage || order.userId === session.userId)));
+      const canManage = session.role === 'mess-admin';
+      const orders = allOrders.filter(order => session.role === 'mess-admin' || (order.campusKey === session.campusKey && (canManage || order.userId === session.userId)));
       sendJson(res, 200, { orders, canManage, user: { displayName: session.displayName, campusKey: session.campusKey, role: session.role } });
       return;
     }
@@ -2025,11 +2058,11 @@ const server = http.createServer(async (req, res) => {
     }
     if (canteenOrderRoute && canteenOrderRoute[2] === 'status' && req.method === 'POST') {
       const session = getSession(req);
-      if (!session || !['teacher', 'hod', 'admin'].includes(session.role)) { sendJson(res, 401, { error: 'Staff sign-in is required to update kitchen order status.' }); return; }
+      if (!session || session.role !== 'mess-admin') { sendJson(res, 401, { error: 'A separate Mess Admin sign-in is required to update kitchen order status.' }); return; }
       const body = await readJson(req, 4 * 1024), nextStatus = String(body.status || '');
       if (!['accepted', 'preparing', 'ready', 'collected'].includes(nextStatus)) { sendJson(res, 400, { error: 'Choose a valid kitchen status.' }); return; }
       const orders = readJsonArray(CANTEEN_ORDERS_FILE), order = orders.find(item => item.id === canteenOrderRoute[1]);
-      if (!order || (session.role !== 'admin' && order.campusKey !== session.campusKey)) { sendJson(res, 404, { error: 'Kitchen order was not found for this campus.' }); return; }
+      if (!order || (session.role !== 'mess-admin' && order.campusKey !== session.campusKey)) { sendJson(res, 404, { error: 'Kitchen order was not found for this campus.' }); return; }
       const allowed = { ordered: ['accepted'], accepted: ['preparing'], preparing: ['ready'], ready: ['collected'] };
       if (!allowed[order.status]?.includes(nextStatus)) { sendJson(res, 409, { error: 'This order can no longer move to that status.' }); return; }
       order.status = nextStatus; order.updatedAt = new Date().toISOString(); order.updatedBy = session.userId;
