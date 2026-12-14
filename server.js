@@ -93,7 +93,6 @@ const OPENAI_MODEL = process.env.OPENAI_MODEL || 'gpt-4.1-mini';
 // Production already binds to all interfaces; override HOST=127.0.0.1 to keep a local-only session.
 const HOST = process.env.HOST || '0.0.0.0';
 const REQUIRE_CONFIGURED_ACCOUNTS = process.env.NODE_ENV === 'production' || process.env.REQUIRE_CONFIGURED_ACCOUNTS === 'true';
-const PUBLIC_DEMO_LOGIN_ENABLED = process.env.PUBLIC_DEMO_LOGIN_ENABLED === 'true';
 function isExplicitDemoAccount(account) { return /(?:^|[-_])DEMO(?:[-_]|$)/i.test(String(account?.[0] || '')); }
 const TEACHER_ID = process.env.TEACHER_ID || 'FAC-CS-902';
 const TEACHER_PASSWORD = process.env.TEACHER_PASSWORD || 'teacher123';
@@ -110,6 +109,21 @@ const suppliedCampusAccounts = (() => {
   try { return JSON.parse(process.env.CAMPUS_ACCOUNTS_JSON); }
   catch { throw new Error('CAMPUS_ACCOUNTS_JSON must contain valid JSON.'); }
 })();
+const suppliedDemoAccounts = (() => {
+  if (!process.env.DEMO_ACCOUNTS_JSON) return null;
+  try { return JSON.parse(process.env.DEMO_ACCOUNTS_JSON); }
+  catch { throw new Error('DEMO_ACCOUNTS_JSON must contain valid JSON.'); }
+})();
+function configuredDemoAccount(role, campusKey) {
+  const value = suppliedDemoAccounts?.campuses?.[campusKey]?.[role]
+    || suppliedDemoAccounts?.[role]?.[campusKey]
+    || suppliedDemoAccounts?.[role]?.default
+    || suppliedDemoAccounts?.[role];
+  if (!value || typeof value.id !== 'string' || typeof value.password !== 'string') return null;
+  const campus = campusKey.toUpperCase(), roleName = role.toUpperCase();
+  const replace = input => String(input).replaceAll('{CAMPUS}', campus).replaceAll('{ROLE}', roleName);
+  return { id: replace(value.id), password: replace(value.password), displayName: replace(value.displayName || value.name || `Demo ${roleName}`) };
+}
 const CAMPUS_ACCOUNTS = Object.fromEntries(CAMPUS_KEYS.map(campusKey => {
   const prefix = CAMPUS_PREFIXES[campusKey];
   const defaults = {
@@ -1053,14 +1067,18 @@ const server = http.createServer(async (req, res) => {
     if (req.method === 'GET' && pathname === '/api/campuses') {
       const names = { icet: 'Ilahia College of Engineering & Technology', arts: 'Ilahia College of Arts & Science', poly: 'Ilahia Polytechnic College', school: 'Ilahia Public School', iti: 'Ilahia Private ITI', law: 'Ilahia Law College', pharmacy: 'Ilahia College of Pharmacy', kmlps: 'Kavumkara Muslim L.P. School' };
       const localDemoMode = !REQUIRE_CONFIGURED_ACCOUNTS && !suppliedCampusAccounts;
-      const localAdminDemo = (localDemoMode && !process.env.ADMIN_ID && !process.env.ADMIN_PASSWORD) || isExplicitDemoAccount([ADMIN_ID])
-        ? { demoAdmin: { id: ADMIN_ID, password: ADMIN_PASSWORD } }
-        : {};
+      const configuredAdminDemo = configuredDemoAccount('admin', 'icet');
+      const localAdminDemo = configuredAdminDemo
+        ? { demoAdmin: { id: configuredAdminDemo.id, password: configuredAdminDemo.password } }
+        : (localDemoMode && !process.env.ADMIN_ID && !process.env.ADMIN_PASSWORD) || isExplicitDemoAccount([ADMIN_ID])
+          ? { demoAdmin: { id: ADMIN_ID, password: ADMIN_PASSWORD } }
+          : {};
       sendJson(res, 200, CAMPUS_KEYS.map(campusKey => ({ key: campusKey, name: names[campusKey], accounts: Object.fromEntries(['student', 'teacher', 'hod'].map(role => {
         const legacyPasswordEnv = { student: 'STUDENT_PASSWORD', teacher: 'TEACHER_PASSWORD', hod: 'HOD_PASSWORD' }[role];
+        const demo = configuredDemoAccount(role, campusKey);
         const demoPasswordMayBeShown = localDemoMode && !(campusKey === 'icet' && process.env[legacyPasswordEnv]);
-        const allowDemoPassword = demoPasswordMayBeShown || isExplicitDemoAccount(CAMPUS_ACCOUNTS[campusKey][role]) || (PUBLIC_DEMO_LOGIN_ENABLED && ['student', 'teacher', 'hod'].includes(role));
-        return [role, { id: CAMPUS_ACCOUNTS[campusKey][role][0], ...(allowDemoPassword ? { demoPassword: CAMPUS_ACCOUNTS[campusKey][role][1] } : {}) }];
+        const allowDemoPassword = Boolean(demo) || demoPasswordMayBeShown || isExplicitDemoAccount(CAMPUS_ACCOUNTS[campusKey][role]);
+        return [role, { id: CAMPUS_ACCOUNTS[campusKey][role][0], ...(demo ? { demoId: demo.id, demoPassword: demo.password } : allowDemoPassword ? { demoPassword: CAMPUS_ACCOUNTS[campusKey][role][1] } : {}) }];
       })), ...(campusKey === 'icet' ? localAdminDemo : {}) })));
       return;
     }
@@ -1091,7 +1109,10 @@ const server = http.createServer(async (req, res) => {
         admin: [ADMIN_ID, ADMIN_PASSWORD, 'Administrator']
       };
       const [accountId, accountPassword, accountDisplayName] = accounts[role] || [];
-      const valid = String(body.id || '').trim() === accountId && body.password === accountPassword;
+      const demoAccount = role === 'admin' ? configuredDemoAccount('admin', 'icet') : configuredDemoAccount(role, campusKey);
+      const normalizedId = String(body.id || '').trim();
+      const isDemoLogin = Boolean(demoAccount && normalizedId === demoAccount.id && body.password === demoAccount.password);
+      const valid = isDemoLogin || (normalizedId === accountId && body.password === accountPassword);
       if (!valid) {
         attempts.count++;
         loginAttemptBuckets.set(ip, attempts);
@@ -1101,7 +1122,7 @@ const server = http.createServer(async (req, res) => {
       loginAttemptBuckets.delete(ip);
       // Signed and long-lived so browser sessions survive Render restarts and deploys.
       // Sign Out clears the HttpOnly cookie in the user's browser.
-      const session = { role, userId: accountId, displayName: accountDisplayName || role, campusKey: role === 'admin' ? null : campusKey, expires: 8.64e15 };
+      const session = { role, userId: isDemoLogin ? demoAccount.id : accountId, displayName: isDemoLogin ? demoAccount.displayName : accountDisplayName || role, campusKey: role === 'admin' ? null : campusKey, expires: 8.64e15 };
       const payload = Buffer.from(JSON.stringify(session)).toString('base64url');
       const signature = crypto.createHmac('sha256', GATEPASS_CODE_SECRET).update(payload).digest('base64url');
       const token = `${payload}.${signature}`;
@@ -1365,9 +1386,10 @@ const server = http.createServer(async (req, res) => {
       if (!CAMPUS_KEYS.includes(campusKey)) { sendJson(res, 400, { error: 'Choose a valid campus.' }); return; }
       const localDemoMode = !REQUIRE_CONFIGURED_ACCOUNTS && !suppliedCampusAccounts;
       const demoAccount = CAMPUS_ACCOUNTS[campusKey]?.security;
-      const demoMayBeShown = localDemoMode || isExplicitDemoAccount(demoAccount);
-      sendJson(res, 200, demoMayBeShown && demoAccount?.[0] && demoAccount?.[1]
-        ? { demoEnabled: true, campusKey, id: demoAccount[0], password: demoAccount[1] }
+      const configuredDemo = configuredDemoAccount('security', campusKey);
+      const demoMayBeShown = localDemoMode || isExplicitDemoAccount(demoAccount) || Boolean(configuredDemo);
+      sendJson(res, 200, demoMayBeShown && (configuredDemo?.id || demoAccount?.[0]) && (configuredDemo?.password || demoAccount?.[1])
+        ? { demoEnabled: true, campusKey, id: configuredDemo?.id || demoAccount[0], password: configuredDemo?.password || demoAccount[1] }
         : { demoEnabled: false });
       return;
     }
@@ -1386,18 +1408,20 @@ const server = http.createServer(async (req, res) => {
       const body = await readJson(req), campusKey = String(body.campusKey || '');
       if (!CAMPUS_KEYS.includes(campusKey)) { sendJson(res, 400, { error: 'Choose the campus where you are assigned to work.' }); return; }
       const [accountId, accountPassword, displayName] = CAMPUS_ACCOUNTS[campusKey]?.security || [];
-      if (!accountId || !accountPassword) { sendJson(res, 503, { error: 'Security sign-in is not configured for this campus yet. Ask the campus administrator to add a security account.' }); return; }
-      if (String(body.id || '').trim().toLowerCase() !== String(accountId).toLowerCase() || String(body.password || '').trim() !== accountPassword) {
+      const demoAccount = configuredDemoAccount('security', campusKey);
+      if ((!accountId || !accountPassword) && !demoAccount) { sendJson(res, 503, { error: 'Security sign-in is not configured for this campus yet. Ask the campus administrator to add a security account.' }); return; }
+      const isDemoLogin = Boolean(demoAccount && String(body.id || '').trim().toLowerCase() === demoAccount.id.toLowerCase() && String(body.password || '').trim() === demoAccount.password);
+      if (!isDemoLogin && (String(body.id || '').trim().toLowerCase() !== String(accountId || '').toLowerCase() || String(body.password || '').trim() !== accountPassword)) {
         attempts.count++; loginAttemptBuckets.set(ip, attempts); sendJson(res, 401, { error: 'The security ID or password is incorrect.' }); return;
       }
       loginAttemptBuckets.delete(ip);
       // Keep a security workstation signed in across restarts until its operator signs out.
       const token = crypto.randomBytes(32).toString('hex'), expires = 8.64e15;
       const securitySessions = readSecuritySessions().filter(item => item.expires > Date.now());
-      securitySessions.push({ tokenHash: crypto.createHash('sha256').update(token).digest('hex'), userId: accountId, displayName: displayName || 'Campus Security', campusKey, expires });
+      securitySessions.push({ tokenHash: crypto.createHash('sha256').update(token).digest('hex'), userId: isDemoLogin ? demoAccount.id : accountId, displayName: isDemoLogin ? demoAccount.displayName : displayName || 'Campus Security', campusKey, expires });
       writeSecuritySessions(securitySessions);
       const secureCookie = process.env.NODE_ENV === 'production' ? '; Secure' : '';
-      sendJson(res, 200, { ok: true, displayName: displayName || 'Campus Security', campusKey }, { 'Set-Cookie': `ilahia_security_session=${token}; HttpOnly; SameSite=Lax; Path=/; Max-Age=2147483647${secureCookie}` });
+      sendJson(res, 200, { ok: true, displayName: isDemoLogin ? demoAccount.displayName : displayName || 'Campus Security', campusKey }, { 'Set-Cookie': `ilahia_security_session=${token}; HttpOnly; SameSite=Lax; Path=/; Max-Age=2147483647${secureCookie}` });
       return;
     }
     if (pathname === '/api/security/session/logout' && req.method === 'POST') {

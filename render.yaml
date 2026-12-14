@@ -10,8 +10,8 @@ services:
     envVars:
       - key: NODE_ENV
         value: production
-      - key: PUBLIC_DEMO_LOGIN_ENABLED
-        value: "true"
+      - key: DEMO_ACCOUNTS_JSON
+        value: '{"admin":{"id":"DEMO-ADMIN","password":"DemoAdmin-2026!","displayName":"Demo Administrator"},"student":{"id":"DEMO-{CAMPUS}-STUDENT","password":"DemoStudent-2026!","displayName":"Demo Student"},"teacher":{"id":"DEMO-{CAMPUS}-STAFF","password":"DemoStaff-2026!","displayName":"Demo Faculty"},"hod":{"id":"DEMO-{CAMPUS}-HOD","password":"DemoHod-2026!","displayName":"Demo HOD"},"security":{"id":"DEMO-{CAMPUS}-SECURITY","password":"DemoSecurity-2026!","displayName":"Demo Security"}}'
       - key: CAMPUS_ACCOUNTS_JSON
         sync: false
       - key: ADMIN_ID

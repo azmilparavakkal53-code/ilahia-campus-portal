@@ -1766,7 +1766,7 @@
                     <input type="password" id="adminPass" placeholder="Enter administrator password" autocomplete="current-password" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-1 focus:ring-blue-600">
                 </div>
                 <div id="adminDemoCredentialHint" class="hidden rounded-lg border border-blue-100 bg-blue-50 p-3 text-xs text-blue-900" aria-live="polite">
-                    <p><strong>Local demo sign-in</strong> · <span id="adminDemoCredentialText"></span></p>
+                    <p><strong>Demo sign-in</strong> · <span id="adminDemoCredentialText"></span></p>
                     <div class="mt-2 flex flex-wrap gap-2"><button type="button" onclick="fillAdminDemoCredentials()" class="rounded-md border border-blue-300 bg-white px-3 py-1.5 font-semibold text-blue-900 hover:bg-blue-100">Fill demo sign-in</button><button type="button" onclick="openAdminDemoLogin()" class="rounded-md bg-blue-700 px-3 py-1.5 font-semibold text-white hover:bg-blue-800">Sign in automatically</button></div>
                 </div>
                 <button onclick="verifyAdminLogin()" class="w-full bg-slate-900 hover:bg-slate-800 text-white font-medium py-2.5 rounded-lg text-sm transition shadow-sm">
@@ -7063,28 +7063,28 @@ async function requestMentorAppointment(event) {
             const studentPass = document.getElementById('studentPass');
             const staffId = document.getElementById('teacherCollegeId');
             const staffPass = document.getElementById('teacherPass');
-            if (studentId && studentAccount?.id) studentId.value = studentAccount.id;
+            if (studentId && (studentAccount?.demoId || studentAccount?.id)) studentId.value = studentAccount.demoId || studentAccount.id;
             if (studentPass) studentPass.value = studentAccount?.demoPassword || '';
             const studentDemoHint = document.getElementById('studentDemoCredentialHint');
             const studentDemoId = document.getElementById('studentDemoId');
             const studentDemoPassword = document.getElementById('studentDemoPassword');
             if (studentDemoHint) studentDemoHint.classList.toggle('hidden', !studentAccount?.demoPassword);
-            if (studentDemoId) studentDemoId.textContent = studentAccount?.id || '';
+            if (studentDemoId) studentDemoId.textContent = studentAccount?.demoId || studentAccount?.id || '';
             if (studentDemoPassword) studentDemoPassword.textContent = studentAccount?.demoPassword || '';
-            if (staffId && staffAccount?.id) staffId.value = staffAccount.id;
+            if (staffId && (staffAccount?.demoId || staffAccount?.id)) staffId.value = staffAccount.demoId || staffAccount.id;
             if (staffPass) staffPass.value = staffAccount?.demoPassword || '';
             const teacherDemoHint = document.getElementById('teacherDemoCredentialHint');
             const teacherDemoId = document.getElementById('teacherDemoId');
             const teacherDemoPassword = document.getElementById('teacherDemoPassword');
             if (teacherDemoHint) teacherDemoHint.classList.toggle('hidden', !staffAccount?.demoPassword);
-            if (teacherDemoId) teacherDemoId.textContent = staffAccount?.id || '';
+            if (teacherDemoId) teacherDemoId.textContent = staffAccount?.demoId || staffAccount?.id || '';
             if (teacherDemoPassword) teacherDemoPassword.textContent = staffAccount?.demoPassword || '';
         }
 
         function fillStudentDemoCredentials() {
             const account = portalCampusAccounts[currentActiveKey]?.student;
             if (!account?.demoPassword) return;
-            document.getElementById('studentUniId').value = account.id;
+            document.getElementById('studentUniId').value = account.demoId || account.id;
             document.getElementById('studentPass').value = account.demoPassword;
         }
 
@@ -7092,7 +7092,7 @@ async function requestMentorAppointment(event) {
             const role = document.getElementById('staffLoginRole')?.value || 'teacher';
             const account = portalCampusAccounts[currentActiveKey]?.[role];
             if (!account?.demoPassword) return;
-            document.getElementById('teacherCollegeId').value = account.id;
+            document.getElementById('teacherCollegeId').value = account.demoId || account.id;
             document.getElementById('teacherPass').value = account.demoPassword;
         }
 
@@ -7190,13 +7190,15 @@ async function requestMentorAppointment(event) {
             const passInput = document.getElementById('teacherPass');
             const campusKey = currentActiveKey;
             const account = portalCampusAccounts[campusKey]?.[role];
-            if (account?.id) idInput.value = account.id;
+            if (account?.demoId || account?.id) idInput.value = account.demoId || account.id;
             else if (role === 'hod' && idInput.value === 'FAC-CS-902') idInput.value = 'FAC-HOD-001';
             else if (role === 'teacher' && idInput.value === 'FAC-HOD-001') idInput.value = 'FAC-CS-902';
             passInput.value = account?.demoPassword || '';
             const demoHint = document.getElementById('teacherDemoCredentialHint');
+            const demoId = document.getElementById('teacherDemoId');
             const demoPassword = document.getElementById('teacherDemoPassword');
             if (demoHint) demoHint.classList.toggle('hidden', !account?.demoPassword);
+            if (demoId) demoId.textContent = account?.demoId || account?.id || '';
             if (demoPassword) demoPassword.textContent = account?.demoPassword || '';
             idInput.placeholder = role === 'hod' ? 'Enter your HOD ID' : 'Enter your faculty ID';
         }

@@ -45,12 +45,27 @@ To deploy a demo:
    secret values to GitHub.
 6. Deploy and open the HTTPS URL Render provides.
 
-The Blueprint sets PUBLIC_DEMO_LOGIN_ENABLED=true. This publishes the configured
-student, teacher, and HOD sign-in details to the demo login UI and enables its
-one-click sign-in buttons. Use throwaway demo accounts with sample records only;
-never use real institutional passwords or real student data while this setting
-is enabled. This flag does not expose admin or campus-security credentials;
-those are shared only when their account IDs are explicitly marked as demo.
+The Blueprint supplies separate, clearly labeled demo accounts through
+DEMO_ACCOUNTS_JSON for the student, faculty, HOD, administrator, and security
+portals. The demo accounts are separate from institution accounts, so the
+public demo sign-in never publishes the real passwords in CAMPUS_ACCOUNTS_JSON.
+The demo administrator has full administrator permissions and the security demo
+can access the gate desk. Keep only sample data on this public demo deployment;
+do not put real student or institutional records here. For a real deployment,
+remove DEMO_ACCOUNTS_JSON and use institution-issued accounts only.
+
+Default demo passwords in the included Render Blueprint:
+
+Student: DemoStudent-2026! (ID: DEMO-<CAMPUS>-STUDENT)
+Faculty: DemoStaff-2026! (ID: DEMO-<CAMPUS>-STAFF)
+HOD: DemoHod-2026! (ID: DEMO-<CAMPUS>-HOD)
+Security: DemoSecurity-2026! (ID: DEMO-<CAMPUS>-SECURITY)
+Administrator: DemoAdmin-2026! (ID: DEMO-ADMIN)
+
+Replace <CAMPUS> with the uppercase campus key, such as ICET, ARTS, POLY,
+SCHOOL, ITI, LAW, PHARMACY, or KMLPS. Change these public demo passwords if
+you change the Blueprint defaults. The admin demo login is in the administrator
+sign-in screen; the security demo login is inside Security Desk.
 
 Campus keys:
 icet, arts, poly, school, iti, law, pharmacy, kmlps
