@@ -32,12 +32,20 @@
       { prompt: 'A reusable bottle holds 750 ml. How much water do two full bottles hold?', choices: ['750 ml', '1,000 ml', '1,250 ml', '1,500 ml'], answer: 3, hints: ['Two bottles means multiply the amount by two.', '750 + 750 = ?'], digit: '0' },
       { prompt: 'Which choice best helps a local pollinator garden?', choices: ['Plant native flowers', 'Remove every flowering plant', 'Spray flowers daily with pesticide', 'Cover the soil with plastic'], answer: 0, hints: ['Pollinators need a safe source of nectar.', 'Choose flowers that grow naturally in the area.'], digit: '9' }
     ] },
-    { id: 'sudoku-starter', title: 'Sudoku Starter', subject: 'Numbers & logic', icon: 'fa-border-all', gameType: 'sudoku', story: 'Fill the 4×4 grid so every row, column and 2×2 box contains the numbers 1 to 4 exactly once.', questions: [] }
+    { id: 'sudoku-starter', title: 'Sudoku Starter', subject: 'Numbers & logic', icon: 'fa-border-all', gameType: 'sudoku', story: 'Fill the 4×4 grid so every row, column and 2×2 box contains the numbers 1 to 4 exactly once.', questions: [] },
+    { id: 'sudoku-advanced', title: 'Sudoku Master', subject: 'Advanced logic', icon: 'fa-border-all', gameType: 'sudoku9', story: 'Solve a full 9×9 Sudoku with 3×3 boxes. Fewer clues make this a serious logic challenge.', questions: [] },
+    { id: 'chess-tactics', title: 'Chess Tactics', subject: 'Strategy & foresight', icon: 'fa-chess-knight', gameType: 'chess', story: 'Study the board and find the winning mate-in-one move before the clock runs out.', questions: [] },
+    { id: 'memory-match', title: 'Memory Match', subject: 'Focus & visual memory', icon: 'fa-brain', gameType: 'memory-match', story: 'Find all eight matching pairs in as few moves as possible. The board is shuffled every round.', questions: [] },
+    { id: 'sequence-recall', title: 'Sequence Recall', subject: 'Working memory', icon: 'fa-eye', gameType: 'memory-sequence', story: 'Memorize an eight-symbol pattern, then reproduce it without mistakes. Three retries only.', questions: [] }
   ];
 
   const sudokuPuzzle = {
     givens: [1, 0, 0, 4, 0, 4, 1, 0, 2, 0, 4, 0, 0, 3, 0, 1],
     solution: [1, 2, 3, 4, 3, 4, 1, 2, 2, 1, 4, 3, 4, 3, 2, 1]
+  };
+  const advancedSudokuPuzzle = {
+    givens: '530070000600195000098000060800060003400803001700020006060000280000419005000080079'.split('').map(Number),
+    solution: '534678912672195348198342567859761423426853791713924856961537284287419635345286179'.split('').map(Number)
   };
 
   let run = null;
@@ -63,11 +71,14 @@
     const points = missions.reduce((sum, room) => sum + Number(progress.rooms[room.id]?.bestScore || 0), 0);
     const cards = missions.map((room, index) => {
       const record = progress.rooms[room.id] || {};
-      const unlocked = room.gameType === 'sudoku' || index === 0 || Boolean(progress.rooms[missions[index - 1].id]?.cleared);
+      const unlocked = Boolean(room.gameType) || index === 0 || Boolean(progress.rooms[missions[index - 1].id]?.cleared);
       const tone = ['border-cyan-400/30 bg-cyan-400/10 text-cyan-200', 'border-amber-400/30 bg-amber-400/10 text-amber-200', 'border-emerald-400/30 bg-emerald-400/10 text-emerald-200'][index % 3];
-      return `<article class="flex flex-col rounded-xl border ${unlocked ? 'border-slate-700 bg-slate-800' : 'border-slate-800 bg-slate-900/50 opacity-70'} p-4"><div class="flex items-start justify-between gap-2"><span class="grid h-10 w-10 place-items-center rounded-xl ${tone}"><i class="fa-solid ${room.icon} text-lg" aria-hidden="true"></i></span><span class="rounded-full border px-2 py-1 text-[9px] font-bold ${record.cleared ? 'border-emerald-400/40 bg-emerald-400/10 text-emerald-200' : 'border-slate-600 text-slate-300'}">${record.cleared ? 'Game cleared' : 'Game ' + (index + 1)}</span></div><h4 class="mt-3 font-extrabold text-white">${escapeHtml(room.title)}</h4><p class="mt-1 text-[10px] font-bold uppercase tracking-wider text-amber-200">${escapeHtml(room.subject)}</p><p class="mt-2 min-h-12 text-xs leading-relaxed text-slate-300">${escapeHtml(room.story)}</p>${record.cleared ? '<p class="mt-2 text-[10px] font-bold text-emerald-200">Best score: ' + Number(record.bestScore || 0) + ' · Best time: ' + escapeHtml(record.bestTime || '—') + '</p>' : '<p class="mt-2 text-[10px] text-slate-400">' + (room.gameType === 'sudoku' ? '4×4 Sudoku · hints included' : '3 puzzles · hints included') + '</p>'}<div class="mt-auto grid grid-cols-2 gap-2 pt-4"><button type="button" ${!unlocked ? 'disabled' : ''} onclick="startCampusEscapeRoom('${room.id}',false)" class="rounded-lg bg-slate-700 px-2 py-2 text-[10px] font-bold text-white hover:bg-slate-600 disabled:cursor-not-allowed disabled:opacity-50">${unlocked ? (room.gameType === 'sudoku' ? 'Play Sudoku' : 'Play relaxed') : 'Locked'}</button><button type="button" ${!unlocked ? 'disabled' : ''} onclick="startCampusEscapeRoom('${room.id}',true)" class="rounded-lg bg-amber-400 px-2 py-2 text-[10px] font-black text-slate-950 hover:bg-amber-300 disabled:cursor-not-allowed disabled:opacity-50"><i class="fa-solid fa-stopwatch mr-1"></i>${room.gameType === 'sudoku' ? 'Timed Sudoku' : '3-min challenge'}</button></div></article>`;
+      const details = { sudoku:'4×4 grid · hints included', sudoku9:'9×9 grid · 3×3 boxes', chess:'Find mate in one', 'memory-match':'8 pairs · shuffled board', 'memory-sequence':'8 symbols · 3 retries' }[room.gameType] || '3 puzzles · hints included';
+      const play = { sudoku:'Play Sudoku', sudoku9:'Play 9×9', chess:'Play chess', 'memory-match':'Play memory', 'memory-sequence':'Play sequence' }[room.gameType] || 'Play relaxed';
+      const timed = { sudoku:'Timed Sudoku', sudoku9:'Timed 9×9', chess:'Timed chess', 'memory-match':'Timed memory', 'memory-sequence':'Timed recall' }[room.gameType] || '3-min challenge';
+      return `<article class="flex flex-col rounded-xl border ${unlocked ? 'border-slate-700 bg-slate-800' : 'border-slate-800 bg-slate-900/50 opacity-70'} p-4"><div class="flex items-start justify-between gap-2"><span class="grid h-10 w-10 place-items-center rounded-xl ${tone}"><i class="fa-solid ${room.icon} text-lg" aria-hidden="true"></i></span><span class="rounded-full border px-2 py-1 text-[9px] font-bold ${record.cleared ? 'border-emerald-400/40 bg-emerald-400/10 text-emerald-200' : 'border-slate-600 text-slate-300'}">${record.cleared ? 'Game cleared' : 'Game ' + (index + 1)}</span></div><h4 class="mt-3 font-extrabold text-white">${escapeHtml(room.title)}</h4><p class="mt-1 text-[10px] font-bold uppercase tracking-wider text-amber-200">${escapeHtml(room.subject)}</p><p class="mt-2 min-h-12 text-xs leading-relaxed text-slate-300">${escapeHtml(room.story)}</p>${record.cleared ? '<p class="mt-2 text-[10px] font-bold text-emerald-200">Best score: ' + Number(record.bestScore || 0) + ' · Best time: ' + escapeHtml(record.bestTime || '—') + '</p>' : '<p class="mt-2 text-[10px] text-slate-400">' + details + '</p>'}<div class="mt-auto grid grid-cols-2 gap-2 pt-4"><button type="button" ${!unlocked ? 'disabled' : ''} onclick="startCampusEscapeRoom('${room.id}',false)" class="rounded-lg bg-slate-700 px-2 py-2 text-[10px] font-bold text-white hover:bg-slate-600 disabled:cursor-not-allowed disabled:opacity-50">${unlocked ? play : 'Locked'}</button><button type="button" ${!unlocked ? 'disabled' : ''} onclick="startCampusEscapeRoom('${room.id}',true)" class="rounded-lg bg-amber-400 px-2 py-2 text-[10px] font-black text-slate-950 hover:bg-amber-300 disabled:cursor-not-allowed disabled:opacity-50"><i class="fa-solid fa-stopwatch mr-1"></i>${timed}</button></div></article>`;
     }).join('');
-    root.innerHTML = '<div class="mb-5 flex flex-wrap items-end justify-between gap-3"><div><p class="text-[10px] font-black uppercase tracking-[.2em] text-amber-300">Ilahia Campus Quest</p><h3 class="mt-1 text-lg font-black">Choose a game</h3><p class="mt-1 text-xs text-slate-300">Six mini-games plus Sudoku across computing, maths, science, language and the environment.</p></div><div class="rounded-xl border border-amber-300/30 bg-amber-300/10 px-4 py-2 text-right"><span class="block text-[9px] font-bold uppercase tracking-wider text-amber-200">Personal bests</span><strong class="text-xl text-white">' + cleared + ' / ' + missions.length + ' games</strong><span class="block text-[10px] text-amber-100">' + points + ' points combined</span></div></div><div class="grid gap-3 md:grid-cols-2 xl:grid-cols-3">' + cards + '</div><p class="mt-4 rounded-lg border border-slate-700 bg-slate-800/70 p-3 text-[10px] leading-relaxed text-slate-300"><i class="fa-solid fa-shield-halved mr-1 text-amber-300"></i>Play relaxed or try the optional timer. Hints are always available. These scores never affect grades or official records.</p>';
+    root.innerHTML = '<div class="mb-5 flex flex-wrap items-end justify-between gap-3"><div><p class="text-[10px] font-black uppercase tracking-[.2em] text-amber-300">Ilahia Campus Quest</p><h3 class="mt-1 text-lg font-black">Choose a game</h3><p class="mt-1 text-xs text-slate-300">Six mini-games, Sudoku, chess tactics and memory challenges.</p></div><div class="rounded-xl border border-amber-300/30 bg-amber-300/10 px-4 py-2 text-right"><span class="block text-[9px] font-bold uppercase tracking-wider text-amber-200">Personal bests</span><strong class="text-xl text-white">' + cleared + ' / ' + missions.length + ' games</strong><span class="block text-[10px] text-amber-100">' + points + ' points combined</span></div></div><div class="grid gap-3 md:grid-cols-2 xl:grid-cols-3">' + cards + '</div><p class="mt-4 rounded-lg border border-slate-700 bg-slate-800/70 p-3 text-[10px] leading-relaxed text-slate-300"><i class="fa-solid fa-shield-halved mr-1 text-amber-300"></i>Play relaxed or try the optional timer. These scores never affect grades or official records.</p>';
   }
 
   function startCampusEscapeRoom(id, timed) {
@@ -76,7 +87,12 @@
     const progress = loadProgress();
     if (index < 0 || (!missions[index].gameType && index > 0 && !progress.rooms[missions[index - 1].id]?.cleared)) return;
     stopTimer();
-    run = { id, timed: Boolean(timed), step: 0, score: 0, hints: 0, mistakes: 0, disabled: [], remaining: 180, startedAt: Date.now(), owner: key(), answered: false, sudokuGrid: missions[index].gameType === 'sudoku' ? [...sudokuPuzzle.givens] : null };
+    const gameType = missions[index].gameType;
+    const config = gameType === 'sudoku9' ? advancedSudokuPuzzle : sudokuPuzzle;
+    run = { id, timed: Boolean(timed), step: 0, score: 0, hints: 0, mistakes: 0, disabled: [], remaining: gameType === 'sudoku9' ? 900 : 180, startedAt: Date.now(), owner: key(), answered: false, sudokuGrid: gameType?.startsWith('sudoku') ? [...config.givens] : null };
+    if (gameType === 'memory-match') { const symbols = ['🔬', '🚀', '🌱', '📚', '⚙️', '🎨', '🔭', '🧪']; run.memoryDeck = [...symbols, ...symbols].sort(() => Math.random() - 0.5); }
+    if (gameType === 'memory-sequence') { run.sequence = Array.from({ length: 8 }, () => 1 + Math.floor(Math.random() * 4)); run.sequenceStep = 0; run.lives = 3; run.sequenceShown = false; }
+    if (gameType === 'chess') { run.chessSelected = -1; run.chessMessage = 'White to move. Find the forced mate in one.'; }
     renderPuzzle();
     if (run.timed) startTimer();
   }
@@ -97,7 +113,10 @@
     if (!root || !run) return;
     if (run.owner !== key()) { run = null; renderHome(); return; }
     const room = missions.find(item => item.id === run.id);
-    if (room?.gameType === 'sudoku') { renderSudokuPuzzle(); return; }
+    if (room?.gameType?.startsWith('sudoku')) { renderSudokuPuzzle(); return; }
+    if (room?.gameType === 'chess') { renderChessPuzzle(); return; }
+    if (room?.gameType === 'memory-match') { renderMemoryMatch(); return; }
+    if (room?.gameType === 'memory-sequence') { renderMemorySequence(); return; }
     const puzzle = room?.questions[run.step];
     if (!puzzle) return;
     root.innerHTML = '<div class="mb-5 flex flex-wrap items-center justify-between gap-3"><div><button type="button" onclick="quitCampusEscapeRoom()" class="mb-2 text-[10px] font-semibold text-slate-300 hover:text-white"><i class="fa-solid fa-arrow-left mr-1"></i>Mission list</button><p class="text-[9px] font-black uppercase tracking-[.2em] text-amber-300">' + escapeHtml(room.subject) + '</p><h3 class="mt-1 text-xl font-black">' + escapeHtml(room.title) + '</h3></div><div class="flex gap-2"><span class="rounded-lg border border-slate-700 bg-slate-800 px-3 py-2 text-center"><small class="block text-[8px] uppercase text-slate-400">Puzzle</small><strong>' + (run.step + 1) + ' / ' + room.questions.length + '</strong></span>' + (run.timed ? '<span class="rounded-lg border border-rose-300/30 bg-rose-400/10 px-3 py-2 text-center text-rose-100"><small class="block text-[8px] uppercase">Time left</small><strong id="escapeRoomTimer">' + formatTime(run.remaining) + '</strong></span>' : '<span class="rounded-lg border border-cyan-300/30 bg-cyan-400/10 px-3 py-2 text-center text-cyan-100"><small class="block text-[8px] uppercase">Mode</small><strong>Relaxed</strong></span>') + '<span class="rounded-lg border border-amber-300/30 bg-amber-400/10 px-3 py-2 text-center text-amber-100"><small class="block text-[8px] uppercase">Points</small><strong>' + run.score + '</strong></span></div></div><div class="mb-5 flex gap-2" aria-label="Mission progress">' + room.questions.map((_, index) => '<span class="h-1.5 flex-1 rounded-full ' + (index < run.step ? 'bg-emerald-400' : index === run.step ? 'bg-amber-300' : 'bg-slate-700') + '"></span>').join('') + '</div><article class="rounded-2xl border border-slate-700 bg-gradient-to-br from-slate-800 to-slate-900 p-4 sm:p-6"><div class="mb-3 flex items-center gap-2 text-amber-200"><i class="fa-solid fa-lock-open" aria-hidden="true"></i><span class="text-[9px] font-black uppercase tracking-widest">Door ' + (run.step + 1) + ' · Solve to collect its code digit</span></div><h4 class="text-base font-bold leading-relaxed text-white sm:text-lg">' + escapeHtml(puzzle.prompt) + '</h4><div class="mt-4 grid gap-2 sm:grid-cols-2">' + puzzle.choices.map((choice, index) => '<button type="button" ' + (run.disabled.includes(index) || run.answered ? 'disabled' : '') + ' onclick="answerCampusEscapeRoom(' + index + ')" class="rounded-xl border border-slate-600 bg-slate-950/60 px-4 py-3 text-left text-xs font-semibold text-slate-100 transition hover:border-amber-300 hover:bg-slate-800 disabled:cursor-not-allowed disabled:opacity-50">' + escapeHtml(choice) + '</button>').join('') + '</div><div class="mt-4 flex flex-wrap items-center gap-2"><button type="button" onclick="revealCampusEscapeHint()" ' + (run.answered || run.hints >= puzzle.hints.length ? 'disabled' : '') + ' class="rounded-lg border border-amber-300/40 px-3 py-2 text-[10px] font-bold text-amber-100 hover:bg-amber-300/10 disabled:opacity-50"><i class="fa-regular fa-lightbulb mr-1"></i>' + (run.hints >= puzzle.hints.length ? 'All hints used' : 'Hint ' + (run.hints + 1) + ' of ' + puzzle.hints.length) + '</button><span class="text-[9px] text-slate-400">Hints lower this puzzle’s points a little.</span></div><div id="escapeRoomHint" class="mt-2 hidden rounded-lg border border-amber-300/20 bg-amber-300/10 p-3 text-xs text-amber-100"></div><div id="escapeRoomFeedback" class="mt-3" aria-live="polite"></div></article><p class="mt-3 text-[10px] text-slate-400">Back to portal pauses the timer; your current puzzle stays here.</p>';
@@ -106,38 +125,47 @@
   function renderSudokuPuzzle() {
     const root = view();
     if (!root || !run) return;
+    const advanced = run.id === 'sudoku-advanced';
+    const config = advanced ? advancedSudokuPuzzle : sudokuPuzzle;
+    const size = advanced ? 9 : 4, boxSize = advanced ? 3 : 2;
     const cells = run.sudokuGrid.map((value, index) => {
-      const given = sudokuPuzzle.givens[index] !== 0;
-      const row = Math.floor(index / 4), col = index % 4;
-      const borders = (col === 1 ? ' border-r-4 border-r-amber-300' : '') + (row === 1 ? ' border-b-4 border-b-amber-300' : '');
-      return `<input type="text" inputmode="numeric" pattern="[1-4]" maxlength="1" aria-label="Row ${row + 1}, column ${col + 1}" ${given ? 'readonly' : ''} value="${value || ''}" oninput="setCampusSudokuCell(${index},this.value)" class="aspect-square min-w-0 rounded-lg border border-slate-600 bg-slate-950 text-center text-2xl font-black text-white outline-none focus:border-amber-300 focus:ring-2 focus:ring-amber-300/40 read-only:bg-slate-700 read-only:text-amber-200${borders}">`;
+      const given = config.givens[index] !== 0;
+      const row = Math.floor(index / size), col = index % size;
+      const borders = (col % boxSize === boxSize - 1 && col < size - 1 ? ' border-r-2 border-r-amber-300' : '') + (row % boxSize === boxSize - 1 && row < size - 1 ? ' border-b-2 border-b-amber-300' : '');
+      return `<input type="text" inputmode="numeric" pattern="[1-${size}]" maxlength="1" aria-label="Row ${row + 1}, column ${col + 1}" ${given ? 'readonly' : ''} value="${value || ''}" oninput="setCampusSudokuCell(${index},this.value)" class="aspect-square min-w-0 rounded-none border border-slate-600 bg-slate-950 p-0 text-center ${advanced ? 'text-xs sm:text-base' : 'text-2xl'} font-black text-white outline-none focus:z-10 focus:border-amber-300 focus:ring-2 focus:ring-amber-300/40 read-only:bg-slate-700 read-only:text-amber-200${borders}">`;
     }).join('');
     const clock = run.timed ? `<span class="rounded-lg border border-rose-300/30 bg-rose-400/10 px-3 py-2 text-center text-rose-100"><small class="block text-[8px] uppercase">Time left</small><strong id="escapeRoomTimer">${formatTime(run.remaining)}</strong></span>` : '<span class="rounded-lg border border-cyan-300/30 bg-cyan-400/10 px-3 py-2 text-center text-cyan-100"><small class="block text-[8px] uppercase">Mode</small><strong>Relaxed</strong></span>';
-    root.innerHTML = `<div class="mb-5 flex flex-wrap items-center justify-between gap-3"><div><button type="button" onclick="quitCampusEscapeRoom()" class="mb-2 text-[10px] font-semibold text-slate-300 hover:text-white"><i class="fa-solid fa-arrow-left mr-1"></i>Game list</button><p class="text-[9px] font-black uppercase tracking-[.2em] text-amber-300">${escapeHtml(missions.find(item => item.id === run.id)?.subject)}</p><h3 class="mt-1 text-xl font-black">Sudoku Starter</h3></div><div class="flex gap-2">${clock}<span class="rounded-lg border border-amber-300/30 bg-amber-400/10 px-3 py-2 text-center text-amber-100"><small class="block text-[8px] uppercase">Hints used</small><strong>${run.hints}</strong></span></div></div><article class="mx-auto max-w-lg rounded-2xl border border-slate-700 bg-gradient-to-br from-slate-800 to-slate-900 p-4 text-center sm:p-6"><p class="text-xs leading-relaxed text-slate-300">Fill each row, column and 2×2 box with 1–4. The shaded cells are fixed clues.</p><div class="mx-auto mt-5 grid max-w-xs grid-cols-4 gap-1 rounded-xl border-2 border-amber-300 bg-slate-700 p-1" role="group" aria-label="4 by 4 Sudoku grid">${cells}</div><div id="escapeRoomFeedback" class="mt-3 min-h-8 text-xs" aria-live="polite">${run.hintMessage ? `<p class="rounded-lg border border-amber-300/20 bg-amber-300/10 p-2 text-amber-100">${escapeHtml(run.hintMessage)}</p>` : ''}</div><div class="mt-3 flex flex-wrap justify-center gap-2"><button type="button" onclick="revealCampusEscapeHint()" ${run.hints >= 3 ? 'disabled' : ''} class="rounded-lg border border-amber-300/40 px-3 py-2 text-[10px] font-bold text-amber-100 hover:bg-amber-300/10 disabled:opacity-50"><i class="fa-regular fa-lightbulb mr-1"></i>Reveal a hint (${Math.max(0, 3 - run.hints)} left)</button><button type="button" onclick="checkCampusSudoku()" class="rounded-lg bg-emerald-400 px-4 py-2 text-[10px] font-black text-emerald-950 hover:bg-emerald-300">Check Sudoku</button></div></article><p class="mt-3 text-center text-[10px] text-slate-400">Your best score is saved to this student account on this device.</p>`;
+    root.innerHTML = `<div class="mb-5 flex flex-wrap items-center justify-between gap-3"><div><button type="button" onclick="quitCampusEscapeRoom()" class="mb-2 text-[10px] font-semibold text-slate-300 hover:text-white"><i class="fa-solid fa-arrow-left mr-1"></i>Game list</button><p class="text-[9px] font-black uppercase tracking-[.2em] text-amber-300">${escapeHtml(missions.find(item => item.id === run.id)?.subject)}</p><h3 class="mt-1 text-xl font-black">${advanced ? 'Sudoku Master · 9×9' : 'Sudoku Starter · 4×4'}</h3></div><div class="flex gap-2">${clock}<span class="rounded-lg border border-amber-300/30 bg-amber-400/10 px-3 py-2 text-center text-amber-100"><small class="block text-[8px] uppercase">Hints used</small><strong>${run.hints}</strong></span></div></div><article class="mx-auto max-w-2xl rounded-2xl border border-slate-700 bg-gradient-to-br from-slate-800 to-slate-900 p-3 text-center sm:p-6"><p class="text-xs leading-relaxed text-slate-300">Fill each row, column and ${boxSize}×${boxSize} box with 1–${size}. Shaded cells are fixed clues.</p><div class="mx-auto mt-5 grid w-full ${advanced ? 'max-w-xs sm:max-w-md' : 'max-w-xs'} overflow-hidden rounded-lg border-2 border-amber-300 bg-slate-700" style="grid-template-columns:repeat(${size},minmax(0,1fr))" role="group" aria-label="${size} by ${size} Sudoku grid">${cells}</div><div id="escapeRoomFeedback" class="mt-3 min-h-8 text-xs" aria-live="polite">${run.hintMessage ? `<p class="rounded-lg border border-amber-300/20 bg-amber-300/10 p-2 text-amber-100">${escapeHtml(run.hintMessage)}</p>` : ''}</div><div class="mt-3 flex flex-wrap justify-center gap-2"><button type="button" onclick="revealCampusEscapeHint()" ${run.hints >= 3 ? 'disabled' : ''} class="rounded-lg border border-amber-300/40 px-3 py-2 text-[10px] font-bold text-amber-100 hover:bg-amber-300/10 disabled:opacity-50"><i class="fa-regular fa-lightbulb mr-1"></i>Reveal a hint (${Math.max(0, 3 - run.hints)} left)</button><button type="button" onclick="checkCampusSudoku()" class="rounded-lg bg-emerald-400 px-4 py-2 text-[10px] font-black text-emerald-950 hover:bg-emerald-300">Check Sudoku</button></div></article><p class="mt-3 text-center text-[10px] text-slate-400">Your best score is saved to this student account on this device.</p>`;
   }
 
   function setCampusSudokuCell(index, value) {
-    if (!run || run.id !== 'sudoku-starter' || sudokuPuzzle.givens[index]) return;
-    const digit = String(value).replace(/[^1-4]/g, '').slice(-1);
+    if (!run || !run.id.startsWith('sudoku-')) return;
+    const config = run.id === 'sudoku-advanced' ? advancedSudokuPuzzle : sudokuPuzzle;
+    if (config.givens[index]) return;
+    const size = run.id === 'sudoku-advanced' ? 9 : 4;
+    const digit = String(value).replace(/[^0-9]/g, '').slice(-1);
+    if (digit && (Number(digit) < 1 || Number(digit) > size)) return;
     run.sudokuGrid[index] = digit ? Number(digit) : 0;
     run.hintMessage = '';
   }
 
   function checkCampusSudoku() {
-    if (!run || run.id !== 'sudoku-starter') return;
+    if (!run || !run.id.startsWith('sudoku-')) return;
+    const config = run.id === 'sudoku-advanced' ? advancedSudokuPuzzle : sudokuPuzzle;
+    const size = run.id === 'sudoku-advanced' ? 9 : 4, boxSize = run.id === 'sudoku-advanced' ? 3 : 2;
     const grid = run.sudokuGrid;
     const feedback = document.getElementById('escapeRoomFeedback');
     if (grid.some(value => !value)) { if (feedback) feedback.textContent = 'Fill every empty cell before checking.'; return; }
     const groups = [];
-    for (let i = 0; i < 4; i++) {
-      groups.push(grid.slice(i * 4, i * 4 + 4));
-      groups.push([grid[i], grid[i + 4], grid[i + 8], grid[i + 12]]);
+    for (let i = 0; i < size; i++) {
+      groups.push(grid.slice(i * size, i * size + size));
+      groups.push(Array.from({ length: size }, (_, row) => grid[row * size + i]));
     }
-    for (let boxRow = 0; boxRow < 2; boxRow++) for (let boxCol = 0; boxCol < 2; boxCol++) {
-      groups.push([0, 1, 2, 3].map(offset => grid[(boxRow * 2 + Math.floor(offset / 2)) * 4 + boxCol * 2 + offset % 2]));
+    for (let boxRow = 0; boxRow < size / boxSize; boxRow++) for (let boxCol = 0; boxCol < size / boxSize; boxCol++) {
+      groups.push(Array.from({ length: size }, (_, offset) => grid[(boxRow * boxSize + Math.floor(offset / boxSize)) * size + boxCol * boxSize + offset % boxSize]));
     }
-    if (groups.some(group => new Set(group).size !== 4)) { run.mistakes++; if (feedback) feedback.textContent = 'A row, column or 2×2 box repeats a number. Check the grid and try again.'; return; }
-    if (grid.some((value, index) => value !== sudokuPuzzle.solution[index])) { run.mistakes++; if (feedback) feedback.textContent = 'The grid follows the rules, but one or more numbers conflict with the clues. Keep going!'; return; }
+    if (groups.some(group => new Set(group).size !== size)) { run.mistakes++; if (feedback) feedback.textContent = `A row, column or ${boxSize}×${boxSize} box repeats a number. Check the grid and try again.`; return; }
+    if (grid.some((value, index) => value !== config.solution[index])) { run.mistakes++; if (feedback) feedback.textContent = 'The grid follows the rules, but one or more numbers conflict with the clues. Keep going!'; return; }
     finishSudoku();
   }
 
@@ -145,18 +173,114 @@
     stopTimer();
     const room = missions.find(item => item.id === run.id);
     const progress = loadProgress(), previous = progress.rooms[room.id] || {};
+    const advanced = run.id === 'sudoku-advanced';
     const bonus = run.timed ? Math.ceil(run.remaining / 6) : 0;
-    const score = Math.max(50, 300 - run.hints * 40 - run.mistakes * 20) + bonus;
-    const elapsed = Math.max(1, run.timed ? 180 - run.remaining : Math.round((Date.now() - run.startedAt) / 1000));
+    const score = Math.max(50, (advanced ? 700 : 300) - run.hints * (advanced ? 60 : 40) - run.mistakes * 20) + bonus;
+    const elapsed = Math.max(1, run.timed ? (advanced ? 900 : 180) - run.remaining : Math.round((Date.now() - run.startedAt) / 1000));
     const isBest = !previous.cleared || score > Number(previous.bestScore || 0);
     progress.rooms[room.id] = { cleared: true, bestScore: Math.max(score, Number(previous.bestScore || 0)), bestTime: isBest ? formatTime(elapsed) : previous.bestTime || formatTime(elapsed), completedAt: new Date().toISOString() };
     saveProgress(progress); run = null;
-    view().innerHTML = `<div class="mx-auto max-w-lg py-8 text-center"><div class="mx-auto grid h-16 w-16 place-items-center rounded-2xl border border-emerald-300/50 bg-emerald-300/10 text-3xl text-emerald-200"><i class="fa-solid fa-check" aria-hidden="true"></i></div><p class="mt-4 text-[10px] font-black uppercase tracking-[.22em] text-emerald-300">Puzzle complete</p><h3 class="mt-1 text-2xl font-black">Sudoku solved!</h3><p class="mt-3 text-2xl font-black text-amber-200">${score} <span class="text-xs">points</span></p><p class="mt-3 rounded-lg border border-slate-700 bg-slate-800 p-3 text-xs text-slate-300">${isBest ? 'New personal best saved!' : `Your best score is ${progress.rooms[room.id].bestScore}.`} ${bonus ? `Includes ${bonus} time bonus points.` : ''}</p><div class="mt-5 flex justify-center gap-2"><button type="button" onclick="renderCampusEscapeRoomHome()" class="rounded-lg bg-amber-400 px-4 py-2.5 text-xs font-black text-slate-950">Game list</button><button type="button" onclick="startCampusEscapeRoom('sudoku-starter',false)" class="rounded-lg border border-slate-600 px-4 py-2.5 text-xs font-bold text-white">Play again</button></div></div>`;
+    view().innerHTML = `<div class="mx-auto max-w-lg py-8 text-center"><div class="mx-auto grid h-16 w-16 place-items-center rounded-2xl border border-emerald-300/50 bg-emerald-300/10 text-3xl text-emerald-200"><i class="fa-solid fa-check" aria-hidden="true"></i></div><p class="mt-4 text-[10px] font-black uppercase tracking-[.22em] text-emerald-300">Puzzle complete</p><h3 class="mt-1 text-2xl font-black">${advanced ? 'Sudoku Master solved!' : 'Sudoku solved!'}</h3><p class="mt-3 text-2xl font-black text-amber-200">${score} <span class="text-xs">points</span></p><p class="mt-3 rounded-lg border border-slate-700 bg-slate-800 p-3 text-xs text-slate-300">${isBest ? 'New personal best saved!' : `Your best score is ${progress.rooms[room.id].bestScore}.`} ${bonus ? `Includes ${bonus} time bonus points.` : ''}</p><div class="mt-5 flex justify-center gap-2"><button type="button" onclick="renderCampusEscapeRoomHome()" class="rounded-lg bg-amber-400 px-4 py-2.5 text-xs font-black text-slate-950">Game list</button><button type="button" onclick="startCampusEscapeRoom('${room.id}',false)" class="rounded-lg border border-slate-600 px-4 py-2.5 text-xs font-bold text-white">Play again</button></div></div>`;
+  }
+
+  function finishExtraGame(message, baseScore) {
+    stopTimer();
+    const finished = run, room = missions.find(item => item.id === finished.id);
+    const progress = loadProgress(), previous = progress.rooms[room.id] || {};
+    const bonus = finished.timed ? Math.ceil(finished.remaining / 6) : 0;
+    const score = Math.max(50, baseScore - finished.mistakes * 25) + bonus;
+    const elapsed = Math.max(1, finished.timed ? 180 - finished.remaining : Math.round((Date.now() - finished.startedAt) / 1000));
+    const isBest = !previous.cleared || score > Number(previous.bestScore || 0);
+    progress.rooms[room.id] = { cleared: true, bestScore: Math.max(score, Number(previous.bestScore || 0)), bestTime: isBest ? formatTime(elapsed) : previous.bestTime || formatTime(elapsed), completedAt: new Date().toISOString() };
+    saveProgress(progress); run = null;
+    view().innerHTML = `<div class="mx-auto max-w-lg py-8 text-center"><div class="mx-auto grid h-16 w-16 place-items-center rounded-2xl border border-emerald-300/50 bg-emerald-300/10 text-3xl text-emerald-200"><i class="fa-solid fa-trophy" aria-hidden="true"></i></div><p class="mt-4 text-[10px] font-black uppercase tracking-[.22em] text-emerald-300">Challenge cleared</p><h3 class="mt-1 text-2xl font-black">${escapeHtml(room.title)} complete!</h3><p class="mt-3 text-sm text-slate-200">${escapeHtml(message)}</p><p class="mt-3 text-2xl font-black text-amber-200">${score} <span class="text-xs">points</span></p><p class="mt-3 rounded-lg border border-slate-700 bg-slate-800 p-3 text-xs text-slate-300">${isBest ? 'New personal best saved!' : `Your best score is ${progress.rooms[room.id].bestScore}.`}</p><div class="mt-5 flex justify-center gap-2"><button type="button" onclick="renderCampusEscapeRoomHome()" class="rounded-lg bg-amber-400 px-4 py-2.5 text-xs font-black text-slate-950">Game list</button><button type="button" onclick="startCampusEscapeRoom('${room.id}',false)" class="rounded-lg border border-slate-600 px-4 py-2.5 text-xs font-bold text-white">Play again</button></div></div>`;
+  }
+
+  function renderChessPuzzle() {
+    const pieces = Array(64).fill('');
+    pieces[7] = '♚'; pieces[21] = '♔'; pieces[22] = '♕';
+    const board = pieces.map((piece, index) => {
+      const row = Math.floor(index / 8), col = index % 8;
+      const light = (row + col) % 2 === 0;
+      const selected = run.chessSelected === index;
+      return `<button type="button" onclick="selectCampusChessSquare(${index})" aria-label="${piece ? `Select ${piece} on ` : ''}${'abcdefgh'[col]}${8 - row}" class="relative aspect-square min-w-0 ${light ? 'bg-amber-100 text-slate-900' : 'bg-emerald-800 text-white'} ${selected ? 'z-10 ring-4 ring-amber-400' : ''} text-3xl sm:text-5xl">${piece}<span class="absolute bottom-0.5 left-1 text-[8px] font-black opacity-70">${col === 0 ? 8 - row : ''}</span><span class="absolute bottom-0.5 right-1 text-[8px] font-black opacity-70">${row === 7 ? 'abcdefgh'[col] : ''}</span></button>`;
+    }).join('');
+    const clock = run.timed ? `<span class="rounded-lg border border-rose-300/30 bg-rose-400/10 px-3 py-2 text-center text-rose-100"><small class="block text-[8px] uppercase">Time left</small><strong id="escapeRoomTimer">${formatTime(run.remaining)}</strong></span>` : '';
+    view().innerHTML = `<div class="mb-4 flex flex-wrap items-center justify-between gap-3"><div><button type="button" onclick="quitCampusEscapeRoom()" class="mb-2 text-[10px] font-semibold text-slate-300 hover:text-white">← Game list</button><p class="text-[9px] font-black uppercase tracking-[.2em] text-amber-300">Chess tactics</p><h3 class="mt-1 text-xl font-black">Find mate in one</h3></div>${clock}</div><div class="mx-auto grid w-full max-w-md grid-cols-8 overflow-hidden rounded-lg border-2 border-amber-300 shadow-xl" role="group" aria-label="Chess puzzle board">${board}</div><p id="chessPuzzleMessage" class="mt-3 min-h-8 text-center text-sm font-semibold text-amber-100" aria-live="polite">${escapeHtml(run.chessMessage)}</p><p class="text-center text-[10px] text-slate-400">White to move · select the white queen, then choose its destination.</p>`;
+  }
+
+  function selectCampusChessSquare(index) {
+    if (run?.id !== 'chess-tactics') return;
+    if (run.chessSelected < 0) {
+      if (index !== 22) { run.chessMessage = 'Select the white queen on g6.'; renderChessPuzzle(); return; }
+      run.chessSelected = index; run.chessMessage = 'Now move the queen to the mating square.'; renderChessPuzzle(); return;
+    }
+    if (index === 22) { run.chessSelected = -1; run.chessMessage = 'Selection cleared. Choose the queen on g6.'; renderChessPuzzle(); return; }
+    if (run.chessSelected === 22 && index === 14) { finishExtraGame('Correct: Qg7 is checkmate.', 500); return; }
+    run.mistakes++; run.chessSelected = -1; run.chessMessage = 'That move does not force mate. Look for a protected check on the black king.'; renderChessPuzzle();
+  }
+
+  function renderMemoryMatch() {
+    const matched = run.memoryMatched || [], flips = run.memoryFlips || [];
+    const cards = run.memoryDeck.map((symbol, index) => {
+      const visible = matched.includes(index) || flips.includes(index);
+      return `<button type="button" onclick="flipCampusMemoryCard(${index})" aria-label="${visible ? `Card ${index + 1}: ${symbol}` : `Reveal card ${index + 1}`}" ${matched.includes(index) || run.memoryLock ? 'disabled' : ''} class="aspect-square rounded-xl border ${matched.includes(index) ? 'border-emerald-300 bg-emerald-500/20' : visible ? 'border-amber-300 bg-slate-700' : 'border-slate-600 bg-slate-950 hover:border-amber-300'} text-2xl sm:text-3xl">${visible ? symbol : '?'}</button>`;
+    }).join('');
+    const clock = run.timed ? `<span class="rounded-lg border border-rose-300/30 bg-rose-400/10 px-3 py-2 text-center text-rose-100"><small class="block text-[8px] uppercase">Time left</small><strong id="escapeRoomTimer">${formatTime(run.remaining)}</strong></span>` : '';
+    view().innerHTML = `<div class="mb-4 flex flex-wrap items-center justify-between gap-3"><div><button type="button" onclick="quitCampusEscapeRoom()" class="mb-2 text-[10px] font-semibold text-slate-300 hover:text-white">← Game list</button><p class="text-[9px] font-black uppercase tracking-[.2em] text-amber-300">Visual memory</p><h3 class="mt-1 text-xl font-black">Memory Match</h3></div><div class="flex gap-2"><span class="rounded-lg border border-cyan-300/30 bg-cyan-400/10 px-3 py-2 text-center text-cyan-100"><small class="block text-[8px] uppercase">Moves</small><strong>${run.memoryMoves || 0}</strong></span>${clock}</div></div><p class="mb-3 text-xs text-slate-300">Find all eight pairs. Fewer moves earn a higher score.</p><div class="mx-auto grid max-w-sm grid-cols-4 gap-2" role="group" aria-label="Memory match cards">${cards}</div><p class="mt-3 min-h-6 text-center text-xs text-amber-100" aria-live="polite">${matched.length / 2} of 8 pairs found.</p>`;
+  }
+
+  function flipCampusMemoryCard(index) {
+    if (run?.id !== 'memory-match' || !Number.isInteger(index) || run.memoryLock) return;
+    run.memoryMatched ||= []; run.memoryFlips ||= []; run.memoryMoves ||= 0;
+    if (run.memoryMatched.includes(index) || run.memoryFlips.includes(index)) return;
+    run.memoryFlips.push(index);
+    if (run.memoryFlips.length < 2) { renderMemoryMatch(); return; }
+    run.memoryMoves++;
+    const [first, second] = run.memoryFlips;
+    if (run.memoryDeck[first] === run.memoryDeck[second]) {
+      run.memoryMatched.push(first, second); run.memoryFlips = [];
+      if (run.memoryMatched.length === run.memoryDeck.length) { finishExtraGame(`All pairs found in ${run.memoryMoves} moves.`, Math.max(100, 450 - Math.max(0, run.memoryMoves - 8) * 12)); return; }
+      renderMemoryMatch(); return;
+    }
+    run.memoryLock = true; renderMemoryMatch();
+    const owner = run.owner;
+    setTimeout(() => { if (run?.id !== 'memory-match' || run.owner !== owner) return; run.memoryFlips = []; run.memoryLock = false; renderMemoryMatch(); }, 700);
+  }
+
+  function renderMemorySequence() {
+    const pads = [1, 2, 3, 4].map(number => `<button type="button" onclick="pressCampusMemorySequence(${number})" ${!run.sequenceShown || run.sequencePreviewing || !run.lives ? 'disabled' : ''} class="aspect-square rounded-2xl border-2 ${run.sequencePreviewing && run.sequence[run.sequencePreviewIndex] === number ? 'border-white bg-amber-300 text-slate-950' : 'border-white/20 bg-indigo-700 text-white hover:bg-indigo-600'} text-3xl font-black disabled:opacity-60">${number}</button>`).join('');
+    const clock = run.timed ? `<span class="rounded-lg border border-rose-300/30 bg-rose-400/10 px-3 py-2 text-center text-rose-100"><small class="block text-[8px] uppercase">Time left</small><strong id="escapeRoomTimer">${formatTime(run.remaining)}</strong></span>` : '';
+    view().innerHTML = `<div class="mb-4 flex flex-wrap items-center justify-between gap-3"><div><button type="button" onclick="quitCampusEscapeRoom()" class="mb-2 text-[10px] font-semibold text-slate-300 hover:text-white">← Game list</button><p class="text-[9px] font-black uppercase tracking-[.2em] text-amber-300">Working memory</p><h3 class="mt-1 text-xl font-black">Sequence Recall</h3></div>${clock}</div><div class="mx-auto max-w-sm rounded-2xl border border-slate-700 bg-slate-800 p-4 text-center"><div class="flex items-center justify-center gap-2"><span class="rounded-lg bg-slate-700 px-3 py-2 text-xs font-bold text-amber-100">Step ${Math.min(run.sequenceStep + 1, run.sequence.length)} / ${run.sequence.length}</span><span class="rounded-lg bg-rose-400/10 px-3 py-2 text-xs font-bold text-rose-100">${'♥'.repeat(run.lives)}${'♡'.repeat(3 - run.lives)}</span></div><p class="mt-4 min-h-10 text-sm text-slate-300" aria-live="polite">${run.sequencePreviewing ? 'Watch the highlighted numbers…' : run.sequenceShown ? 'Your turn: repeat the sequence.' : escapeHtml(run.sequenceMessage || 'Memorize the pattern, then repeat it.')}</p><button type="button" onclick="showCampusMemorySequence()" ${run.sequencePreviewing || run.sequenceShown || !run.lives ? 'hidden' : ''} class="rounded-lg border border-amber-300/40 px-3 py-2 text-[10px] font-bold text-amber-100 hover:bg-amber-300/10">${run.sequenceAttempts ? 'Replay pattern' : 'Show pattern'}</button><div class="mx-auto mt-4 grid max-w-xs grid-cols-2 gap-3">${pads}</div>${run.lives ? '' : '<button type="button" onclick="startCampusEscapeRoom(\'sequence-recall\',false)" class="mt-4 rounded-lg bg-amber-400 px-4 py-2 text-xs font-black text-slate-950">Try again</button>'}</div>`;
+  }
+
+  function showCampusMemorySequence() {
+    if (run?.id !== 'sequence-recall' || run.sequencePreviewing || run.sequenceShown || !run.lives) return;
+    run.sequencePreviewing = true; run.sequencePreviewIndex = -1; run.sequenceAttempts = (run.sequenceAttempts || 0) + 1; renderMemorySequence();
+    const activeRun = run;
+    run.sequence.forEach((_, index) => setTimeout(() => {
+      if (run !== activeRun) return;
+      run.sequencePreviewIndex = index; renderMemorySequence();
+      setTimeout(() => {
+        if (run !== activeRun) return;
+        if (index === run.sequence.length - 1) { run.sequencePreviewing = false; run.sequenceShown = true; run.sequencePreviewIndex = -1; renderMemorySequence(); }
+      }, 360);
+    }, index * 720));
+  }
+
+  function pressCampusMemorySequence(number) {
+    if (run?.id !== 'sequence-recall' || !run.sequenceShown || run.sequencePreviewing) return;
+    if (number !== run.sequence[run.sequenceStep]) {
+      run.mistakes++; run.lives--; run.sequenceStep = 0; run.sequenceShown = false; run.sequenceMessage = run.lives ? 'Not quite. Replay the pattern and try again.' : 'No retries left.'; renderMemorySequence(); return;
+    }
+    run.sequenceStep++;
+    if (run.sequenceStep >= run.sequence.length) { finishExtraGame('You repeated all eight symbols correctly.', Math.max(100, 500 - run.mistakes * 60)); return; }
+    renderMemorySequence();
   }
 
   function answerCampusEscapeRoom(index) {
     if (!run || run.answered) return;
-    if (run.id === 'sudoku-starter') { checkCampusSudoku(); return; }
+    if (run.id.startsWith('sudoku-')) { checkCampusSudoku(); return; }
     const room = missions.find(item => item.id === run.id), puzzle = room?.questions[run.step];
     if (!puzzle || !Number.isInteger(index) || index < 0 || index >= puzzle.choices.length) return;
     if (index !== puzzle.answer) {
@@ -179,13 +303,15 @@
 
   function revealCampusEscapeHint() {
     if (!run || run.answered) return;
-    if (run.id === 'sudoku-starter') {
+    if (run.id.startsWith('sudoku-')) {
+      const config = run.id === 'sudoku-advanced' ? advancedSudokuPuzzle : sudokuPuzzle;
+      const size = run.id === 'sudoku-advanced' ? 9 : 4;
       if (run.hints >= 3) return;
-      const empty = run.sudokuGrid.findIndex((value, index) => !value && !sudokuPuzzle.givens[index]);
+      const empty = run.sudokuGrid.findIndex((value, index) => !value && !config.givens[index]);
       if (empty < 0) return;
-      run.sudokuGrid[empty] = sudokuPuzzle.solution[empty];
+      run.sudokuGrid[empty] = config.solution[empty];
       run.hints++;
-      run.hintMessage = `Hint ${run.hints}: row ${Math.floor(empty / 4) + 1}, column ${(empty % 4) + 1} is ${sudokuPuzzle.solution[empty]}.`;
+      run.hintMessage = `Hint ${run.hints}: row ${Math.floor(empty / size) + 1}, column ${(empty % size) + 1} is ${config.solution[empty]}.`;
       renderSudokuPuzzle();
       return;
     }
@@ -237,6 +363,10 @@
   window.continueCampusEscapeRoom = continueCampusEscapeRoom;
   window.setCampusSudokuCell = setCampusSudokuCell;
   window.checkCampusSudoku = checkCampusSudoku;
+  window.selectCampusChessSquare = selectCampusChessSquare;
+  window.flipCampusMemoryCard = flipCampusMemoryCard;
+  window.showCampusMemorySequence = showCampusMemorySequence;
+  window.pressCampusMemorySequence = pressCampusMemorySequence;
   window.quitCampusEscapeRoom = quitCampusEscapeRoom;
   window.renderCampusEscapeRoomHome = renderHome;
 })();
