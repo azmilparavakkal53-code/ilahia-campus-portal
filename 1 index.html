@@ -516,7 +516,6 @@
                 <button type="button" onclick="openCampusMapPage()" class="hover:text-blue-700 transition">Campus Map</button>
                 <button type="button" onclick="openCampusEventInbox()" class="rounded-lg bg-amber-50 px-3 py-2 text-xs font-semibold text-amber-900 hover:bg-amber-100"><i class="fa-regular fa-bell mr-1"></i>Campus inbox</button>
                 <a id="desktopCanteenBookingLink" href="/canteen.html" onclick="openCanteenBookingPanel(); return false;" class="hover:text-blue-700 transition">Campus Café · College Mess</a>
-                <button id="desktopCampusAssistantButton" type="button" onclick="openCampusGuideChat()" class="inline-flex items-center gap-2 rounded-lg bg-blue-50 px-3 py-2 text-xs font-semibold text-blue-900 hover:bg-blue-100"><i class="fa-solid fa-robot" aria-hidden="true"></i><span id="desktopCampusAssistantLabel">Ask campus AI</span></button>
                 
                 <!-- Multi-language Selector -->
                 <div class="flex items-center space-x-1 bg-slate-100 border border-slate-200 rounded-lg px-2 py-1 text-xs">
@@ -546,7 +545,6 @@
                 <button type="button" onclick="openCampusMapPage()" class="min-h-9 rounded-lg bg-blue-700 px-2 py-2 text-xs font-semibold text-white">Map</button>
                 <button type="button" onclick="openCampusEventInbox()" class="min-h-9 rounded-lg bg-amber-100 px-2 py-2 text-xs font-semibold text-amber-900"><i class="fa-regular fa-bell mr-1"></i>Inbox</button>
                 <a id="mobileCanteenBookingLink" href="/canteen.html" onclick="openCanteenBookingPanel(); return false;" class="flex min-h-9 items-center justify-center rounded-lg bg-amber-500 px-2 py-2 text-xs font-semibold text-white">Mess</a>
-                <button id="mobileCampusAssistantButton" type="button" onclick="openCampusGuideChat()" class="min-h-9 rounded-lg bg-blue-100 px-2 py-2 text-xs font-semibold text-blue-900"><i class="fa-solid fa-robot mr-1" aria-hidden="true"></i><span id="mobileCampusAssistantLabel">Campus AI</span></button>
                 <select id="mobileLangSelect" onchange="changeLanguage(this.value)" class="bg-slate-100 border border-slate-200 rounded p-1 text-[11px] font-semibold">
                     <option value="en">EN</option>
                     <option value="ml">മല</option>
@@ -856,7 +854,7 @@
         <button type="button" onclick="toggleChat()" aria-label="Open Ilahia AI campus guide" class="bg-blue-950 hover:bg-blue-900 text-white w-14 h-14 rounded-full shadow-lg flex items-center justify-center transition transform hover:scale-105 ring-2 ring-amber-300/80">
             <svg class="ilahia-ai-mark ilahia-ai-launcher-mark" viewBox="0 0 128 128" aria-hidden="true"><use href="#ilahiaAiMascot"></use></svg>
         </button>
-        <div id="chatWindow" class="hidden absolute bottom-16 right-0 w-80 sm:w-96 bg-white border border-slate-200 rounded-xl shadow-2xl overflow-hidden flex flex-col">
+        <div id="chatWindow" class="hidden absolute bottom-16 right-0 w-[calc(100vw-2.5rem)] max-w-sm bg-white border border-slate-200 rounded-xl shadow-2xl overflow-hidden flex flex-col">
             <div class="bg-slate-900 text-white p-3.5 flex justify-between items-center">
                 <div class="flex items-center space-x-2">
                     <svg class="ilahia-ai-mark" viewBox="0 0 128 128" aria-hidden="true"><use href="#ilahiaAiMascot"></use></svg>
@@ -6877,6 +6875,7 @@ async function requestMentorAppointment(event) {
             document.getElementById('portalCampusMismatchCard')?.classList.add('hidden');
             document.getElementById('portalMenuCard').classList.remove('hidden');
             document.getElementById('portalModal').classList.add('hidden');
+            syncCampusGuideVisibility();
             window.notifyCampusDiningSessionChanged?.();
             void loadAIKnowledgeFromDatabase(true);
         }
@@ -7336,7 +7335,7 @@ async function requestMentorAppointment(event) {
             document.getElementById('adminModal')?.classList.add('hidden');
         });
         document.addEventListener('visibilitychange', () => {
-            if (document.hidden) document.getElementById('adminModal')?.classList.add('hidden');
+            if (document.hidden) { document.getElementById('adminModal')?.classList.add('hidden'); syncCampusGuideVisibility(); }
         });
  
         async function verifyAdminLogin() { 
@@ -7382,6 +7381,7 @@ async function requestMentorAppointment(event) {
             aiKnowledgeLoadedForSession = '';
             void loadAIKnowledgeFromDatabase(true);
             document.getElementById('adminModal').classList.add('hidden'); 
+            syncCampusGuideVisibility();
             logSystemActivity('[SYSTEM] Webmaster logged out.'); 
         }
         // CHAT ASSISTANT HANDLERS
@@ -7412,24 +7412,11 @@ async function requestMentorAppointment(event) {
             bubble.textContent = points.length > 1 ? points.map(point => `• ${point}`).join('\n\n') : reply;
         }
         function syncCampusGuideVisibility() {
-            const landing = !document.getElementById('instituteLanding')?.classList.contains('hidden');
             const portalOpen = !document.getElementById('portalModal')?.classList.contains('hidden') || !document.getElementById('adminModal')?.classList.contains('hidden');
             const widget = document.getElementById('campusGuideWidget');
             const panel = document.getElementById('chatWindow');
-            const desktopButton = document.getElementById('desktopCampusAssistantButton');
-            const mobileButton = document.getElementById('mobileCampusAssistantButton');
-            if (widget) widget.hidden = !landing || portalOpen;
-            if (desktopButton) desktopButton.hidden = landing || portalOpen;
-            if (mobileButton) mobileButton.hidden = landing || portalOpen;
+            if (widget) widget.hidden = portalOpen;
             if (portalOpen && panel) panel.classList.add('hidden');
-            const campus = collegeDatabase[currentActiveKey];
-            if (campus) {
-                const label = `${campus.shortName || campus.name} AI`;
-                const desktopLabel = document.getElementById('desktopCampusAssistantLabel');
-                const mobileLabel = document.getElementById('mobileCampusAssistantLabel');
-                if (desktopLabel) desktopLabel.textContent = `Ask ${label}`;
-                if (mobileLabel) mobileLabel.textContent = label;
-            }
         }
         function openCampusGuideChat() {
             const panel = document.getElementById('chatWindow');
