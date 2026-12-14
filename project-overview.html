@@ -24,7 +24,7 @@
   </style>
 </head>
 <body>
-  <header class="top"><div class="wrap top-inner"><a class="brand" href="#top" aria-label="Ilahia project overview"><span class="brand-mark">I</span><span>ILAHIA CAMPUS PORTAL · PROJECT OVERVIEW</span></a><div class="top-actions"><a class="top-link back" href="#features">Feature list</a><a class="top-link portal" href="#budget">Setup budget</a></div></div></header>
+  <header class="top"><div class="wrap top-inner"><a class="brand" href="#top" aria-label="Ilahia project overview"><span class="brand-mark">I</span><span>ILAHIA CAMPUS PORTAL · PROJECT OVERVIEW</span></a><div class="top-actions"><a class="top-link back" href="#features">Feature list</a><a class="top-link back" href="#budget">Setup budget</a><button type="button" class="top-link portal" onclick="downloadOverview()">⬇ Download page</button></div></div></header>
   <main>
     <section id="top" class="hero"><div class="wrap"><span class="eyebrow">🌈 The whole campus experience</span><h1>One portal. Every part of campus life.</h1><p>This standalone project overview describes the Ilahia campus platform: Trust and college discovery, student and staff tools, AI learning support, campus services, games, and MessBuzz.</p><div class="stats" aria-label="Portal summary"><div class="stat"><strong>8</strong><span>Ilahia institutions</span></div><div class="stat"><strong>3</strong><span>role-based AI assistants</span></div><div class="stat"><strong>7</strong><span>learning games, including Sudoku</span></div><div class="stat"><strong>1</strong><span>connected campus portal</span></div></div></div></section>
     <div class="wrap jump-wrap"><nav class="jump" aria-label="Page sections"><a href="#features">All features</a><a href="#roles">Who uses it</a><a href="#journey">How it works</a><a href="#architecture">Technology</a><a href="#budget">Full setup budget</a></nav></div>
@@ -88,5 +88,18 @@
     <section class="closing"><div class="wrap closing-inner"><div><h2>One place to discover, learn and take action.</h2><p>Standalone project overview and lean first-year pilot estimate.</p></div><a class="top-link portal" href="#top">Back to top ↑</a></div></section>
   </main>
   <footer class="foot">Ilahia Campus Portal · Feature overview and planning estimate · Pricing checked 14 December 2026</footer>
+  <script>
+    function downloadOverview() {
+      const html = '<!doctype html>\n' + document.documentElement.outerHTML;
+      const url = URL.createObjectURL(new Blob([html], { type: 'text/html;charset=utf-8' }));
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = 'Ilahia-Campus-Project-Overview-and-Budget.html';
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+    }
+  </script>
 </body>
 </html>
