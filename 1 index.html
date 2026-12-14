@@ -1042,13 +1042,15 @@
                 </div>
                 <div class="flex flex-wrap items-center justify-end gap-2">
                     <button onclick="openStudentDigitalId()" class="rounded-lg bg-blue-700 px-3 py-2 text-xs font-bold text-white hover:bg-blue-600" aria-label="Open my digital student ID" title="My digital student ID"><i class="fa-solid fa-id-card sm:mr-1"></i><span class="hidden sm:inline">Digital ID</span></button>
-                    <button id="studentPersonalUpdatesButton" onclick="openStudentPersonalUpdates()" class="relative rounded-lg bg-cyan-600 px-3 py-2 text-xs font-bold text-white hover:bg-cyan-500" aria-label="Open personal updates"><i class="fa-solid fa-bell mr-1"></i>Updates<span id="studentPersonalUpdatesBadge" class="hidden absolute -right-1.5 -top-1.5 min-w-5 h-5 items-center justify-center rounded-full bg-amber-300 px-1 text-[9px] font-extrabold text-slate-950" aria-label="Unread updates"></span></button>
+                    <button id="studentPersonalUpdatesButton" onclick="openStudentPersonalUpdates()" class="relative rounded-lg bg-cyan-600 px-3 py-2 text-xs font-bold text-white hover:bg-cyan-500" aria-label="Open combined updates and request inbox"><i class="fa-solid fa-bell mr-1"></i>Inbox<span id="studentPersonalUpdatesBadge" class="hidden absolute -right-1.5 -top-1.5 min-w-5 h-5 items-center justify-center rounded-full bg-amber-300 px-1 text-[9px] font-extrabold text-slate-950" aria-label="Unread updates"></span></button>
                     <button id="studentCampusHubButton" onclick="openStudentCampusHub()" class="rounded-lg bg-emerald-600 px-3 py-2 text-xs font-bold text-white hover:bg-emerald-500" aria-label="Open Campus Hub"><i class="fa-solid fa-compass mr-1"></i>Campus Hub</button>
-                    <button id="studentSkillLearnerButton" onclick="openStudentSkillLearner()" class="hidden rounded-lg bg-violet-600 px-3 py-2 text-xs font-bold text-white hover:bg-violet-500" aria-label="Open Skill Learner"><i class="fa-solid fa-lightbulb mr-1"></i>Skill Learner</button>
-                    <button type="button" onclick="openCampusEscapeRoom()" class="rounded-lg bg-amber-500 px-3 py-2 text-xs font-bold text-slate-950 hover:bg-amber-400" aria-label="Open Campus Escape Room"><i class="fa-solid fa-door-open mr-1"></i>Escape Room</button>
-                    <button onclick="toggleStudentLeaveInbox()" class="relative text-blue-100 hover:text-white text-lg" title="Leave request updates" aria-label="Open leave request updates">
-                        <i class="fa-solid fa-envelope"></i><span id="studentLeaveBadge" class="hidden absolute -top-2 -right-2 min-w-4 h-4 px-1 rounded-full bg-amber-400 text-blue-950 text-[9px] font-bold"></span>
-                    </button>
+                    <details id="studentLearningToolsMenu" class="relative">
+                        <summary class="list-none cursor-pointer rounded-lg bg-violet-700 px-3 py-2 text-xs font-bold text-white hover:bg-violet-600" aria-label="Open learning tools"><i class="fa-solid fa-graduation-cap mr-1"></i>Learning tools <i class="fa-solid fa-chevron-down ml-1 text-[9px]" aria-hidden="true"></i></summary>
+                        <div class="absolute right-0 top-full z-50 mt-2 w-48 rounded-xl border border-slate-200 bg-white p-2 shadow-xl">
+                            <button id="studentSkillLearnerButton" type="button" onclick="openStudentSkillLearner(); this.closest('details').open=false" class="hidden w-full rounded-lg px-3 py-2 text-left text-xs font-semibold text-violet-900 hover:bg-violet-50" aria-label="Open Skill Learner"><i class="fa-solid fa-lightbulb mr-2"></i>Skill Learner</button>
+                            <button type="button" onclick="this.closest('details').open=false; openCampusEscapeRoom()" class="w-full rounded-lg px-3 py-2 text-left text-xs font-semibold text-amber-900 hover:bg-amber-50" aria-label="Open Campus Escape Room"><i class="fa-solid fa-door-open mr-2"></i>Escape Room</button>
+                        </div>
+                    </details>
                     <button onclick="closePortalModal()" class="text-blue-200 hover:text-white text-xl" aria-label="Close student portal"><i class="fa-solid fa-xmark"></i></button>
                 </div>
             </div>
@@ -1442,11 +1444,14 @@
                     </div>
                 </div>
                 <div class="flex items-center gap-3">
-                    <button onclick="toggleStaffLeaveInbox()" class="relative text-slate-300 hover:text-white text-lg" title="Incoming leave requests" aria-label="Open incoming leave requests">
-                        <i class="fa-solid fa-envelope"></i><span id="staffLeaveBadge" class="hidden absolute -top-2 -right-2 min-w-4 h-4 px-1 rounded-full bg-amber-400 text-slate-950 text-[9px] font-bold"></span>
-                    </button>
-                    <button id="staffGatepassButton" onclick="toggleStaffGatepassInbox()" class="hidden relative text-slate-300 hover:text-white text-lg" title="HOD gate-pass inbox" aria-label="Open HOD gate-pass inbox"><i class="fa-solid fa-ticket"></i><span id="hodGatepassBadge" class="hidden absolute -top-2 -right-2 min-w-4 h-4 px-1 rounded-full bg-violet-400 text-slate-950 text-[9px] font-bold"></span></button>
-                    <button id="mentorGatepassButton" onclick="toggleMentorGatepassInbox()" class="hidden relative text-slate-300 hover:text-white text-lg" title="Mentor gate-pass inbox" aria-label="Open mentor gate-pass inbox"><i class="fa-solid fa-ticket-simple"></i><span id="mentorGatepassBadge" class="hidden absolute -top-2 -right-2 min-w-4 h-4 px-1 rounded-full bg-amber-400 text-slate-950 text-[9px] font-bold"></span></button>
+                    <details id="staffRequestInboxMenu" class="relative">
+                        <summary class="list-none cursor-pointer rounded-lg border border-slate-700 bg-slate-800 px-3 py-2 text-xs font-semibold text-white hover:bg-slate-700" aria-label="Open staff request inbox"><i class="fa-solid fa-inbox mr-1"></i>Requests <i class="fa-solid fa-chevron-down ml-1 text-[9px]" aria-hidden="true"></i></summary>
+                        <div class="absolute right-0 top-full z-50 mt-2 w-56 rounded-xl border border-slate-200 bg-white p-2 shadow-xl">
+                            <button type="button" onclick="toggleStaffLeaveInbox(); this.closest('details').open=false" class="relative w-full rounded-lg px-3 py-2 text-left text-xs font-semibold text-slate-800 hover:bg-slate-100">Incoming leave requests<span id="staffLeaveBadge" class="hidden ml-2 rounded-full bg-amber-400 px-1.5 py-0.5 text-[9px] font-bold text-slate-950"></span></button>
+                            <button id="staffGatepassButton" type="button" onclick="toggleStaffGatepassInbox(); this.closest('details').open=false" class="hidden relative w-full rounded-lg px-3 py-2 text-left text-xs font-semibold text-slate-800 hover:bg-slate-100">HOD gate-pass inbox<span id="hodGatepassBadge" class="hidden ml-2 rounded-full bg-violet-400 px-1.5 py-0.5 text-[9px] font-bold text-slate-950"></span></button>
+                            <button id="mentorGatepassButton" type="button" onclick="toggleMentorGatepassInbox(); this.closest('details').open=false" class="hidden relative w-full rounded-lg px-3 py-2 text-left text-xs font-semibold text-slate-800 hover:bg-slate-100">Mentor gate-pass inbox<span id="mentorGatepassBadge" class="hidden ml-2 rounded-full bg-amber-400 px-1.5 py-0.5 text-[9px] font-bold text-slate-950"></span></button>
+                        </div>
+                    </details>
                     <button onclick="closePortalModal()" class="text-slate-400 hover:text-white text-xl" aria-label="Close staff portal"><i class="fa-solid fa-xmark"></i></button>
                 </div>
             </div>
@@ -5128,8 +5133,6 @@ async function requestMentorAppointment(event) {
                 const response = await fetch('/api/leave-requests');
                 const requests = await response.json().catch(() => []);
                 if (!response.ok) throw new Error(requests.error || 'Could not load request updates.');
-                const pending = requests.filter(item => !['approved', 'rejected'].includes(item.status)).length;
-                setInboxBadge('studentLeaveBadge', pending);
                 list.innerHTML = requests.length ? requests.map(item => renderLeaveRequest(item, 'student')).join('') : '<p class="text-slate-500">You have not submitted a leave request yet.</p>';
             } catch (error) {
                 list.innerHTML = `<p class="text-red-700">${escapeHTML(error.message || 'Sign in again to see request updates.')}</p>`;
