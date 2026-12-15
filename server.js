@@ -176,6 +176,23 @@ function classGroupProfile(raw = {}) {
   if (!department || !section || !Number.isInteger(semester) || semester < 1 || semester > 12) return null;
   return { department, section, semester, groupId: classGroupId(department, section, semester), groupLabel: `S${semester} ${department} ${section}` };
 }
+function classGroupProfiles(body = {}) {
+  const entries = Array.isArray(body.targetGroups) ? body.targetGroups : [body];
+  if (!entries.length || entries.length > 25) return null;
+  const profiles = entries.map(classGroupProfile);
+  if (profiles.some(profile => !profile)) return null;
+  const unique = [...new Map(profiles.map(profile => [profile.groupId, profile])).values()];
+  return unique.length ? unique : null;
+}
+function classGroupTargetFields(profiles) {
+  const unique = [...new Map(profiles.map(profile => [profile.groupId, profile])).values()];
+  const labels = unique.map(profile => profile.groupLabel);
+  return { ...unique[0], groupIds: unique.map(profile => profile.groupId), groupLabels: labels, groupLabel: labels.join(', ') };
+}
+function hasClassGroupTarget(record) { return Boolean(record?.groupId || (Array.isArray(record?.groupIds) && record.groupIds.length)); }
+function matchesClassGroup(record, profile) {
+  return Boolean(profile?.groupId && (record?.groupId === profile.groupId || (Array.isArray(record?.groupIds) && record.groupIds.includes(profile.groupId))));
+}
 function configuredStudentClass(campusKey, userId) {
   const configured = configuredAccountList('student', campusKey).find(account => String(account.id) === String(userId || ''));
   if (configured) return classGroupProfile(configured) || (campusKey === 'icet' ? classGroupProfile({ department: 'CSE', section: 'B', semester: 3 }) : null);
@@ -1209,10 +1226,14 @@ const server = http.createServer(async (req, res) => {
       if (!session || !['student', 'teacher', 'hod', 'admin'].includes(session.role)) { sendJson(res, 401, { error: 'Sign in to view the campus timetable.' }); return; }
       const campusKey = session.role === 'admin' ? String(url.searchParams.get('campusKey') || '') : String(session.campusKey || '');
       if (!CAMPUS_KEYS.includes(campusKey)) { sendJson(res, 400, { error: 'Choose a valid campus.' }); return; }
-      const requestedGroup = safeText(url.searchParams.get('group') || '', 80).toLowerCase();
+      const requestedGroup = safeText(url.searchParams.get('group') || '', 160).toLowerCase();
       const group = session.role === 'student' ? String(session.classGroup?.groupLabel || '').toLowerCase() : requestedGroup;
-      const groupId = session.role === 'student' ? session.classGroup?.groupId : '';
-      const items = readJsonArray(TIMETABLE_FILE).filter(item => item.campusKey === campusKey && (session.role !== 'student' || !item.groupId || item.groupId === groupId || String(item.group || '').toLowerCase() === 'all students') && (!group || String(item.group || '').toLowerCase() === group || String(item.group || '').toLowerCase() === 'all students')).sort((a, b) => a.dayOfWeek - b.dayOfWeek || a.startTime.localeCompare(b.startTime));
+      const items = readJsonArray(TIMETABLE_FILE).filter(item => {
+        if (item.campusKey !== campusKey) return false;
+        const labels = Array.isArray(item.groupLabels) ? item.groupLabels : [item.groupLabel || item.group || ''];
+        if (session.role === 'student' && hasClassGroupTarget(item) && !matchesClassGroup(item, session.classGroup) && String(item.group || '').toLowerCase() !== 'all students') return false;
+        return !group || labels.some(label => String(label).toLowerCase() === group) || String(item.group || '').toLowerCase() === group || String(item.group || '').toLowerCase() === 'all students';
+      }).sort((a, b) => a.dayOfWeek - b.dayOfWeek || a.startTime.localeCompare(b.startTime));
       sendJson(res, 200, { campusKey, items }, { 'Cache-Control': 'no-store' }); return;
     }
     if (pathname === '/api/timetable' && req.method === 'POST') {
@@ -1220,16 +1241,17 @@ const server = http.createServer(async (req, res) => {
       if (!session || !['teacher', 'hod', 'admin'].includes(session.role)) { sendJson(res, 401, { error: 'Teacher, HOD, or admin sign-in is required to publish a timetable.' }); return; }
       const body = await readJson(req, 16 * 1024);
       const campusKey = session.role === 'admin' ? String(body.campusKey || '') : String(session.campusKey || '');
-      const targetGroup = classGroupProfile(body);
+      const targetGroups = classGroupProfiles(body), targetGroup = targetGroups ? classGroupTargetFields(targetGroups) : null;
       const group = targetGroup?.groupLabel || safeText(body.group, 80), subject = safeText(body.subject, 120), room = safeText(body.room, 100), instructor = safeText(body.instructor, 100);
       const dayOfWeek = Number(body.dayOfWeek), startTime = String(body.startTime || ''), endTime = String(body.endTime || '');
       if (!CAMPUS_KEYS.includes(campusKey) || group.length < 2 || subject.length < 2 || !Number.isInteger(dayOfWeek) || dayOfWeek < 1 || dayOfWeek > 6 || !/^([01]\d|2[0-3]):[0-5]\d$/.test(startTime) || !/^([01]\d|2[0-3]):[0-5]\d$/.test(endTime) || startTime >= endTime) { sendJson(res, 400, { error: 'Enter a campus, class group, subject, Monday–Saturday, and valid start and end times.' }); return; }
       const items = readJsonArray(TIMETABLE_FILE);
-      const groupKey = group.toLowerCase(), roomKey = room.toLowerCase(), instructorKey = (instructor || session.displayName || '').toLowerCase();
+      const groupKey = group.toLowerCase(), roomKey = room.toLowerCase(), instructorKey = (instructor || session.displayName || '').toLowerCase(), targetGroupIds = targetGroup?.groupIds || [];
       const conflict = readJsonArray(TIMETABLE_FILE).find(existing => {
         if (existing.campusKey !== campusKey || existing.dayOfWeek !== dayOfWeek || startTime >= existing.endTime || endTime <= existing.startTime) return false;
         const existingGroup = String(existing.group || '').toLowerCase(), existingRoom = String(existing.room || '').toLowerCase(), existingInstructor = String(existing.instructor || '').toLowerCase();
-        return groupKey === 'all students' || existingGroup === 'all students' || groupKey === existingGroup || (roomKey && roomKey === existingRoom) || (instructorKey && instructorKey === existingInstructor);
+        const existingGroupIds = [...(existing.groupId ? [existing.groupId] : []), ...(Array.isArray(existing.groupIds) ? existing.groupIds : [])];
+        return groupKey === 'all students' || existingGroup === 'all students' || groupKey === existingGroup || targetGroupIds.some(id => existingGroupIds.includes(id)) || (roomKey && roomKey === existingRoom) || (instructorKey && instructorKey === existingInstructor);
       });
       if (conflict) { sendJson(res, 409, { error: 'This class overlaps an existing class for the same group, room, or teacher. Change its time or assignment.' }); return; }
 
@@ -1268,7 +1290,7 @@ const server = http.createServer(async (req, res) => {
     if (pathname === '/api/class-assignments' && req.method === 'GET') {
       const session = getSession(req);
       if (!session || !['student', 'teacher', 'hod', 'admin'].includes(session.role)) { sendJson(res, 401, { error: 'Sign in to view class assignments.' }); return; }
-      const all = readJsonArray(CLASS_ASSIGNMENTS_FILE).filter(item => item.campusKey === session.campusKey && (session.role !== 'student' || !item.groupId || item.groupId === session.classGroup?.groupId)).sort((a, b) => a.dueDate.localeCompare(b.dueDate) || b.createdAt.localeCompare(a.createdAt));
+      const all = readJsonArray(CLASS_ASSIGNMENTS_FILE).filter(item => item.campusKey === session.campusKey && (session.role !== 'student' || !hasClassGroupTarget(item) || matchesClassGroup(item, session.classGroup))).sort((a, b) => a.dueDate.localeCompare(b.dueDate) || b.createdAt.localeCompare(a.createdAt));
       if (session.role === 'student') {
         const items = all.map(item => { const own = (item.submissions || []).find(entry => entry.studentId === session.userId); return { id: item.id, title: item.title, subject: item.subject, groupLabel: item.groupLabel || '', instructions: item.instructions, dueDate: item.dueDate, teacherName: item.teacherName, createdAt: item.createdAt, submitted: !!own, submission: own ? { text: own.text, submittedAt: own.submittedAt } : null }; });
         sendJson(res, 200, { items }, { 'Cache-Control': 'no-store' }); return;
@@ -1280,7 +1302,7 @@ const server = http.createServer(async (req, res) => {
     if (pathname === '/api/class-assignments' && req.method === 'POST') {
       const session = getSession(req);
       if (!session || session.role !== 'teacher') { sendJson(res, 401, { error: 'Teacher sign-in is required to publish an assignment.' }); return; }
-      const body = await readJson(req, 16 * 1024), title = safeText(body.title, 140), subject = safeText(body.subject, 100), instructions = safeText(body.instructions, 1500), dueDate = String(body.dueDate || ''), targetGroup = classGroupProfile(body);
+      const body = await readJson(req, 16 * 1024), title = safeText(body.title, 140), subject = safeText(body.subject, 100), instructions = safeText(body.instructions, 1500), dueDate = String(body.dueDate || ''), targetGroups = classGroupProfiles(body), targetGroup = targetGroups ? classGroupTargetFields(targetGroups) : null;
       const parsed = new Date(dueDate + 'T12:00:00'), validDate = /^\d{4}-\d{2}-\d{2}$/.test(dueDate) && Number.isFinite(parsed.getTime()) && parsed.toISOString().slice(0, 10) === dueDate;
       if (title.length < 3 || subject.length < 2 || instructions.length < 5 || !targetGroup || !validDate || dueDate < campusLocalDate()) { sendJson(res, 400, { error: 'Choose a department, class section, semester, title, subject, instructions, and a due date today or later.' }); return; }
       const items = readJsonArray(CLASS_ASSIGNMENTS_FILE);
@@ -1293,7 +1315,7 @@ const server = http.createServer(async (req, res) => {
       const session = getSession(req);
       if (!session || session.role !== 'student') { sendJson(res, 401, { error: 'Student sign-in is required to submit class work.' }); return; }
       const items = readJsonArray(CLASS_ASSIGNMENTS_FILE), item = items.find(entry => entry.id === assignmentSubmissionRoute[1] && entry.campusKey === session.campusKey);
-      if (!item || (item.groupId && item.groupId !== session.classGroup?.groupId)) { sendJson(res, 404, { error: 'Assignment not found for your class.' }); return; }
+      if (!item || (hasClassGroupTarget(item) && !matchesClassGroup(item, session.classGroup))) { sendJson(res, 404, { error: 'Assignment not found for your class.' }); return; }
       const body = await readJson(req, 24 * 1024), text = safeText(body.text, 5000);
       if (text.length < 2) { sendJson(res, 400, { error: 'Add a short submission note or project link before submitting.' }); return; }
       const submissions = Array.isArray(item.submissions) ? item.submissions : [], existing = submissions.findIndex(entry => entry.studentId === session.userId), submission = { studentId: session.userId, studentName: safeText(session.displayName || session.name || session.userId, 100), text, submittedAt: new Date().toISOString() };
@@ -1413,7 +1435,7 @@ const server = http.createServer(async (req, res) => {
       if (!session || !['student', 'teacher', 'hod', 'admin'].includes(session.role)) { sendJson(res, 401, { error: 'Sign in to view campus feedback forms.' }); return; }
       const campusKey = session.role === 'admin' ? String(url.searchParams.get('campusKey') || 'icet') : session.campusKey;
       if (!CAMPUS_KEYS.includes(campusKey)) { sendJson(res, 400, { error: 'Choose a valid campus.' }); return; }
-      const forms = readJsonArray(FEEDBACK_FORMS_FILE).filter(item => item.campusKey === campusKey && item.status === 'published' && (session.role !== 'student' || !item.groupId || item.groupId === session.classGroup?.groupId));
+      const forms = readJsonArray(FEEDBACK_FORMS_FILE).filter(item => item.campusKey === campusKey && item.status === 'published' && (session.role !== 'student' || !hasClassGroupTarget(item) || matchesClassGroup(item, session.classGroup)));
       if (session.role === 'student') {
         const items = forms.map(form => {
           const response = (form.responses || []).find(item => item.studentId === session.userId);
@@ -1431,7 +1453,7 @@ const server = http.createServer(async (req, res) => {
       if (!session || session.role !== 'teacher') { sendJson(res, 401, { error: 'Teacher sign-in is required to publish a student survey.' }); return; }
       const body = await readJson(req), title = safeText(body.title, 120), description = safeText(body.description, 500);
       const questions = Array.isArray(body.questions) ? body.questions.map(question => safeText(question, 240)).filter(Boolean).slice(0, 8) : [];
-      const targetGroup = classGroupProfile(body);
+      const targetGroups = classGroupProfiles(body), targetGroup = targetGroups ? classGroupTargetFields(targetGroups) : null;
       if (title.length < 3 || !questions.length || !targetGroup) { sendJson(res, 400, { error: 'Choose a department, class section, semester, survey title, and at least one question.' }); return; }
       if (!Array.isArray(body.questions) || questions.length !== body.questions.length || body.questions.length > 8) { sendJson(res, 400, { error: 'Each question must contain text, with at most eight questions.' }); return; }
       const forms = readJsonArray(FEEDBACK_FORMS_FILE);
@@ -1443,7 +1465,7 @@ const server = http.createServer(async (req, res) => {
       const session = getSession(req);
       if (!session || session.role !== 'student') { sendJson(res, 401, { error: 'Student sign-in is required to submit survey feedback.' }); return; }
       const body = await readJson(req), forms = readJsonArray(FEEDBACK_FORMS_FILE), form = forms.find(item => item.id === feedbackResponseRoute[1] && item.campusKey === session.campusKey && item.status === 'published');
-      if (!form || (form.groupId && form.groupId !== session.classGroup?.groupId)) { sendJson(res, 404, { error: 'This class feedback form is no longer available.' }); return; }
+      if (!form || (hasClassGroupTarget(form) && !matchesClassGroup(form, session.classGroup))) { sendJson(res, 404, { error: 'This class feedback form is no longer available.' }); return; }
       if (!Array.isArray(body.answers) || body.answers.length !== form.questions.length) { sendJson(res, 400, { error: 'Please answer every survey question.' }); return; }
       const answers = body.answers.map(answer => safeText(answer, 2000));
       if (answers.some(answer => !answer)) { sendJson(res, 400, { error: 'Please answer every survey question.' }); return; }
@@ -2503,7 +2525,7 @@ const server = http.createServer(async (req, res) => {
         if (entry.campusKey && entry.campusKey !== campusKey) return false;
         if (requestedRole === 'campus') return entry.audience !== 'students';
         if (entry.audience !== 'students') return false;
-        if (requestedRole === 'student' && entry.groupId && entry.groupId !== session?.classGroup?.groupId) return false;
+        if (requestedRole === 'student' && hasClassGroupTarget(entry) && !matchesClassGroup(entry, session?.classGroup)) return false;
         return !Array.isArray(entry.botRoles) || entry.botRoles.includes(requestedRole);
       }).map(entry => {
         const haystack = `${entry.title || ''} ${(entry.tags || []).join(' ')} ${entry.category || ''} ${entry.content || ''}`.toLowerCase();
@@ -2561,7 +2583,7 @@ const server = http.createServer(async (req, res) => {
       let entries = readEntries();
       if (session && session.role !== 'admin') entries = entries.filter(entry => !entry.campusKey || entry.campusKey === session.campusKey);
       const visibleEntries = audience === 'students'
-        ? entries.filter(entry => entry.audience === 'students' && (session?.role !== 'student' || !entry.groupId || entry.groupId === session.classGroup?.groupId))
+        ? entries.filter(entry => entry.audience === 'students' && (session?.role !== 'student' || !entry.groupId || matchesClassGroup(entry, session.classGroup)))
         : entries.filter(entry => entry.audience !== 'students');
       sendJson(res, 200, visibleEntries);
       return;
@@ -2578,7 +2600,7 @@ const server = http.createServer(async (req, res) => {
       }
       if (!['all', 'students'].includes(body.audience)) { sendJson(res, 400, { error: 'Choose a valid AI audience.' }); return; }
       const audience = body.audience === 'students' ? 'students' : 'all';
-      const targetGroup = classGroupProfile(body);
+      const targetGroups = classGroupProfiles(body), targetGroup = targetGroups ? classGroupTargetFields(targetGroups) : null;
       if (role !== 'admin' && !targetGroup) { sendJson(res, 400, { error: 'Choose a department, class section, and semester for these student notes.' }); return; }
       const entry = {
         id: crypto.randomUUID(), ...(targetGroup || {}), title: title.slice(0, 180), content: content.slice(0, 150000), campusKey: getSession(req)?.campusKey || null,
