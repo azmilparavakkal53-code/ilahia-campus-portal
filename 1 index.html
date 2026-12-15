@@ -284,6 +284,10 @@
             #trustWelcome h1 { font-size: clamp(1.8rem, 8vw, 2.4rem); line-height: 1.08; }
             #trustWelcome .mt-6.flex.flex-wrap { display: grid; grid-template-columns: 1fr; gap: .55rem; }
             #trustWelcome .mt-6.flex.flex-wrap button { justify-content: center; min-height: 2.85rem; }
+            #trustWelcome .mt-7.grid.max-w-2xl { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .4rem; margin-top: 1rem; }
+            #trustWelcome .mt-7.grid.max-w-2xl > div { padding: .55rem; }
+            #trustWelcome .mt-7.grid.max-w-2xl > div p:first-child { font-size: .48rem; letter-spacing: .04em; }
+            #trustWelcome .mt-7.grid.max-w-2xl > div p:last-child { font-size: .58rem; line-height: 1.25; }
             #trustWelcome #trustMascotStage { height: 14rem; }
             #trustWelcome .mila-animation-stage,
             #trustWelcome #trustMascotMover.is-sprite-emotion .mila-animation-stage { width: min(8rem, 40vw); height: 13rem; }
@@ -321,6 +325,8 @@
         }
         @media (max-width: 380px) {
             #trustWelcome { padding: 1rem; }
+            #trustWelcome .mt-7.grid.max-w-2xl > div p:first-child { font-size: .43rem; }
+            #trustWelcome .mt-7.grid.max-w-2xl > div p:last-child { font-size: .53rem; }
             #mobileNavActions > * { min-width: 4.1rem; padding-left: .45rem; padding-right: .45rem; font-size: .68rem; }
             #trustLeadershipPanel .grid { grid-template-columns: 1fr; }
         }
@@ -437,11 +443,17 @@
                 <div class="absolute -right-16 -top-20 h-64 w-64 rounded-full bg-blue-400/10 blur-3xl" aria-hidden="true"></div>
                 <div class="relative grid items-center gap-6 md:grid-cols-[minmax(0,1.3fr)_minmax(15rem,.7fr)] lg:gap-10">
                     <div>
-                        <p class="inline-flex items-center gap-2 rounded-full border border-amber-300/30 bg-white/5 px-3 py-1.5 text-[10px] font-extrabold uppercase tracking-[.18em] text-amber-200"><i class="fa-solid fa-landmark" aria-hidden="true"></i> Ilahia Trust · Kerala · Est. 1992</p>
+                        <p class="inline-flex items-center gap-2 rounded-full border border-amber-300/30 bg-white/5 px-3 py-1.5 text-[10px] font-extrabold uppercase tracking-[.18em] text-amber-200"><i class="fa-solid fa-landmark" aria-hidden="true"></i> Ilahia Trust · Kerala</p>
                         <h1 id="trustWelcomeTitle" class="mt-4 max-w-3xl text-3xl font-black leading-tight tracking-tight text-white sm:text-4xl lg:text-5xl">Learning shaped by trust.<br class="hidden sm:block"> Leadership guided by service.</h1>
-                        <p class="mt-4 max-w-2xl text-sm leading-relaxed text-blue-100 sm:text-base">Discover our institutions, shared purpose, and campus stories from across Kerala.</p>
+                        <p class="mt-4 max-w-2xl text-sm leading-relaxed text-blue-100 sm:text-base">Explore the Ilahia story, learn about our purpose and values, and meet the people guiding our schools and colleges.</p>
                         <div class="mt-6 flex flex-wrap gap-3">
                             <button type="button" onclick="openInstituteSelector()" class="inline-flex items-center gap-2 rounded-xl bg-blue-600 px-4 py-3 text-xs font-bold text-white shadow-lg shadow-blue-950/30 transition hover:bg-blue-500" aria-haspopup="dialog" aria-controls="collegeSwitcherPanel"><i class="fa-solid fa-compass" aria-hidden="true"></i> Explore institutes</button>
+                            <button id="trustLeadershipOpenButton" type="button" onclick="showTrustLeadership()" aria-controls="trustLeadershipPanel" aria-expanded="false" class="inline-flex items-center gap-2 rounded-xl border border-white/20 bg-white/5 px-4 py-3 text-xs font-bold text-white transition hover:bg-white/10"><i class="fa-solid fa-people-group" aria-hidden="true"></i> Meet trust leadership</button>
+                        </div>
+                        <div class="mt-7 grid max-w-2xl grid-cols-1 gap-2 sm:grid-cols-3">
+                            <div class="rounded-xl border border-white/10 bg-white/5 p-3"><p class="text-[9px] font-extrabold uppercase tracking-wider text-amber-200">Established 1992</p><p class="mt-1 text-xs font-semibold text-white">Serving local learning needs</p></div>
+                            <div class="rounded-xl border border-white/10 bg-white/5 p-3"><p class="text-[9px] font-extrabold uppercase tracking-wider text-amber-200">Our purpose</p><p class="mt-1 text-xs font-semibold text-white">Academic growth with values</p></div>
+                            <div class="rounded-xl border border-white/10 bg-white/5 p-3"><p class="text-[9px] font-extrabold uppercase tracking-wider text-amber-200">Our community</p><p class="mt-1 text-xs font-semibold text-white">Schools, institutes and colleges</p></div>
                         </div>
                     </div>
                     <div class="relative mx-auto flex w-full max-w-xs flex-col items-center justify-end md:min-h-[21rem]">
