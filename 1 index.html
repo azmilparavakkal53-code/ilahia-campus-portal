@@ -931,6 +931,21 @@
         </div>
     </footer>
     </div><!-- End selected college page content -->
+    <button type="button" onclick="openBugReport()" class="fixed bottom-5 left-5 z-20 inline-flex items-center gap-2 rounded-full border border-white/30 bg-slate-900 px-4 py-3 text-xs font-bold text-white shadow-lg transition hover:bg-indigo-800 focus:outline-none focus:ring-2 focus:ring-indigo-300" aria-haspopup="dialog" aria-controls="bugReportModal"><i class="fa-solid fa-bug text-amber-300" aria-hidden="true"></i><span>Report a problem</span></button>
+    <div id="bugReportModal" class="fixed inset-0 z-[10001] hidden items-center justify-center bg-slate-950/60 p-3 backdrop-blur-sm" onclick="if(event.target===this)closeBugReport()" onkeydown="if(event.key==='Escape')closeBugReport()">
+        <section role="dialog" aria-modal="true" aria-labelledby="bugReportTitle" class="max-h-[92vh] w-full max-w-lg overflow-y-auto rounded-2xl border border-slate-200 bg-white p-5 shadow-2xl sm:p-6">
+            <div class="mb-4 flex items-start justify-between gap-3"><div><p class="text-[10px] font-extrabold uppercase tracking-[.18em] text-indigo-700">Help improve the portal</p><h2 id="bugReportTitle" class="mt-1 text-xl font-extrabold text-slate-900">Report a problem</h2><p class="mt-1 text-xs leading-relaxed text-slate-600">We attach this page and basic browser details to help diagnose it. Please don’t include passwords, OTPs, or private student information.</p></div><button type="button" onclick="closeBugReport()" aria-label="Close report form" class="rounded-lg p-2 text-slate-500 hover:bg-slate-100"><i class="fa-solid fa-xmark"></i></button></div>
+            <form id="bugReportForm" class="space-y-3" onsubmit="submitBugReport(event)">
+                <label class="block text-xs font-semibold text-slate-700">What kind of problem?<select name="category" required class="mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2.5 text-sm"><option value="">Choose a category</option><option>Visual or layout</option><option>Button or link</option><option>Portal or sign-in</option><option>AI or Tara</option><option>Other</option></select></label>
+                <label class="block text-xs font-semibold text-slate-700">Short summary<input name="summary" required minlength="4" maxlength="120" class="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2.5 text-sm" placeholder="Example: Assignment page stays blank"></label>
+                <label class="block text-xs font-semibold text-slate-700">What happened?<textarea name="details" required minlength="12" maxlength="1600" rows="5" class="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2.5 text-sm" placeholder="What did you click, what did you expect, and what happened instead?"></textarea></label>
+                <label class="block text-xs font-semibold text-slate-700">Email for a reply <span class="font-normal text-slate-500">(optional)</span><input name="replyEmail" type="email" maxlength="160" autocomplete="email" class="mt-1 w-full rounded-lg border border-slate-300 px-3 py-2.5 text-sm" placeholder="you@example.com"><span class="mt-1 block text-[10px] font-normal text-slate-500">Only administrators can see it. Leave blank to send without contact details.</span></label>
+                <div class="absolute -left-[10000px] h-px w-px overflow-hidden" aria-hidden="true"><label>Leave this field empty<input name="website" tabindex="-1" autocomplete="off"></label></div>
+                <p id="bugReportStatus" role="status" aria-live="polite" class="min-h-5 text-xs text-slate-600"></p>
+                <div class="flex justify-end gap-2"><button type="button" onclick="closeBugReport()" class="rounded-lg border border-slate-300 px-4 py-2.5 text-xs font-semibold text-slate-700 hover:bg-slate-50">Cancel</button><button id="bugReportSubmit" type="submit" class="rounded-lg bg-indigo-700 px-4 py-2.5 text-xs font-bold text-white hover:bg-indigo-800"><i class="fa-solid fa-paper-plane mr-1"></i>Send report</button></div>
+            </form>
+        </section>
+    </div>
     <!-- Floating AI Chat Assistant Widget -->
     <div id="campusGuideWidget" class="fixed bottom-5 right-5 z-20">
         <button type="button" onclick="toggleChat()" aria-label="Open Ilahia AI campus guide" class="bg-blue-950 hover:bg-blue-900 text-white w-14 h-14 rounded-full shadow-lg flex items-center justify-center transition transform hover:scale-105 ring-2 ring-amber-300/80">
@@ -2042,6 +2057,13 @@
                             </table>
                         </div>
                     </div>
+                    <section class="rounded-xl border border-indigo-200 bg-white p-5 shadow-xs">
+                        <div class="mb-4 flex flex-wrap items-center justify-between gap-3">
+                            <div><h4 class="font-bold text-slate-900"><i class="fa-solid fa-bug mr-2 text-indigo-700"></i>Website bug reports <span id="adminBugReportsCount" class="ml-1 rounded-full bg-indigo-100 px-2 py-0.5 text-[10px] text-indigo-900">0 open</span></h4><p class="mt-1 text-xs text-slate-500">Reports submitted from the site. Contact details are optional and visible only here.</p></div>
+                            <button type="button" onclick="loadAdminBugReports()" class="rounded-lg border border-slate-300 px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50"><i class="fa-solid fa-rotate mr-1"></i>Refresh</button>
+                        </div>
+                        <div id="adminBugReportsList" class="space-y-3" aria-live="polite"><p class="text-xs text-slate-500">Sign in as administrator to load website reports.</p></div>
+                    </section>
                 </div>
                 <div id="admSection-leave-requests" class="adm-section space-y-6 hidden">
                     <div class="bg-white p-5 rounded-xl border border-amber-200 shadow-xs">
@@ -6776,6 +6798,30 @@ async function requestMentorAppointment(event) {
             }
         }
 
+        async function loadAdminBugReports() {
+            const list = document.getElementById('adminBugReportsList');
+            if (!list) return;
+            list.innerHTML = '<p class="text-xs text-slate-500">Loading website reports…</p>';
+            try {
+                const response = await fetch('/api/admin/bug-reports', { cache: 'no-store' }), data = await response.json().catch(() => ({}));
+                if (!response.ok) throw new Error(data.error || 'Could not load website reports.');
+                const reports = Array.isArray(data.reports) ? data.reports : [];
+                const count = document.getElementById('adminBugReportsCount');
+                if (count) count.textContent = `${reports.filter(report => report.status !== 'resolved').length} open`;
+                if (!reports.length) { list.innerHTML = '<p class="rounded-lg border border-dashed border-slate-300 p-4 text-xs text-slate-500">No website bug reports yet.</p>'; return; }
+                list.innerHTML = reports.map(report => `<article class="rounded-xl border border-slate-200 bg-slate-50 p-3 sm:p-4"><div class="flex flex-wrap items-start justify-between gap-2"><div><span class="rounded-full bg-indigo-100 px-2 py-1 text-[10px] font-bold text-indigo-900">${escapeHTML(report.category)}</span><h5 class="mt-2 text-sm font-bold text-slate-900">${escapeHTML(report.summary)}</h5></div><span class="rounded-full px-2 py-1 text-[10px] font-bold ${report.status === 'resolved' ? 'bg-emerald-100 text-emerald-800' : report.status === 'in-progress' ? 'bg-blue-100 text-blue-800' : 'bg-amber-100 text-amber-900'}">${escapeHTML(report.status)}</span></div><p class="mt-2 whitespace-pre-wrap text-xs leading-relaxed text-slate-700">${escapeHTML(report.details)}</p><div class="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-[10px] text-slate-500"><span>Page: ${escapeHTML(report.page || 'Not provided')}</span><span>Browser: ${escapeHTML(report.browser || 'Not provided')}</span><span>${escapeHTML(report.createdAt ? new Date(report.createdAt).toLocaleString() : '')}</span>${report.replyEmail ? `<span>Reply email: ${escapeHTML(report.replyEmail)}</span>` : '<span>No reply email</span>'}</div><div class="mt-3 flex flex-wrap gap-2">${report.status !== 'in-progress' ? `<button type="button" onclick="setAdminBugReportStatus('${escapeHTML(report.id)}','in-progress')" class="rounded-lg border border-blue-200 bg-white px-3 py-1.5 text-[10px] font-semibold text-blue-800">Mark in progress</button>` : ''}${report.status !== 'resolved' ? `<button type="button" onclick="setAdminBugReportStatus('${escapeHTML(report.id)}','resolved')" class="rounded-lg bg-emerald-700 px-3 py-1.5 text-[10px] font-semibold text-white">Resolve</button>` : `<button type="button" onclick="setAdminBugReportStatus('${escapeHTML(report.id)}','open')" class="rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-[10px] font-semibold text-slate-700">Reopen</button>`}</div></article>`).join('');
+            } catch (error) { list.innerHTML = `<p class="rounded-lg border border-rose-200 bg-rose-50 p-3 text-xs text-rose-800">${escapeHTML(error.message || 'Could not load website reports.')}</p>`; }
+        }
+
+        async function setAdminBugReportStatus(id, status) {
+            try {
+                const response = await fetch(`/api/admin/bug-reports/${encodeURIComponent(id)}`, { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ status }) });
+                const result = await response.json().catch(() => ({}));
+                if (!response.ok) throw new Error(result.error || 'Could not update this report.');
+                await loadAdminBugReports();
+            } catch (error) { window.alert(error.message || 'Could not update this report.'); }
+        }
+
         function switchAdminTab(tabId) { 
             document.querySelectorAll('.adm-section').forEach(sec => sec.classList.add('hidden')); 
             document.querySelectorAll('.adm-tab-btn').forEach(btn => { 
@@ -6787,6 +6833,7 @@ async function requestMentorAppointment(event) {
             activeTab.classList.remove('text-slate-700');
             activeTab.classList.add('text-blue-800', 'ring-2', 'ring-blue-300');
             if (tabId === 'timetable') void loadAdminTimetable();
+            if (tabId === 'complaints' && currentSessionRole === 'admin') void loadAdminBugReports();
             const menu = document.getElementById('adminNavMenu');
             const toggle = document.getElementById('adminNavToggle');
             const chevron = document.getElementById('adminNavChevron');
@@ -7420,6 +7467,41 @@ async function requestMentorAppointment(event) {
             }
         } 
  
+        function openBugReport() {
+            const modal = document.getElementById('bugReportModal');
+            const status = document.getElementById('bugReportStatus');
+            if (!modal) return;
+            modal.classList.remove('hidden'); modal.classList.add('flex');
+            if (status) { status.textContent = ''; status.className = 'min-h-5 text-xs text-slate-600'; }
+            window.setTimeout(() => document.querySelector('#bugReportForm [name="category"]')?.focus(), 20);
+        }
+
+        function closeBugReport() {
+            const modal = document.getElementById('bugReportModal');
+            modal?.classList.add('hidden'); modal?.classList.remove('flex');
+            document.getElementById('bugReportForm')?.reset();
+            const status = document.getElementById('bugReportStatus');
+            if (status) status.textContent = '';
+            window.setTimeout(() => document.querySelector('[aria-controls="bugReportModal"]')?.focus(), 0);
+        }
+
+        async function submitBugReport(event) {
+            event.preventDefault();
+            const form = event.currentTarget, status = document.getElementById('bugReportStatus'), button = document.getElementById('bugReportSubmit');
+            const formData = new FormData(form);
+            if (status) { status.textContent = 'Sending your report…'; status.className = 'min-h-5 text-xs text-slate-600'; }
+            if (button) button.disabled = true;
+            try {
+                const response = await fetch('/api/bug-reports', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ category: formData.get('category'), summary: formData.get('summary'), details: formData.get('details'), replyEmail: formData.get('replyEmail'), website: formData.get('website'), page: `${location.pathname}${location.hash}` }) });
+                const result = await response.json().catch(() => ({}));
+                if (!response.ok) throw new Error(result.error || 'Your report could not be sent. Please try again.');
+                form.reset();
+                if (status) { status.textContent = result.id ? `Thanks — your report was sent. Reference: ${String(result.id).slice(0, 8).toUpperCase()}` : 'Thanks — your report was sent.'; status.className = 'min-h-5 text-xs font-semibold text-emerald-700'; }
+            } catch (error) {
+                if (status) { status.textContent = error.message || 'Your report could not be sent. Please try again.'; status.className = 'min-h-5 text-xs text-rose-700'; }
+            } finally { if (button) button.disabled = false; }
+        }
+
         function openAdminModal() { 
             setActiveSessionRole('admin');
             document.getElementById('adminModal').classList.remove('hidden'); 
@@ -7436,7 +7518,7 @@ async function requestMentorAppointment(event) {
                     document.getElementById('adminLoginCard').classList.add('hidden');
                     document.getElementById('adminDashboardCard').classList.remove('hidden');
                     updateAdminStats(); loadCampusMetricsIntoForm();
-                    void Promise.allSettled([loadAdminAIKnowledgeDatabase(), loadOfficeLeaveRequests(), loadOfficialSiteSyncStatus(), loadAdminCampusNotices()]);
+                    void Promise.allSettled([loadAdminAIKnowledgeDatabase(), loadOfficeLeaveRequests(), loadOfficialSiteSyncStatus(), loadAdminCampusNotices(), loadAdminBugReports()]);
                 } catch (_) { await loadAdminDemoCredentials(); }
             })();
         } 
@@ -7510,7 +7592,7 @@ async function requestMentorAppointment(event) {
                 updateAdminStats(); 
                 loadCampusMetricsIntoForm(); 
                 document.getElementById('adminPass').value = '';
-                void Promise.allSettled([loadAdminAIKnowledgeDatabase(), loadOfficeLeaveRequests(), loadOfficialSiteSyncStatus(), loadAdminCampusNotices()]);
+                void Promise.allSettled([loadAdminAIKnowledgeDatabase(), loadOfficeLeaveRequests(), loadOfficialSiteSyncStatus(), loadAdminCampusNotices(), loadAdminBugReports()]);
             } catch (error) {
                 document.getElementById('adminPass').value = '';
                 alert(error.message || 'Could not sign in. Start the local backend and try again.');

@@ -40,6 +40,7 @@ const CANTEEN_ORDERS_FILE = path.join(DATA_DIR, 'canteen-orders.json');
 const CANTEEN_PAYMENTS_FILE = path.join(DATA_DIR, 'canteen-payments.json');
 const CANTEEN_MENU_FILE = path.join(DATA_DIR, 'canteen-menu.json');
 const FEEDBACK_FORMS_FILE = path.join(DATA_DIR, 'student-feedback-forms.json');
+const BUG_REPORTS_FILE = path.join(DATA_DIR, 'website-bug-reports.json');
 const CAMPUS_NEWS_FILE = path.join(DATA_DIR, 'campus-news.json');
 const CAMPUS_REQUESTS_FILE = path.join(DATA_DIR, 'campus-requests.json');
 const CAMPUS_REQUEST_REPORTS_FILE = path.join(DATA_DIR, 'campus-request-weekly-reports.json');
@@ -64,6 +65,7 @@ const PORTAL_BACKUP_STORE_FILES = Object.freeze({
   'canteen-orders.json': CANTEEN_ORDERS_FILE,
   'canteen-payments.json': CANTEEN_PAYMENTS_FILE,
   'student-feedback-forms.json': FEEDBACK_FORMS_FILE,
+  'website-bug-reports.json': BUG_REPORTS_FILE,
   'campus-news.json': CAMPUS_NEWS_FILE,
   'campus-requests.json': CAMPUS_REQUESTS_FILE,
   'campus-request-weekly-reports.json': CAMPUS_REQUEST_REPORTS_FILE
@@ -148,6 +150,7 @@ const OFFICIAL_SITE_REFRESH_MS = 24 * 60 * 60 * 1000;
 const uploadTickets = new Map();
 const loginAttemptBuckets = new Map();
 const aiChatBuckets = new Map();
+const bugReportBuckets = new Map();
 const LOGIN_ATTEMPT_LIMIT = 10;
 const LOGIN_ATTEMPT_WINDOW_MS = 15 * 60 * 1000;
 
@@ -212,7 +215,7 @@ if (!fs.existsSync(DB_FILE)) fs.writeFileSync(DB_FILE, '[]\n', 'utf8');
 if (!fs.existsSync(AI_DELETED_IDS_FILE)) fs.writeFileSync(AI_DELETED_IDS_FILE, '[]\n', 'utf8');
 if (!fs.existsSync(LEAVE_REQUESTS_FILE)) fs.writeFileSync(LEAVE_REQUESTS_FILE, '[]\n', 'utf8');
 if (!fs.existsSync(GATEPASSES_FILE)) fs.writeFileSync(GATEPASSES_FILE, '[]\n', 'utf8');
-for (const file of [SKILL_OFFERS_FILE, SKILL_REQUESTS_FILE, SKILL_MESSAGES_FILE, SKILL_PAYMENTS_FILE, SKILL_VERIFICATIONS_FILE, FEE_PAYMENTS_FILE, CERTIFICATES_FILE, CANTEEN_ORDERS_FILE, CANTEEN_PAYMENTS_FILE, CANTEEN_MENU_FILE, FEEDBACK_FORMS_FILE]) {
+for (const file of [SKILL_OFFERS_FILE, SKILL_REQUESTS_FILE, SKILL_MESSAGES_FILE, SKILL_PAYMENTS_FILE, SKILL_VERIFICATIONS_FILE, FEE_PAYMENTS_FILE, CERTIFICATES_FILE, CANTEEN_ORDERS_FILE, CANTEEN_PAYMENTS_FILE, CANTEEN_MENU_FILE, FEEDBACK_FORMS_FILE, BUG_REPORTS_FILE]) {
   if (!fs.existsSync(file)) fs.writeFileSync(file, '[]\n', 'utf8');
 }
 if (!fs.existsSync(CAMPUS_LIFE_FILE)) fs.writeFileSync(CAMPUS_LIFE_FILE, '{"appointments":[],"lostFound":[],"maintenance":[],"events":[],"alerts":[],"rsvps":[],"eventCheckins":[],"placements":[],"applications":[],"progress":[],"counselling":[],"alumniMentors":[],"mentorshipRequests":[],"busRoutes":[],"busTracking":[]}\n', 'utf8');
@@ -976,11 +979,11 @@ function validatePortalBackup(backup) {
     throw Object.assign(new Error('This is not a supported Ilahia portal backup.'), { status: 400 });
   }
   const expectedStores = Object.keys(PORTAL_BACKUP_STORE_FILES);
-  const optionalStores = ['certificates.json', 'skill-learning-verifications.json', 'canteen-payments.json', 'student-feedback-forms.json', 'campus-news.json'];
+  const optionalStores = ['certificates.json', 'skill-learning-verifications.json', 'canteen-payments.json', 'student-feedback-forms.json', 'campus-news.json', 'website-bug-reports.json'];
   if (expectedStores.some(name => !Object.hasOwn(backup.stores, name) && !optionalStores.includes(name)) || Object.keys(backup.stores).some(name => !expectedStores.includes(name))) {
     throw Object.assign(new Error('The backup is missing required data or contains an unsupported data file.'), { status: 400 });
   }
-  const stores = { ...backup.stores, 'certificates.json': backup.stores['certificates.json'] || [], 'skill-learning-verifications.json': backup.stores['skill-learning-verifications.json'] || [], 'canteen-payments.json': backup.stores['canteen-payments.json'] || [], 'student-feedback-forms.json': backup.stores['student-feedback-forms.json'] || [], 'campus-news.json': backup.stores['campus-news.json'] || [] };
+  const stores = { ...backup.stores, 'certificates.json': backup.stores['certificates.json'] || [], 'skill-learning-verifications.json': backup.stores['skill-learning-verifications.json'] || [], 'canteen-payments.json': backup.stores['canteen-payments.json'] || [], 'student-feedback-forms.json': backup.stores['student-feedback-forms.json'] || [], 'campus-news.json': backup.stores['campus-news.json'] || [], 'website-bug-reports.json': backup.stores['website-bug-reports.json'] || [] };
   for (const name of expectedStores) {
     const value = stores[name];
     const isArrayStore = name !== 'ai-knowledge-sync-status.json' && name !== 'campus-life.json';
@@ -1382,6 +1385,56 @@ const server = http.createServer(async (req, res) => {
       requests.push(request); writeJsonArray(CAMPUS_REQUESTS_FILE, requests);
       await archiveCompletedCampusRequestWeeks();
       sendJson(res, 201, { ok: true, id: request.id });
+      return;
+    }
+    if (pathname === '/api/bug-reports' && req.method === 'POST') {
+      const body = await readJson(req, 16 * 1024);
+      if (safeText(body.website, 160)) { sendJson(res, 201, { ok: true }); return; }
+      const clientKey = String(req.headers['cf-connecting-ip'] || req.headers['x-forwarded-for'] || req.socket.remoteAddress || 'unknown').split(',')[0].trim().slice(0, 100);
+      let bucket = bugReportBuckets.get(clientKey);
+      if (!bucket || bucket.resetAt <= Date.now()) bucket = { count: 0, resetAt: Date.now() + 60 * 60 * 1000 };
+      if (bucket.count >= 5) { sendJson(res, 429, { error: 'Please wait before sending another report.' }); return; }
+      const category = safeText(body.category, 40), summary = safeText(body.summary, 120), details = safeText(body.details, 1600);
+      const replyEmail = String(body.replyEmail || '').trim().slice(0, 160);
+      const validCategories = ['Visual or layout', 'Button or link', 'Portal or sign-in', 'AI or Tara', 'Other'];
+      if (!validCategories.includes(category) || summary.length < 4 || details.length < 12) {
+        sendJson(res, 400, { error: 'Choose a category and provide a short summary plus at least 12 characters describing the problem.' }); return;
+      }
+      if (replyEmail && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(replyEmail)) { sendJson(res, 400, { error: 'Enter a valid reply email or leave it blank.' }); return; }
+      bucket.count++;
+      bugReportBuckets.set(clientKey, bucket);
+      const report = {
+        id: crypto.randomUUID(), category, summary, details,
+        page: safeText(body.page, 180),
+        replyEmail,
+        browser: safeText(req.headers['user-agent'], 240),
+        status: 'open', createdAt: new Date().toISOString()
+      };
+      const reports = readJsonArray(BUG_REPORTS_FILE);
+      reports.unshift(report);
+      writeJsonArray(BUG_REPORTS_FILE, reports.slice(0, 1000));
+      sendJson(res, 201, { ok: true, id: report.id });
+      return;
+    }
+    if (pathname === '/api/admin/bug-reports' && req.method === 'GET') {
+      const session = getSession(req);
+      if (!session || session.role !== 'admin') { sendJson(res, 401, { error: 'Administrator sign-in is required to view website bug reports.' }); return; }
+      const reports = readJsonArray(BUG_REPORTS_FILE).slice(0, 200);
+      sendJson(res, 200, { reports });
+      return;
+    }
+    const bugReportAction = pathname.match(/^\/api\/admin\/bug-reports\/([a-f0-9-]+)$/i);
+    if (bugReportAction && req.method === 'PATCH') {
+      const session = getSession(req);
+      if (!session || session.role !== 'admin') { sendJson(res, 401, { error: 'Administrator sign-in is required to update website bug reports.' }); return; }
+      const body = await readJson(req), status = String(body.status || '');
+      if (!['open', 'in-progress', 'resolved'].includes(status)) { sendJson(res, 400, { error: 'Choose a valid bug-report status.' }); return; }
+      const reports = readJsonArray(BUG_REPORTS_FILE), report = reports.find(item => item.id === bugReportAction[1]);
+      if (!report) { sendJson(res, 404, { error: 'Bug report was not found.' }); return; }
+      report.status = status;
+      report.updatedAt = new Date().toISOString();
+      writeJsonArray(BUG_REPORTS_FILE, reports);
+      sendJson(res, 200, { ok: true, status });
       return;
     }
     if (pathname === '/api/admin/campus-request-reports' && req.method === 'GET') {
