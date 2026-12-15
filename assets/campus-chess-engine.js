@@ -114,7 +114,7 @@
     }
     function quiet(pos,alpha,beta,ply){
       if((++nodes&1023)===0&&Date.now()>=deadline)throw timeout;
-      if(ply>12)return evaluate(pos);
+      if(ply>8)return evaluate(pos);
       const inCheck=attacked(pos.board,kingIndex(pos.board,pos.turn),pos.turn==='w'?'b':'w');
       if(!inCheck){let stand=evaluate(pos);if(stand>=beta)return beta;if(stand>alpha)alpha=stand;}
       const tactical=legalMoves(pos).filter(move=>inCheck||pos.board[move.to]||move.enPassant||move.promotion).sort((a,b)=>moveOrder(pos,b)-moveOrder(pos,a));
