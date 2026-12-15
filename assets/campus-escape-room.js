@@ -34,7 +34,7 @@
     ] },
     { id: 'sudoku-starter', title: 'Sudoku Starter', subject: 'Numbers & logic', icon: 'fa-border-all', gameType: 'sudoku', story: 'Fill the 4×4 grid so every row, column and 2×2 box contains the numbers 1 to 4 exactly once.', questions: [] },
     { id: 'sudoku-advanced', title: 'Sudoku Master', subject: 'Advanced logic', icon: 'fa-border-all', gameType: 'sudoku9', story: 'Solve a full 9×9 Sudoku with 3×3 boxes. Fewer clues make this a serious logic challenge.', questions: [] },
-    { id: 'chess-arena', title: 'Chess Arena', subject: 'Strategy & foresight', icon: 'fa-chess', gameType: 'chess', story: 'Play a complete two-player chess match with legal moves, castling, en passant, promotion, checkmate, stalemate and draw rules.', questions: [] },
+    { id: 'chess-arena', title: 'Chess Arena', subject: 'Strategy & foresight', icon: 'fa-chess', gameType: 'chess', story: 'Choose White or Black and play a complete match against a strong chess bot, with castling, en passant, promotion, checkmate, stalemate and draw rules.', questions: [] },
     { id: "knights-tour", title: "Knight's Tour", subject: 'Advanced planning', icon: 'fa-chess-knight', gameType: 'knight-tour', story: 'Visit all 64 squares with a knight. Land on every square exactly once, and avoid trapping yourself before the board is complete.', questions: [] },
     { id: 'cipher-mastermind', title: 'Cipher Mastermind', subject: 'Codebreaking & deduction', icon: 'fa-user-secret', gameType: 'codebreaker', story: 'Crack a hidden five-digit code with exact-position and misplaced-digit clues. Digits do not repeat, and you have eight attempts.', questions: [] },
     { id: 'memory-match', title: 'Memory Match', subject: 'Focus & visual memory', icon: 'fa-brain', gameType: 'memory-match', story: 'Find eight matching pairs in as few moves as possible. The board is shuffled every round.', questions: [] },
@@ -90,13 +90,14 @@
     const progress = loadProgress();
     if (index < 0 || (!missions[index].gameType && index > 0 && !progress.rooms[missions[index - 1].id]?.cleared)) return;
     stopTimer();
+    if (run?.chessWorker) { run.chessWorker.terminate(); run.chessWorker = null; }
     const gameType = missions[index].gameType;
     const config = gameType === 'sudoku9' ? advancedSudokuPuzzle : sudokuPuzzle;
     const duration = ['sudoku9', 'chess', 'knight-tour'].includes(gameType) ? 900 : gameType === 'codebreaker' ? 600 : gameType === 'memory-master' ? 300 : 180;
     run = { id, timed: Boolean(timed), step: 0, score: 0, hints: 0, mistakes: 0, disabled: [], remaining: duration, initialDuration: duration, startedAt: Date.now(), owner: key(), answered: false, sudokuGrid: gameType?.startsWith('sudoku') ? [...config.givens] : null };
     if (gameType === 'memory-match' || gameType === 'memory-master') { const symbols = ['🔬', '🚀', '🌱', '📚', '⚙️', '🎨', '🔭', '🧪', '🧬', '🪐', '🧠', '🧩'].slice(0, gameType === 'memory-master' ? 12 : 8); run.memoryDeck = [...symbols, ...symbols].sort(() => Math.random() - 0.5); run.memoryMatched=[]; run.memoryFlips=[]; run.memoryMoves=0; }
     if (gameType === 'memory-sequence') { run.sequence = Array.from({ length: 8 }, () => 1 + Math.floor(Math.random() * 4)); run.sequenceStep = 0; run.lives = 3; run.sequenceShown = false; }
-    if (gameType === 'chess') { run.chessPosition = createChessPosition(); run.chessSelected = -1; run.chessMessage = 'White to move. Play a complete local two-player match.'; run.chessRepetitions = { [chessPositionKey(run.chessPosition)]: 1 }; run.chessLastMove = ''; }
+    if (gameType === 'chess') { run.chessPosition = createChessPosition(); run.chessSelected = -1; run.chessSide = null; run.chessMessage = 'Choose your side. The chess bot plays the other color.'; run.chessRepetitions = { [chessPositionKey(run.chessPosition)]: 1 }; run.chessLastMove = ''; }
     if (gameType === 'knight-tour') { run.knightPath = [35]; run.knightMessage = 'Start at d4. Visit every square once.'; }
     if (gameType === 'codebreaker') { run.secretCode = [...'12345678'].sort(() => Math.random() - 0.5).slice(0, 5); run.codeGuesses = []; run.codeMessage = 'Enter five different digits from 1 to 8.'; }
     renderPuzzle();
@@ -193,6 +194,7 @@
 
   function finishExtraGame(message, baseScore) {
     stopTimer();
+    if (run?.chessWorker) { run.chessWorker.terminate(); run.chessWorker = null; }
     const finished = run, room = missions.find(item => item.id === finished.id);
     const progress = loadProgress(), previous = progress.rooms[room.id] || {};
     const bonus = finished.timed ? Math.ceil(finished.remaining / 6) : 0;
@@ -208,21 +210,54 @@
   function createChessPosition() { return chess().initial(); }
   function chessPositionKey(position) { return chess().positionKey(position); }
   function renderChessPuzzle() {
-    const engine = chess(), position = run.chessPosition, status = engine.status(position, run.chessRepetitions);
+    const engine = chess(), position = run.chessPosition;
+    if (!run.chessSide) {
+      const clock = run.timed ? `<span class="rounded-lg border border-rose-300/30 bg-rose-400/10 px-3 py-2 text-center text-rose-100"><small class="block text-[8px] uppercase">Time left</small><strong id="escapeRoomTimer">${formatTime(run.remaining)}</strong></span>` : '';
+      view().innerHTML = `<div class="mb-4 flex items-center justify-between"><div><button type="button" onclick="quitCampusEscapeRoom()" class="mb-2 text-[10px] font-semibold text-slate-300">← Game list</button><p class="text-[9px] font-black uppercase tracking-[.2em] text-amber-300">Chess Arena · Hard bot</p><h3 class="mt-1 text-xl font-black">Choose your color</h3></div>${clock}</div><div class="mx-auto max-w-lg rounded-2xl border border-slate-700 bg-slate-800 p-5 text-center"><p class="text-sm text-slate-200">You control one side. The chess engine will play the opposite side and search ahead for strong moves.</p><div class="mt-5 grid gap-3 sm:grid-cols-2"><button onclick="chooseCampusChessSide('w')" class="rounded-xl border border-amber-200/50 bg-amber-100 px-4 py-4 text-left font-black text-slate-900"><span class="block text-3xl">♔</span>Play White <small class="mt-1 block font-medium">You move first</small></button><button onclick="chooseCampusChessSide('b')" class="rounded-xl border border-slate-500 bg-slate-950 px-4 py-4 text-left font-black text-white"><span class="block text-3xl">♚</span>Play Black <small class="mt-1 block font-medium">Bot moves first</small></button></div><p class="mt-4 text-[10px] text-slate-400">Hard bot searches legal continuations and looks several moves ahead. All standard moves are supported.</p></div>`;
+      return;
+    }
+    const status = engine.status(position, run.chessRepetitions);
     if (status.over) { finishExtraGame(status.result, status.winner ? 900 : 250); return; }
+    const botTurn = position.turn !== run.chessSide;
     const legal = engine.legalMoves(position), destinations = new Set(legal.filter(move => move.from === run.chessSelected).map(move => move.to));
     const glyph = { K:'♔', Q:'♕', R:'♖', B:'♗', N:'♘', P:'♙', k:'♚', q:'♛', r:'♜', b:'♝', n:'♞', p:'♟' };
     const board = Array.from({ length:64 }, (_, viewIndex) => {
       const index = run.chessFlipped ? 63 - viewIndex : viewIndex, row = Math.floor(index / 8), col = index % 8;
       const piece = position.board[index], light = (row + col) % 2 === 0, selected = run.chessSelected === index, target = destinations.has(index);
-      return `<button type="button" onclick="selectCampusChessSquare(${index})" aria-label="${piece ? `Select ${piece} at ` : ''}${engine.squareName(index)}" class="relative aspect-square min-w-0 ${light ? 'bg-amber-100' : 'bg-emerald-800'} ${piece ? (piece === piece.toUpperCase() ? 'text-slate-950' : 'text-white') : ''} ${selected ? 'z-10 ring-4 ring-inset ring-amber-400' : ''} ${target ? (piece ? 'ring-4 ring-inset ring-rose-400' : 'after:absolute after:h-3 after:w-3 after:rounded-full after:bg-emerald-600/70') : ''} text-3xl sm:text-5xl">${glyph[piece] || ''}<span class="absolute bottom-0.5 left-1 text-[8px] font-black opacity-70">${col === 0 ? 8 - row : ''}</span><span class="absolute bottom-0.5 right-1 text-[8px] font-black opacity-70">${row === 7 ? 'abcdefgh'[col] : ''}</span></button>`;
+      return `<button type="button" ${botTurn || run.chessThinking ? 'disabled' : ''} onclick="selectCampusChessSquare(${index})" aria-label="${piece ? `Select ${piece} at ` : ''}${engine.squareName(index)}" class="relative aspect-square min-w-0 ${light ? 'bg-amber-100' : 'bg-emerald-800'} ${piece ? (piece === piece.toUpperCase() ? 'text-slate-950' : 'text-white') : ''} ${selected ? 'z-10 ring-4 ring-inset ring-amber-400' : ''} ${target ? (piece ? 'ring-4 ring-inset ring-rose-400' : 'after:absolute after:h-3 after:w-3 after:rounded-full after:bg-emerald-600/70') : ''} text-3xl sm:text-5xl disabled:cursor-wait">${glyph[piece] || ''}<span class="absolute bottom-0.5 left-1 text-[8px] font-black opacity-70">${col === 0 ? 8 - row : ''}</span><span class="absolute bottom-0.5 right-1 text-[8px] font-black opacity-70">${row === 7 ? 'abcdefgh'[col] : ''}</span></button>`;
     }).join('');
     const clock = run.timed ? `<span class="rounded-lg border border-rose-300/30 bg-rose-400/10 px-3 py-2 text-center text-rose-100"><small class="block text-[8px] uppercase">Time left</small><strong id="escapeRoomTimer">${formatTime(run.remaining)}</strong></span>` : '';
     const promotion = run.chessPending ? `<div class="mt-3 flex items-center justify-center gap-2"><span class="text-xs">Promote to:</span>${['q','r','b','n'].map(piece => `<button class="rounded-lg bg-slate-700 px-3 py-2 text-xl" onclick="chooseCampusChessPromotion('${piece}')">${glyph[position.turn === 'w' ? piece.toUpperCase() : piece]}</button>`).join('')}</div>` : '';
-    view().innerHTML = `<div class="mb-4 flex flex-wrap items-center justify-between gap-3"><div><button type="button" onclick="quitCampusEscapeRoom()" class="mb-2 text-[10px] font-semibold text-slate-300 hover:text-white">← Game list</button><p class="text-[9px] font-black uppercase tracking-[.2em] text-amber-300">Full local chess</p><h3 class="mt-1 text-xl font-black">Chess Arena</h3></div>${clock}</div><div class="mx-auto max-w-md"><div class="mb-2 flex items-center justify-between gap-2"><p class="text-sm font-bold text-amber-100">${position.turn === 'w' ? 'White' : 'Black'} to move${status.check ? ' · CHECK!' : ''}</p><div class="flex gap-2"><button onclick="flipCampusChessBoard()" class="rounded-lg border border-slate-600 px-2 py-1 text-[10px]">Flip</button><button onclick="restartCampusChess()" class="rounded-lg border border-slate-600 px-2 py-1 text-[10px]">Restart</button></div></div><div class="grid grid-cols-8 overflow-hidden rounded-lg border-2 border-amber-300 shadow-xl" role="group" aria-label="Chess board">${board}</div>${promotion}<p class="mt-3 min-h-6 text-center text-xs text-amber-100" aria-live="polite">${escapeHtml(run.chessMessage || 'Select a piece, then a highlighted square.')}</p><p class="text-center text-[10px] text-slate-400">${run.chessLastMove ? `Last move: ${escapeHtml(run.chessLastMove)} · ` : ''}Two players share this device. Draw rules are active.</p></div>`;
+    view().innerHTML = `<div class="mb-4 flex flex-wrap items-center justify-between gap-3"><div><button type="button" onclick="quitCampusEscapeRoom()" class="mb-2 text-[10px] font-semibold text-slate-300 hover:text-white">← Game list</button><p class="text-[9px] font-black uppercase tracking-[.2em] text-amber-300">Chess Arena · Hard bot</p><h3 class="mt-1 text-xl font-black">You are ${run.chessSide === 'w' ? 'White' : 'Black'}</h3></div>${clock}</div><div class="mx-auto max-w-md"><div class="mb-2 flex items-center justify-between gap-2"><p class="text-sm font-bold text-amber-100">${botTurn ? 'Bot thinking…' : 'Your move'} · ${position.turn === 'w' ? 'White' : 'Black'} to move${status.check ? ' · CHECK!' : ''}</p><div class="flex gap-2">${run.chessBotFailed ? '<button onclick="retryCampusChessBot()" class="rounded-lg border border-amber-300 px-2 py-1 text-[10px]">Retry bot</button>' : ''}<button onclick="flipCampusChessBoard()" class="rounded-lg border border-slate-600 px-2 py-1 text-[10px]">Flip</button><button onclick="restartCampusChess()" class="rounded-lg border border-slate-600 px-2 py-1 text-[10px]">Restart</button></div></div><div class="grid grid-cols-8 overflow-hidden rounded-lg border-2 border-amber-300 shadow-xl" role="group" aria-label="Chess board">${board}</div>${promotion}<p class="mt-3 min-h-6 text-center text-xs text-amber-100" aria-live="polite">${escapeHtml(run.chessMessage || 'Select a piece, then a highlighted square.')}</p><p class="text-center text-[10px] text-slate-400">${run.chessLastMove ? `Last move: ${escapeHtml(run.chessLastMove)} · ` : ''}Strong local opponent · complete legal move rules · draw rules active.</p></div>`;
+    if (botTurn && !run.chessThinking && !run.chessBotFailed) queueCampusChessBotMove();
   }
+  function chooseCampusChessSide(side) { if (run?.id !== 'chess-arena' || !['w','b'].includes(side)) return; run.chessSide=side; run.chessFlipped=side==='b'; run.chessMessage=side==='b'?'The bot is opening as White.':'You are White. Make the first move.'; renderChessPuzzle(); }
+  function queueCampusChessBotMove() {
+    if (run?.id !== 'chess-arena' || run.chessThinking || !run.chessSide) return;
+    run.chessThinking=true; run.chessMessage='The bot is searching several moves ahead…';
+    const activeRun=run;
+    setTimeout(() => {
+      if (run !== activeRun || run.id !== 'chess-arena') return;
+      let worker;
+      try { worker=new Worker('/assets/campus-chess-bot-worker.js'); }
+      catch (_) { run.chessWorker=null; runCampusChessBotFallback(activeRun); return; }
+      run.chessWorker=worker;
+      worker.onmessage=event=>{ if(run!==activeRun)return;worker.terminate();run.chessWorker=null;const move=event.data?.move;if(!move){run.chessThinking=false;run.chessMessage='Bot search failed; trying a quick local move…';run.chessThinking=true;runCampusChessBotFallback(activeRun);return;}run.chessThinking=false;playCampusChessMove(move); };
+      worker.onerror=()=>{if(run!==activeRun)return;worker.terminate();run.chessWorker=null;runCampusChessBotFallback(activeRun);};
+      try { worker.postMessage({position:run.chessPosition,maxDepth:5,timeMs:4500}); }
+      catch (_) { worker.terminate();run.chessWorker=null;runCampusChessBotFallback(activeRun); }
+    },40);
+  }
+  function runCampusChessBotFallback(activeRun) {
+    setTimeout(()=>{
+      if(run!==activeRun||run.id!=='chess-arena')return;
+      try { const result=chess().findBestMove(run.chessPosition,{maxDepth:3,timeMs:900});run.chessThinking=false;if(result.move){playCampusChessMove(result.move);return;}run.chessMessage='No bot move is available. Restart the match to continue.';run.chessBotFailed=true;renderChessPuzzle(); }
+      catch(_){run.chessThinking=false;run.chessMessage='The bot could not find a move. Restart the match to continue.';run.chessBotFailed=true;renderChessPuzzle();}
+    },30);
+  }
+  function retryCampusChessBot() { if(run?.id!=='chess-arena')return;run.chessBotFailed=false;run.chessThinking=false;queueCampusChessBotMove();renderChessPuzzle(); }
   function selectCampusChessSquare(index) {
-    if (run?.id !== 'chess-arena' || run.chessPending) return;
+    if (run?.id !== 'chess-arena' || run.chessPending || run.chessThinking || !run.chessSide || run.chessPosition.turn !== run.chessSide) return;
     const engine = chess(), position = run.chessPosition, moves = engine.legalMoves(position);
     const move = moves.find(item => item.from === run.chessSelected && item.to === index);
     if (move) { if (move.promotion) { run.chessPending = move; run.chessMessage = 'Choose a promotion piece.'; renderChessPuzzle(); return; } playCampusChessMove(move); return; }
@@ -237,6 +272,7 @@
     run.chessPending = null; playCampusChessMove(move);
   }
   function playCampusChessMove(move) {
+    if(run.chessWorker){run.chessWorker.terminate();run.chessWorker=null;}run.chessThinking=false;
     const engine = chess(), before = run.chessPosition;
     run.chessLastMove = engine.notation(before, move); run.chessPosition = engine.apply(before, move); run.chessSelected = -1;
     const positionKey = engine.positionKey(run.chessPosition);
@@ -246,8 +282,9 @@
   }
   function restartCampusChess() {
     if (run?.id !== 'chess-arena') return;
+    if(run.chessWorker){run.chessWorker.terminate();run.chessWorker=null;}
     stopTimer(); run.chessPosition = createChessPosition(); run.chessSelected = -1; run.chessPending = null; run.chessFlipped = false;
-    run.chessMessage = 'White to move. Play a complete local two-player match.';
+    run.chessSide = null; run.chessThinking=false; run.chessBotFailed=false; run.chessMessage = 'Choose your side. The chess bot plays the other color.';
     run.chessRepetitions = { [chessPositionKey(run.chessPosition)]: 1 }; run.chessLastMove = '';
     run.remaining = run.initialDuration; run.startedAt = Date.now(); renderChessPuzzle(); if (run.timed) startTimer();
   }
@@ -413,12 +450,13 @@
   }
 
   function showTimeout() {
+    if (run?.chessWorker) { run.chessWorker.terminate(); run.chessWorker = null; }
     run = null;
     const root = view();
     if (root) root.innerHTML = '<div class="mx-auto max-w-lg py-8 text-center"><span class="text-4xl text-rose-200"><i class="fa-regular fa-clock" aria-hidden="true"></i></span><h3 class="mt-3 text-xl font-black">Time is up!</h3><p class="mt-2 text-xs text-slate-300">Try relaxed mode or give the timed challenge another go. Your best scores are safe.</p><button type="button" onclick="renderCampusEscapeRoomHome()" class="mt-5 rounded-lg bg-amber-400 px-4 py-2.5 text-xs font-black text-slate-950">Back to rooms</button></div>';
   }
 
-  function quitCampusEscapeRoom() { stopTimer(); run = null; renderHome(); }
+  function quitCampusEscapeRoom() { stopTimer(); if (run?.chessWorker) run.chessWorker.terminate(); run = null; renderHome(); }
   function openCampusEscapeRoom() {
     if (currentSessionRole !== 'student' || !currentSessionUserId) return;
     document.getElementById('studentSkillLearnerSection')?.classList.add('hidden');
@@ -426,7 +464,7 @@
     panel()?.classList.remove('hidden');
     renderHome();
   }
-  function closeCampusEscapeRoom() { stopTimer(); panel()?.classList.add('hidden'); }
+  function closeCampusEscapeRoom() { stopTimer(); if (run?.chessWorker) { run.chessWorker.terminate(); run.chessWorker = null; run.chessThinking = false; } panel()?.classList.add('hidden'); }
 
   window.openCampusEscapeRoom = openCampusEscapeRoom;
   window.closeCampusEscapeRoom = closeCampusEscapeRoom;
@@ -437,6 +475,8 @@
   window.setCampusSudokuCell = setCampusSudokuCell;
   window.checkCampusSudoku = checkCampusSudoku;
   window.selectCampusChessSquare = selectCampusChessSquare;
+  window.chooseCampusChessSide = chooseCampusChessSide;
+  window.retryCampusChessBot = retryCampusChessBot;
   window.chooseCampusChessPromotion = chooseCampusChessPromotion;
   window.restartCampusChess = restartCampusChess;
   window.flipCampusChessBoard = flipCampusChessBoard;
