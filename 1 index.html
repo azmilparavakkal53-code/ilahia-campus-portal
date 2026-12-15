@@ -341,9 +341,28 @@
   #trustWelcome #trustMascotMover:not(.is-dancing) .mila-animation-stage { animation:none !important; }
   #trustWelcome #trustMascotMover .trust-mascot-greeting { animation:none !important; }
   nav[aria-label="Trust page sections"] > button { font-family:inherit; font-size:.75rem; font-weight:700; line-height:1.25rem; }
+  #ilahiaLaunchSplash { position:fixed; inset:0; z-index:50000; display:grid; place-items:center; padding:1.5rem; background:radial-gradient(ellipse at center, #14274a 0%, #09172f 48%, #030914 100%); opacity:1; visibility:visible; transition:opacity .48s ease, visibility .48s ease; }
+  #ilahiaLaunchSplash.is-dismissing { opacity:0; visibility:hidden; pointer-events:none; }
+  #ilahiaLaunchSplash h1 { margin:0; color:#f8d77b; font-family:Georgia,'Times New Roman',serif; font-size:clamp(3.2rem,14vw,7.5rem); font-weight:700; letter-spacing:.19em; line-height:1; text-indent:.19em; text-shadow:0 0 18px #f5c45155,0 3px 28px #0008; }
+  #ilahiaLaunchSplash p { margin:1.1rem 0 0; color:#e8e3d7; font-size:clamp(.75rem,2.8vw,1rem); font-weight:500; letter-spacing:.08em; text-align:center; }
+  @media (prefers-reduced-motion:reduce) { #ilahiaLaunchSplash { transition-duration:.12s; } }
 </style>
 </head>
 <body class="bg-slate-50 text-slate-900 font-sans antialiased">
+    <div id="ilahiaLaunchSplash" role="status" aria-label="Ilahia Ecosystem loading">
+        <div class="text-center"><h1>ILAHIA</h1><p>“Learn with purpose. Lead with compassion.”</p></div>
+    </div>
+    <script>
+        (function(){
+            const splash=document.getElementById('ilahiaLaunchSplash');
+            if(!splash)return;
+            const reducedMotion=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+            window.setTimeout(()=>{
+                splash.classList.add('is-dismissing');
+                window.setTimeout(()=>splash.remove(),reducedMotion?150:520);
+            },reducedMotion?350:850);
+        })();
+    </script>
     
     <div id="lilyLoginGreeting" class="hidden fixed right-3 top-3 z-[30002] flex w-[min(25rem,calc(100vw-1.5rem))] items-start gap-3 rounded-2xl border border-amber-200 bg-white p-3 text-slate-800 shadow-2xl" role="status" aria-live="polite">
         <span class="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-amber-100 text-2xl" aria-hidden="true">🌼</span>
