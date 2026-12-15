@@ -274,6 +274,63 @@
         @keyframes mila-natural-blink { 0%,91%,100%{transform:scaleY(1)} 94%,97%{transform:scaleY(.035)} }
         @keyframes mila-both-blink { 0%,91%,100%{opacity:0} 94%,97%{opacity:1} }
 
+        /* Mobile-first refinements: keep primary actions reachable without crowding the page. */
+        @media (max-width: 767px) {
+            html { scroll-padding-top: 4.25rem; }
+            body { overflow-x: clip; }
+            #instituteLanding { min-height: 100svh; padding: .75rem .75rem 2rem; }
+            #trustWelcome { border-radius: 1.25rem; padding: 1.2rem; }
+            #trustWelcome > .relative.grid.items-center { gap: .6rem; }
+            #trustWelcome h1 { font-size: clamp(1.8rem, 8vw, 2.4rem); line-height: 1.08; }
+            #trustWelcome .mt-6.flex.flex-wrap { display: grid; grid-template-columns: 1fr; gap: .55rem; }
+            #trustWelcome .mt-6.flex.flex-wrap button { justify-content: center; min-height: 2.85rem; }
+            #trustWelcome .mt-7.grid.max-w-2xl { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .4rem; margin-top: 1rem; }
+            #trustWelcome .mt-7.grid.max-w-2xl > div { padding: .55rem; }
+            #trustWelcome .mt-7.grid.max-w-2xl > div p:first-child { font-size: .48rem; letter-spacing: .04em; }
+            #trustWelcome .mt-7.grid.max-w-2xl > div p:last-child { font-size: .58rem; line-height: 1.25; }
+            #trustWelcome #trustMascotStage { height: 14rem; }
+            #trustWelcome .mila-animation-stage,
+            #trustWelcome #trustMascotMover.is-sprite-emotion .mila-animation-stage { width: min(8rem, 40vw); height: 13rem; }
+            #trustWelcome #trustMascotMover { right: auto; left: 50%; bottom: 0; transform: translateX(-50%); }
+            #trustWelcome .trust-mascot-greeting { max-width: min(15rem, 78vw); font-size: .68rem; }
+            #instituteLanding nav[aria-label="Trust page sections"] { position: sticky !important; top: .35rem !important; z-index: 30 !important; margin: 0 0 .8rem; gap: .4rem; padding: .45rem; border-radius: .85rem; }
+            #instituteLanding nav[aria-label="Trust page sections"] > * { min-height: 2.65rem; display: inline-flex; align-items: center; }
+            #trustCampusStoriesGrid { gap: .65rem; }
+            #trustCampusStoriesGrid > button img { height: 11rem; }
+            #trustLeadershipPanel .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .55rem; }
+            #mainNav > div { gap: .55rem; padding: .55rem .8rem; }
+            #mainNav #mobileNavActions { width: calc(100vw - 1.6rem); display: flex !important; flex-wrap: nowrap; gap: .45rem; overflow-x: auto; overscroll-behavior-x: contain; padding: 0 0 .25rem; scrollbar-width: thin; -webkit-overflow-scrolling: touch; }
+            #mobileNavActions > * { flex: 0 0 auto; min-width: 4.5rem; min-height: 2.75rem; white-space: nowrap; }
+            #mobileNavActions select { min-width: 4rem; }
+            #collegeContent { padding-bottom: calc(5rem + env(safe-area-inset-bottom)); }
+            #collegeContent > header { min-height: 17rem; padding: 2.5rem 1rem; }
+            #collegeContent section { scroll-margin-top: 4.5rem; }
+            #collegeContent input, #collegeContent select, #collegeContent textarea,
+            #studentDashboardCard input, #studentDashboardCard select, #studentDashboardCard textarea,
+            #teacherDashboardCard input, #teacherDashboardCard select, #teacherDashboardCard textarea,
+            #adminDashboardCard input, #adminDashboardCard select, #adminDashboardCard textarea { font-size: 16px; }
+            #chatInput, #lilyConversationInput { min-height: 2.75rem; font-size: 16px; }
+            #portalModal, #adminModal { padding: .5rem; align-items: center; }
+            #studentDashboardCard, #teacherDashboardCard, #adminDashboardCard { width: 100%; height: calc(100dvh - 1rem); max-height: calc(100dvh - 1rem); border-radius: 1rem; }
+            #studentDashboardCard .overflow-y-auto, #teacherDashboardCard .overflow-y-auto, #adminDashboardCard .overflow-y-auto { overscroll-behavior: contain; }
+            #adminNavMenu.admin-nav-open { max-height: 68dvh; overflow-y: auto; overscroll-behavior: contain; }
+            #campusGuideWidget { right: .75rem; bottom: calc(.75rem + env(safe-area-inset-bottom)); }
+            #campusGuideWidget > button { width: 3.25rem; height: 3.25rem; }
+            #chatWindow { right: 0; bottom: 4rem; width: min(25rem, calc(100vw - 1.5rem)); max-height: min(72dvh, 38rem); }
+            #chatMessages { height: min(38dvh, 18rem); }
+            #lilyConversation { left: .5rem; right: .5rem; bottom: calc(.5rem + env(safe-area-inset-bottom)); width: auto; max-width: none; max-height: calc(100dvh - 1rem); }
+            #lilyConversationMessages { max-height: 34dvh; }
+            #quickActionPalette { padding: .65rem; padding-top: 8dvh; }
+            #quickActionResults { max-height: 62dvh; }
+        }
+        @media (max-width: 380px) {
+            #trustWelcome { padding: 1rem; }
+            #trustWelcome .mt-7.grid.max-w-2xl > div p:first-child { font-size: .43rem; }
+            #trustWelcome .mt-7.grid.max-w-2xl > div p:last-child { font-size: .53rem; }
+            #mobileNavActions > * { min-width: 4.1rem; padding-left: .45rem; padding-right: .45rem; font-size: .68rem; }
+            #trustLeadershipPanel .grid { grid-template-columns: 1fr; }
+        }
+
 </style>
 
 
@@ -544,6 +601,7 @@
                 <button type="button" onclick="returnToInstituteLanding()" class="min-h-9 rounded-lg bg-slate-100 px-2 py-2 text-xs font-semibold text-slate-800" aria-label="Go to home page"><i class="fa-solid fa-house mr-1" aria-hidden="true"></i>Home</button>
                 <button type="button" onclick="openCampusMapPage()" class="min-h-9 rounded-lg bg-blue-700 px-2 py-2 text-xs font-semibold text-white">Map</button>
                 <button type="button" onclick="openCampusEventInbox()" class="min-h-9 rounded-lg bg-amber-100 px-2 py-2 text-xs font-semibold text-amber-900"><i class="fa-regular fa-bell mr-1"></i>Inbox</button>
+                <a id="mobileProgramsLink" href="#details" class="flex min-h-9 items-center justify-center rounded-lg bg-blue-50 px-3 py-2 text-xs font-semibold text-blue-900">Programs</a>
                 <a id="mobileCanteenBookingLink" href="/canteen.html" onclick="openCanteenBookingPanel(); return false;" class="flex min-h-9 items-center justify-center rounded-lg bg-amber-500 px-2 py-2 text-xs font-semibold text-white">Mess</a>
                 <select id="mobileLangSelect" onchange="changeLanguage(this.value)" class="bg-slate-100 border border-slate-200 rounded p-1 text-[11px] font-semibold">
                     <option value="en">EN</option>
