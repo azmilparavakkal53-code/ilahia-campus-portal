@@ -1394,17 +1394,17 @@ const server = http.createServer(async (req, res) => {
       let bucket = bugReportBuckets.get(clientKey);
       if (!bucket || bucket.resetAt <= Date.now()) bucket = { count: 0, resetAt: Date.now() + 60 * 60 * 1000 };
       if (bucket.count >= 5) { sendJson(res, 429, { error: 'Please wait before sending another report.' }); return; }
-      const category = safeText(body.category, 40), summary = safeText(body.summary, 120), details = safeText(body.details, 1600);
+      const details = safeText(body.details, 1600);
+      const summary = details.replace(/\s+/g, ' ').slice(0, 120);
       const replyEmail = String(body.replyEmail || '').trim().slice(0, 160);
-      const validCategories = ['Visual or layout', 'Button or link', 'Portal or sign-in', 'AI or Tara', 'Other'];
-      if (!validCategories.includes(category) || summary.length < 4 || details.length < 12) {
-        sendJson(res, 400, { error: 'Choose a category and provide a short summary plus at least 12 characters describing the problem.' }); return;
+      if (details.length < 12) {
+        sendJson(res, 400, { error: 'Please describe the problem in at least 12 characters.' }); return;
       }
       if (replyEmail && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(replyEmail)) { sendJson(res, 400, { error: 'Enter a valid reply email or leave it blank.' }); return; }
       bucket.count++;
       bugReportBuckets.set(clientKey, bucket);
       const report = {
-        id: crypto.randomUUID(), category, summary, details,
+        id: crypto.randomUUID(), category: 'Website issue', summary, details,
         page: safeText(body.page, 180),
         replyEmail,
         browser: safeText(req.headers['user-agent'], 240),
