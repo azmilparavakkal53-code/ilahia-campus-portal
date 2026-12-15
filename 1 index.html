@@ -19013,6 +19013,7 @@ function findAlignmentPattern(matrix, alignmentPatternQuads, topRight, topLeft, 
   if(!root||!body)return;
   document.body.appendChild(root);
   let answers={collegeKey:'',quiz:[]}, previousOverflow='', returnFocus=null, busy=false, runId=0;
+  const NO_INTEREST='__no_interest__';
   const colleges={
     icet:{label:'Ilahia College of Engineering & Technology',tracks:[
       ['AI and intelligent data systems','Artificial Intelligence and Data Science'],
@@ -19070,18 +19071,20 @@ function findAlignmentPattern(matrix, alignmentPatternQuads, topRight, topLeft, 
     const grid=document.createElement('div');grid.className='grid gap-2 sm:grid-cols-2';
     const shown=[],count=Math.min(3,list.length),first=(index*2)%list.length;
     for(let n=0;n<count;n++){const item=list[(first+n)%list.length];if(!shown.some(x=>x[1]===item[1]))shown.push(item);}
-    shown.forEach(item=>{const button=document.createElement('button');button.type='button';button.className='rounded-xl border border-slate-200 p-3 text-left text-sm font-semibold text-slate-800 transition hover:border-blue-400 hover:bg-blue-50 focus:outline-none focus:ring-2 focus:ring-blue-500';button.textContent=item[0];button.onclick=()=>{answers.quiz[index]=item[1];if(index<9)showQuestion(index+1);else evaluate();};grid.append(button);});
+    shown.forEach(item=>{const button=document.createElement('button');button.type='button';button.className='rounded-xl border border-slate-200 p-3 text-left text-sm font-semibold text-slate-800 transition hover:border-blue-400 hover:bg-blue-50 focus:outline-none focus:ring-2 focus:ring-blue-500';button.textContent=item[0];button.onclick=()=>recordAnswer(index,item[1]);grid.append(button);});
     body.append(grid);
+    const noInterest=document.createElement('button');noInterest.type='button';noInterest.className='mt-3 w-full rounded-xl border border-slate-300 bg-slate-50 p-3 text-left text-sm font-semibold text-slate-700 transition hover:border-slate-500 hover:bg-slate-100 focus:outline-none focus:ring-2 focus:ring-blue-500';noInterest.textContent='None of these interest me';noInterest.onclick=()=>recordAnswer(index,NO_INTEREST);body.append(noInterest);
     const back=document.createElement('button');back.type='button';back.className='mt-3 text-xs font-semibold text-blue-800 underline';back.textContent=index?'← Previous question':'← Back to college page';back.onclick=()=>index?showQuestion(index-1):close();body.append(back);
     const progress=document.createElement('p');progress.className='mt-3 text-[11px] text-slate-500';progress.textContent='Your answers are matched only to courses listed for this college.';body.append(progress);
   }
+  function recordAnswer(index,value){answers.quiz[index]=value;if(index<9)showQuestion(index+1);else evaluate();}
   function courseTitles(key){
     const campus=collegeDatabase[key],spec=colleges[key],result=[];if(!campus||!spec)return result;
     spec.tracks.forEach(track=>{const found=(campus.offerings||[]).find(item=>String(item.title).toLowerCase()===track[1].toLowerCase());if(found&&!result.includes(found.title))result.push(found.title);});
     return result;
   }
   function localMatch(key){
-    const spec=colleges[key],counts={};answers.quiz.forEach(title=>{counts[title]=(counts[title]||0)+1;});
+    const spec=colleges[key],counts={};answers.quiz.forEach(title=>{if(title===NO_INTEREST)return;counts[title]=(counts[title]||0)+1;});
     let best='',score=-1;courseTitles(key).forEach(title=>{const current=counts[title]||0;if(current>score){best=title;score=current;}});
     return best||(spec&&spec.tracks.length?spec.tracks[0][1]:'');
   }
@@ -19094,9 +19097,10 @@ function findAlignmentPattern(matrix, alignmentPatternQuads, topRight, topLeft, 
   }
   async function evaluate(){
     if(busy)return;busy=true;const token=++runId,key=answers.collegeKey,spec=colleges[key],allowed=courseTitles(key);
+    if(!answers.quiz.some(answer=>answer!==NO_INTEREST)){busy=false;showNoInterestResult(key);return;}
     body.replaceChildren();const status=document.createElement('p');status.className='rounded-xl bg-blue-50 p-4 text-sm font-semibold text-blue-900';status.textContent='Reviewing your 10 answers and matching them to this college’s listed courses…';body.append(status);
     let course=localMatch(key),reason='',source='Answer-based course match · AI unavailable';
-    const answerSummary=answers.quiz.map((title,index)=>'Q'+(index+1)+': interest in '+title).join('; ');
+    const answerSummary=answers.quiz.map((title,index)=>'Q'+(index+1)+': '+(title===NO_INTEREST?'none of the listed areas interested the student':'interest in '+title)).join('; ');
     try{
       const query='Recommend one course for this candidate from the college they selected. This is interest guidance only, not an admissions or eligibility decision. Selected college: '+spec.label+'. Choose exactly one course title from this verified allowed list: '+JSON.stringify(allowed)+'. Their 10 answers, summarized by their selected course areas, are: '+answerSummary+'. Return only JSON with keys courseTitle and reason. courseTitle must exactly match one allowed title. reason must be one concise sentence and must not claim eligibility or guaranteed admission.';
       const response=await fetch('/api/ai-chat',{method:'POST',credentials:'same-origin',headers:{'Content-Type':'application/json'},body:JSON.stringify({role:'campus',query:query,campusKey:key})});
@@ -19104,6 +19108,14 @@ function findAlignmentPattern(matrix, alignmentPatternQuads, topRight, topLeft, 
       if(response.ok&&data.source==='ai'){const result=parseAI(data.answer);if(result&&allowed.includes(result.courseTitle)){course=result.courseTitle;reason=String(result.reason||'Your answers most strongly match this course area.').slice(0,240);source='AI-guided course match';}}
     }catch(_){}
     if(token!==runId)return;busy=false;showResult(key,course,reason,source);
+  }
+  function showNoInterestResult(key){
+    body.replaceChildren();const spec=colleges[key],campus=collegeDatabase[key];
+    const card=document.createElement('article');card.className='rounded-2xl border border-amber-200 bg-amber-50 p-5';
+    const heading=document.createElement('h3');heading.className='text-lg font-extrabold text-slate-900';heading.textContent='No match yet — that’s okay';card.append(heading);
+    const message=document.createElement('p');message.className='mt-2 text-sm leading-relaxed text-slate-700';message.textContent='You said none of the listed areas interest you. Browse all courses at '+(spec?.label||'this college')+', or answer the questions again when you have another area in mind.';card.append(message);
+    if(campus){const browse=document.createElement('button');browse.type='button';browse.className='mt-4 inline-flex items-center gap-2 rounded-xl bg-blue-800 px-4 py-3 text-sm font-bold text-white hover:bg-blue-900 focus:outline-none focus:ring-2 focus:ring-blue-500';browse.textContent='Browse all courses';browse.onclick=()=>{close();navigateCollegePage(key);const details=document.getElementById('details');if(details)details.scrollIntoView({behavior:'smooth'});};card.append(browse);}
+    body.append(card);const restart=document.createElement('button');restart.type='button';restart.className='mt-3 block text-xs font-semibold text-blue-800 underline';restart.textContent='Answer the questions again';restart.onclick=()=>{answers.quiz=[];showQuestion(0);};body.append(restart);
   }
   function showResult(key,courseTitle,reason,source){
     body.replaceChildren();const spec=colleges[key],campus=collegeDatabase[key];
