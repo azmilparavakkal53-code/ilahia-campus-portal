@@ -39,7 +39,7 @@ To deploy a demo:
 4. Enter CAMPUS_ACCOUNTS_JSON as one JSON object. It must contain student,
    teacher and hod accounts for every campus key below. Add a security account
    for every campus under the `security` key. Each account needs a unique ID and
-   strong password; displayName is optional. Security sign-in remains disabled
+   strong password; displayName is optional. Student entries also need department, section, and semester. A role/campus entry may be one account object or an array of account objects. Security sign-in remains disabled
    in production for any campus without a configured account.
 5. Keep the generated GATEPASS_CODE_SECRET. Do not commit credentials or
    secret values to GitHub.
@@ -57,6 +57,7 @@ remove DEMO_ACCOUNTS_JSON and use institution-issued accounts only.
 Default demo passwords in the included Render Blueprint:
 
 Student: DemoStudent-2026! (ID: DEMO-<CAMPUS>-STUDENT)
+The ICET demo student is assigned the sample class S3 CSE B. Configure real student cohorts in CAMPUS_ACCOUNTS_JSON.
 Faculty: DemoStaff-2026! (ID: DEMO-<CAMPUS>-STAFF)
 HOD: DemoHod-2026! (ID: DEMO-<CAMPUS>-HOD)
 Security: DemoSecurity-2026! (ID: DEMO-<CAMPUS>-SECURITY)
@@ -78,7 +79,7 @@ icet, arts, poly, school, iti, law, pharmacy, kmlps
 Example structure only — replace every placeholder with an institution-
 approved account before deployment:
 
-{"student":{"icet":{"id":"REPLACE","password":"REPLACE"},"arts":{"id":"REPLACE","password":"REPLACE"},"poly":{"id":"REPLACE","password":"REPLACE"},"school":{"id":"REPLACE","password":"REPLACE"},"iti":{"id":"REPLACE","password":"REPLACE"},"law":{"id":"REPLACE","password":"REPLACE"},"pharmacy":{"id":"REPLACE","password":"REPLACE"},"kmlps":{"id":"REPLACE","password":"REPLACE"}},"teacher":{"icet":{"id":"REPLACE","password":"REPLACE"},"arts":{"id":"REPLACE","password":"REPLACE"},"poly":{"id":"REPLACE","password":"REPLACE"},"school":{"id":"REPLACE","password":"REPLACE"},"iti":{"id":"REPLACE","password":"REPLACE"},"law":{"id":"REPLACE","password":"REPLACE"},"pharmacy":{"id":"REPLACE","password":"REPLACE"},"kmlps":{"id":"REPLACE","password":"REPLACE"}},"hod":{"icet":{"id":"REPLACE","password":"REPLACE"},"arts":{"id":"REPLACE","password":"REPLACE"},"poly":{"id":"REPLACE","password":"REPLACE"},"school":{"id":"REPLACE","password":"REPLACE"},"iti":{"id":"REPLACE","password":"REPLACE"},"law":{"id":"REPLACE","password":"REPLACE"},"pharmacy":{"id":"REPLACE","password":"REPLACE"},"kmlps":{"id":"REPLACE","password":"REPLACE"}}}
+{"student":{"icet":[{"id":"STUDENT-1","password":"REPLACE","displayName":"Student 1","department":"CSE","section":"B","semester":3},{"id":"STUDENT-2","password":"REPLACE","displayName":"Student 2","department":"CSE","section":"A","semester":3}],"arts":{"id":"REPLACE","password":"REPLACE"},"poly":{"id":"REPLACE","password":"REPLACE"},"school":{"id":"REPLACE","password":"REPLACE"},"iti":{"id":"REPLACE","password":"REPLACE"},"law":{"id":"REPLACE","password":"REPLACE"},"pharmacy":{"id":"REPLACE","password":"REPLACE"},"kmlps":{"id":"REPLACE","password":"REPLACE"}},"teacher":{"icet":{"id":"REPLACE","password":"REPLACE"},"arts":{"id":"REPLACE","password":"REPLACE"},"poly":{"id":"REPLACE","password":"REPLACE"},"school":{"id":"REPLACE","password":"REPLACE"},"iti":{"id":"REPLACE","password":"REPLACE"},"law":{"id":"REPLACE","password":"REPLACE"},"pharmacy":{"id":"REPLACE","password":"REPLACE"},"kmlps":{"id":"REPLACE","password":"REPLACE"}},"hod":{"icet":{"id":"REPLACE","password":"REPLACE"},"arts":{"id":"REPLACE","password":"REPLACE"},"poly":{"id":"REPLACE","password":"REPLACE"},"school":{"id":"REPLACE","password":"REPLACE"},"iti":{"id":"REPLACE","password":"REPLACE"},"law":{"id":"REPLACE","password":"REPLACE"},"pharmacy":{"id":"REPLACE","password":"REPLACE"},"kmlps":{"id":"REPLACE","password":"REPLACE"}}}
 
 STORAGE AND FREE HOSTING LIMITS
 ------------------------------
