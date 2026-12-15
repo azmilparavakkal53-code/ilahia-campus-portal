@@ -1031,7 +1031,7 @@ function serveStatic(req, res, pathname) {
   const requested = pathname === '/' ? '/1 index.html' : decodeURIComponent(pathname);
   const publicFiles = new Set(['/1 index.html', '/index.html', '/!DOCTYPE html.txt', '/BACKEND-README.txt', '/canteen.html', '/canteen-admin.html', '/iti-campus.jpg', '/manifest.webmanifest', '/sw.js', '/assets/campus-chess-engine.js', '/assets/campus-chess-bot-worker.js', '/assets/campus-escape-room.js', '/assets/campuses/ilahia-public-school-hero.jpg', '/assets/icons/ilahia-ecosystem-logo-v5-180.png', '/assets/icons/ilahia-ecosystem-logo-v5-192.png', '/assets/icons/ilahia-ecosystem-logo-v5-512.png', '/assets/icons/ilahia-ecosystem-logo-v6-1024.png', '/assets/icons/ilahia-ecosystem-maskable-512.png', '/assets/icons/ilahia-ecosystem-logo-v6-maskable-1024.png', '/assets/icons/ilahia-ecosystem-final-transparent-4k.png', '/assets/icons/ilahia-ecosystem-appicon-final-180.png', '/assets/icons/ilahia-ecosystem-appicon-final-192.png', '/assets/icons/ilahia-ecosystem-appicon-final-512.png', '/assets/icons/ilahia-ecosystem-appicon-final-1024.png', '/assets/icons/ilahia-ecosystem-appicon-final-4k.png', '/assets/icons/ilahia-ecosystem-appicon-final-maskable-512.png', '/assets/icons/ilahia-ecosystem-appicon-i-v35-180.png', '/assets/icons/ilahia-ecosystem-appicon-i-v35-192.png', '/assets/icons/ilahia-ecosystem-appicon-i-v35-512.png', '/assets/icons/ilahia-ecosystem-appicon-i-v35-1024.png', '/assets/icons/ilahia-ecosystem-appicon-i-v35-maskable-512.png', '/assets/icons/ilahia-ecosystem-wordmark-gold.png', '/assets/icons/ilahia-ecosystem-wordmark-gold-512.webp']);
   const isLeadershipImage = /^\/assets\/leadership\/[a-z0-9-]+\.(?:jpg|jpeg|png|webp)$/i.test(requested);
-  const isMascotImage = /^\/assets\/mascots\/(?:nila-student-source|ilahia-goldhoodie)\.png$/i.test(requested);
+  const isMascotImage = /^\/assets\/mascots\/(?:nila-student-source|ilahia-goldhoodie(?:-v2)?)\.png$/i.test(requested);
   const isMascotEmotionImage = /^\/assets\/mascots\/emotions\/mila-(?:happy|curious|sad|angry|love)\.webp$/i.test(requested);
   if (!publicFiles.has(requested) && !isLeadershipImage && !isMascotImage && !isMascotEmotionImage) {
     sendJson(res, 404, { error: 'Not found.' });
@@ -1045,8 +1045,21 @@ function serveStatic(req, res, pathname) {
   const extension = path.extname(file).toLowerCase();
   const type = extension === '.html' ? 'text/html; charset=utf-8' : extension === '.txt' ? 'text/plain; charset=utf-8' : extension === '.js' ? 'text/javascript; charset=utf-8' : extension === '.webmanifest' ? 'application/manifest+json; charset=utf-8' : ['.jpg', '.jpeg'].includes(extension) ? 'image/jpeg' : extension === '.png' ? 'image/png' : extension === '.webp' ? 'image/webp' : extension === '.svg' ? 'image/svg+xml; charset=utf-8' : 'application/octet-stream';
   const refreshableShell = ['/', '/1 index.html', '/index.html', '/sw.js'].includes(requested);
-  res.writeHead(200, { 'Content-Type': type, 'X-Content-Type-Options': 'nosniff', ...(refreshableShell ? { 'Cache-Control': 'no-cache, no-store, must-revalidate' } : {}) });
-  fs.createReadStream(file).pipe(res);
+  const fileSize = fs.statSync(file).size;
+  const isCompressible = /^(?:text\/|application\/(?:javascript|json|manifest\+json)|image\/svg\+xml)/i.test(type);
+  const acceptsGzip = String(req.headers['accept-encoding'] || '').split(',').some((encoding) => /^\s*gzip\b/i.test(encoding) && !/;\s*q=0(?:\.0*)?(?:\s|$)/i.test(encoding));
+  const shouldGzip = acceptsGzip && isCompressible && fileSize >= 1024;
+  const headers = {
+    'Content-Type': type,
+    'X-Content-Type-Options': 'nosniff',
+    ...(refreshableShell ? { 'Cache-Control': 'no-cache, no-store, must-revalidate' } : {}),
+    ...(requested.startsWith('/assets/') ? { 'Cache-Control': 'public, max-age=86400, stale-while-revalidate=86400' } : {}),
+    ...(shouldGzip ? { 'Content-Encoding': 'gzip', 'Vary': 'Accept-Encoding' } : {})
+  };
+  res.writeHead(200, headers);
+  const stream = fs.createReadStream(file);
+  if (shouldGzip) stream.pipe(zlib.createGzip({ level: zlib.constants.Z_BEST_SPEED })).pipe(res);
+  else stream.pipe(res);
 }
 
 const server = http.createServer(async (req, res) => {

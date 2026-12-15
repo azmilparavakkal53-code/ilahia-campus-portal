@@ -8,8 +8,12 @@
     <meta name="apple-mobile-web-app-status-bar-style" content="default">
     <meta name="apple-mobile-web-app-title" content="Ecosystem">
     <link rel="manifest" href="/manifest.webmanifest?v=62">
+    <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
+    <link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
+    <link rel="preconnect" href="https://unpkg.com" crossorigin>
     <link rel="preload" as="image" href="/assets/icons/ilahia-ecosystem-appicon-i-v35-512.png" fetchpriority="high">
     <link rel="preload" as="image" href="/assets/icons/ilahia-ecosystem-wordmark-gold-512.webp?v=35" fetchpriority="high">
+    <link rel="preload" as="image" href="/assets/mascots/ilahia-goldhoodie-v2.png" fetchpriority="high">
     <link rel="icon" type="image/png" sizes="192x192" href="/assets/icons/ilahia-ecosystem-appicon-i-v35-192.png">
     <link rel="shortcut icon" type="image/png" href="/assets/icons/ilahia-ecosystem-appicon-i-v35-192.png"><meta name="msapplication-TileColor" content="#061534"><meta name="msapplication-TileImage" content="/assets/icons/ilahia-ecosystem-appicon-i-v35-512.png">
     <link rel="apple-touch-icon" sizes="180x180" href="/assets/icons/ilahia-ecosystem-appicon-i-v35-180.png">
@@ -462,12 +466,12 @@
                         <div id="trustMascotStage" aria-label="Tara’s campus conversation greeting">
                             <div id="trustMascotMover" tabindex="0" role="button" aria-label="Open Tara’s campus chat" title="Open Tara’s campus chat">
                                 <div class="mila-animation-stage" aria-label="Tara, Ilahia campus companion">
-                                    <img class="trust-mascot-character" src="assets/mascots/ilahia-goldhoodie.png" alt="Tara wearing the Ilahia navy and gold hoodie" loading="eager" decoding="async">
-                                    <img class="mila-expression-sprite mila-expression-happy" src="assets/mascots/emotions/mila-happy.webp" alt="" aria-hidden="true" loading="eager" decoding="async">
-                                    <img class="mila-expression-sprite mila-expression-curious" src="assets/mascots/emotions/mila-curious.webp" alt="" aria-hidden="true" loading="eager" decoding="async">
-                                    <img class="mila-expression-sprite mila-expression-sad" src="assets/mascots/emotions/mila-sad.webp" alt="" aria-hidden="true" loading="eager" decoding="async">
-                                    <img class="mila-expression-sprite mila-expression-angry" src="assets/mascots/emotions/mila-angry.webp" alt="" aria-hidden="true" loading="eager" decoding="async">
-                                    <img class="mila-expression-sprite mila-expression-love" src="assets/mascots/emotions/mila-love.webp" alt="" aria-hidden="true" loading="eager" decoding="async">
+                                    <img class="trust-mascot-character" src="/assets/mascots/ilahia-goldhoodie-v2.png" alt="Tara wearing the Ilahia navy and gold hoodie" width="342" height="768" loading="eager" decoding="async" fetchpriority="high">
+                                    <img class="mila-expression-sprite mila-expression-happy" src="assets/mascots/emotions/mila-happy.webp" alt="" aria-hidden="true" loading="lazy" decoding="async">
+                                    <img class="mila-expression-sprite mila-expression-curious" src="assets/mascots/emotions/mila-curious.webp" alt="" aria-hidden="true" loading="lazy" decoding="async">
+                                    <img class="mila-expression-sprite mila-expression-sad" src="assets/mascots/emotions/mila-sad.webp" alt="" aria-hidden="true" loading="lazy" decoding="async">
+                                    <img class="mila-expression-sprite mila-expression-angry" src="assets/mascots/emotions/mila-angry.webp" alt="" aria-hidden="true" loading="lazy" decoding="async">
+                                    <img class="mila-expression-sprite mila-expression-love" src="assets/mascots/emotions/mila-love.webp" alt="" aria-hidden="true" loading="lazy" decoding="async">
                                     <svg class="mila-blink-overlay" viewBox="0 0 684 1508" aria-hidden="true" focusable="false">
                                       <defs><radialGradient id="mila-blink-skin" cx="44%" cy="35%" r="75%"><stop stop-color="#ffd9c6"/><stop offset=".62" stop-color="#f5b9a5"/><stop offset="1" stop-color="#efa58f"/></radialGradient></defs>
                                       <path d="M199 277 Q245 240 297 270 Q287 306 250 310 Q214 304 199 277Z" fill="url(#mila-blink-skin)"/>
