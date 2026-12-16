@@ -184,12 +184,8 @@
         #instituteLanding { background:linear-gradient(180deg,#eef4fa 0%,#f7f9fc 58%,#f4f7fb 100%); }
         #instituteLanding nav, #instituteLanding [role="navigation"], #instituteLanding .sticky { position:static !important; inset:auto !important; z-index:auto !important; }
         #campusGuideWidget { position:fixed; inset:auto max(.5rem,env(safe-area-inset-right)) max(.5rem,env(safe-area-inset-bottom)) auto !important; z-index:40; }
-        #campusMagneticActions { display:flex; flex-direction:column; align-items:flex-end; gap:.55rem; margin-bottom:.7rem; }
         .magnetic-target { translate:var(--mag-x,0px) var(--mag-y,0px); transition:translate .16s cubic-bezier(.2,.8,.2,1),opacity .18s ease,transform .18s ease,background-color .18s ease; }
-        #campusMagneticActions[data-open="false"] { visibility:hidden; pointer-events:none; }
-        #campusMagneticActions[data-open="false"] .magnetic-action { opacity:0; transform:translateY(8px) scale(.94); }
-        #campusMagneticActions[data-open="true"] .magnetic-action { opacity:1; transform:translateY(0) scale(1); }
-        @media (prefers-reduced-motion:reduce) { .magnetic-target, #campusMagneticActions[data-open="false"] .magnetic-action, #campusMagneticActions[data-open="true"] .magnetic-action { transition:none; transform:none; translate:none; } }
+        @media (prefers-reduced-motion:reduce) { .magnetic-target { transition:none; transform:none; translate:none; } }
         #instituteLanding > div > section { border-radius:1.25rem; border-color:var(--site-line); box-shadow:0 14px 38px rgba(20,45,75,.08); }
         #collegeContent > header { min-height:360px; display:flex; align-items:center; }
         #collegeContent > header .max-w-7xl { width:100%; }
@@ -953,13 +949,10 @@
             </form>
         </section>
     </div>
-    <!-- Magnetic quick actions keep the main AI guide one tap away without crowding mobile screens. -->
+    <!-- Tara's face is the direct entry to the shared campus chat. -->
     <div id="campusGuideWidget" class="fixed bottom-5 right-5 z-20">
-        <div id="campusMagneticActions" data-open="false" aria-hidden="true" inert>
-            <button type="button" class="magnetic-target magnetic-action inline-flex min-h-11 items-center gap-2 rounded-full border border-blue-100 bg-white px-4 py-2.5 text-xs font-bold text-slate-800 shadow-xl hover:bg-blue-50 focus:outline-none focus:ring-2 focus:ring-blue-500" onclick="runMagneticQuickAction('ai')" title="Ask Tara"><span class="grid h-7 w-7 place-items-center overflow-hidden rounded-full bg-blue-950"><img class="h-full w-full object-cover object-top" src="/assets/mascots/ilahia-goldhoodie-v2.png" alt="" width="342" height="768" loading="eager" decoding="async" fetchpriority="low"></span><span>Ask Tara</span></button>
-        </div>
-        <button id="campusMagneticToggle" type="button" onclick="toggleMagneticQuickActions()" aria-label="Open Tara quick actions" aria-expanded="false" aria-controls="campusMagneticActions" class="magnetic-target bg-blue-950 hover:bg-blue-900 text-white w-14 h-14 rounded-full shadow-lg flex items-center justify-center transition-transform duration-200 hover:scale-105 ring-2 ring-amber-300/80 focus:outline-none focus:ring-4 focus:ring-blue-300">
-            <img class="campus-ai-tara-face" src="/assets/mascots/ilahia-goldhoodie-v2.png" alt="" width="342" height="768" loading="eager" decoding="async" fetchpriority="low"><span class="sr-only">Tara quick actions</span>
+        <button id="campusMagneticToggle" type="button" onclick="openCampusGuideChat()" aria-label="Open Tara campus chat" class="magnetic-target bg-blue-950 hover:bg-blue-900 text-white w-14 h-14 rounded-full shadow-lg flex items-center justify-center transition-transform duration-200 hover:scale-105 ring-2 ring-amber-300/80 focus:outline-none focus:ring-4 focus:ring-blue-300">
+            <img class="campus-ai-tara-face" src="/assets/mascots/ilahia-goldhoodie-v2.png" alt="" width="342" height="768" loading="eager" decoding="async" fetchpriority="low"><span class="sr-only">Open Tara campus chat</span>
         </button>
         <div id="chatWindow" class="hidden absolute bottom-16 right-0 w-[calc(100vw-2.5rem)] max-w-sm bg-white border border-slate-200 rounded-xl shadow-2xl overflow-hidden flex flex-col">
             <div class="bg-slate-900 text-white p-3.5 flex justify-between items-center">
@@ -7648,7 +7641,7 @@ async function requestMentorAppointment(event) {
         function updateCampusChatContext(campusKey) {
             campusChatContextRevision++;
             const campus = campusKey ? collegeDatabase[campusKey] : null;
-            const title = campus ? `${campus.shortName} Assistant` : 'Ilahia Trust Assistant';
+            const title = campus ? `Tara · ${campus.shortName} Campus Guide` : 'Tara · Ilahia Trust Campus Guide';
             const titleElement = document.getElementById('chatBotTitle');
             const input = document.getElementById('chatInput');
             const messages = document.getElementById('chatMessages');
@@ -7658,8 +7651,8 @@ async function requestMentorAppointment(event) {
                 const welcome = document.createElement('div');
                 welcome.className = 'bg-blue-50 text-blue-950 p-3 rounded-xl rounded-tl-none max-w-[85%] border border-blue-100 whitespace-pre-line';
                 welcome.textContent = campus
-                    ? `Hi! I’m the ${campus.shortName} Assistant. I’ll use this college’s courses, admissions, facilities and contact details for your answers.`
-                    : 'Welcome to Ilahia Trust! Choose an institute or name a college so I can answer using the right campus details.';
+                    ? `Hi! I’m Tara, your ${campus.shortName} campus guide. I’ll use this institute’s programmes, admissions, facilities, services and published updates when answering.`
+                    : 'Welcome to Ilahia Trust! Choose an institute or name a college and I’ll tailor my answers to its published campus information.';
                 messages.replaceChildren(welcome);
             }
         }
@@ -7679,40 +7672,12 @@ async function requestMentorAppointment(event) {
             if (widget && widget.parentElement !== document.body) document.body.appendChild(widget);
             if (widget) widget.hidden = portalOpen;
             if (portalOpen && panel) panel.classList.add('hidden');
-            initializeMagneticQuickActions();
-            if (portalOpen) toggleMagneticQuickActions(false);
+            initializeMagneticLauncher();
         }
-        function toggleMagneticQuickActions(forceOpen) {
-            const menu = document.getElementById('campusMagneticActions');
-            const toggle = document.getElementById('campusMagneticToggle');
-            if (!menu || !toggle) return false;
-            const open = typeof forceOpen === 'boolean' ? forceOpen : menu.dataset.open !== 'true';
-            menu.dataset.open = String(open);
-            menu.setAttribute('aria-hidden', String(!open));
-            menu.inert = !open;
-            toggle.setAttribute('aria-expanded', String(open));
-            toggle.setAttribute('aria-label', open ? 'Close Tara quick actions' : 'Open Tara quick actions');
-            return open;
-        }
-        function runMagneticQuickAction(action) {
-            toggleMagneticQuickActions(false);
-            if (action === 'ai') openCampusGuideChat();
-            else if (action === 'report') openBugReport();
-        }
-        function initializeMagneticQuickActions() {
+        function initializeMagneticLauncher() {
             const root = document.getElementById('campusGuideWidget');
-            const menu = document.getElementById('campusMagneticActions');
-            if (!root || !menu || root.dataset.magneticReady === 'true') return;
+            if (!root || root.dataset.magneticReady === 'true') return;
             root.dataset.magneticReady = 'true';
-            document.addEventListener('pointerdown', event => {
-                if (menu.dataset.open === 'true' && !root.contains(event.target)) toggleMagneticQuickActions(false);
-            });
-            document.addEventListener('keydown', event => {
-                if (event.key === 'Escape' && menu.dataset.open === 'true') {
-                    toggleMagneticQuickActions(false);
-                    document.getElementById('campusMagneticToggle')?.focus({ preventScroll: true });
-                }
-            });
             if (window.matchMedia?.('(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)').matches) {
                 document.querySelectorAll('.magnetic-target').forEach(button => {
                     button.addEventListener('pointermove', event => {
@@ -7735,7 +7700,6 @@ async function requestMentorAppointment(event) {
         }
         function toggleChat() {
             const panel = document.getElementById('chatWindow'); const opening = panel.classList.contains('hidden'); panel.classList.toggle('hidden');
-            if (opening) toggleMagneticQuickActions(false);
             if (opening) syncMilaMemoryControls();
             const voiceButton = document.getElementById('campusChatVoiceToggle');
             if (voiceButton) { voiceButton.textContent = window.campusChatVoiceReplies ? 'Voice on' : 'Voice off'; voiceButton.setAttribute('aria-pressed', String(window.campusChatVoiceReplies)); }
