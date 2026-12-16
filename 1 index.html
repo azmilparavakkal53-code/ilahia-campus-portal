@@ -957,7 +957,6 @@
     <div id="campusGuideWidget" class="fixed bottom-5 right-5 z-20">
         <div id="campusMagneticActions" data-open="false" aria-hidden="true" inert>
             <button type="button" class="magnetic-target magnetic-action inline-flex min-h-11 items-center gap-2 rounded-full border border-blue-100 bg-white px-4 py-2.5 text-xs font-bold text-slate-800 shadow-xl hover:bg-blue-50 focus:outline-none focus:ring-2 focus:ring-blue-500" onclick="runMagneticQuickAction('ai')" title="Ask Tara"><span class="grid h-7 w-7 place-items-center overflow-hidden rounded-full bg-blue-950"><img class="h-full w-full object-cover object-top" src="/assets/mascots/ilahia-goldhoodie-v2.png" alt="" width="342" height="768" loading="eager" decoding="async" fetchpriority="low"></span><span>Ask Tara</span></button>
-            <button id="magneticCourseAction" type="button" class="magnetic-target magnetic-action inline-flex min-h-11 items-center gap-2 rounded-full border border-amber-200 bg-white px-4 py-2.5 text-xs font-bold text-slate-800 shadow-xl hover:bg-amber-50 focus:outline-none focus:ring-2 focus:ring-amber-500" onclick="runMagneticQuickAction('course')" title="Find your course"><span class="grid h-7 w-7 place-items-center rounded-full bg-amber-400 text-slate-950"><i class="fa-solid fa-compass" aria-hidden="true"></i></span><span>Find your course</span></button>
         </div>
         <button id="campusMagneticToggle" type="button" onclick="toggleMagneticQuickActions()" aria-label="Open Tara quick actions" aria-expanded="false" aria-controls="campusMagneticActions" class="magnetic-target bg-blue-950 hover:bg-blue-900 text-white w-14 h-14 rounded-full shadow-lg flex items-center justify-center transition-transform duration-200 hover:scale-105 ring-2 ring-amber-300/80 focus:outline-none focus:ring-4 focus:ring-blue-300">
             <img class="campus-ai-tara-face" src="/assets/mascots/ilahia-goldhoodie-v2.png" alt="" width="342" height="768" loading="eager" decoding="async" fetchpriority="low"><span class="sr-only">Tara quick actions</span>
@@ -7679,14 +7678,7 @@ async function requestMentorAppointment(event) {
             if (widget) widget.hidden = portalOpen;
             if (portalOpen && panel) panel.classList.add('hidden');
             initializeMagneticQuickActions();
-            syncMagneticCourseAction();
             if (portalOpen) toggleMagneticQuickActions(false);
-        }
-        function syncMagneticCourseAction() {
-            const action = document.getElementById('magneticCourseAction');
-            const courseButton = document.getElementById('campusCourseFinderButton');
-            const collegeVisible = !document.getElementById('collegeContent')?.classList.contains('hidden');
-            if (action) action.hidden = !collegeVisible || !courseButton || courseButton.hidden;
         }
         function toggleMagneticQuickActions(forceOpen) {
             const menu = document.getElementById('campusMagneticActions');
@@ -7703,7 +7695,6 @@ async function requestMentorAppointment(event) {
         function runMagneticQuickAction(action) {
             toggleMagneticQuickActions(false);
             if (action === 'ai') openCampusGuideChat();
-            else if (action === 'course') window.openCourseFinderForCollege?.();
             else if (action === 'report') openBugReport();
         }
         function initializeMagneticQuickActions() {
@@ -7711,7 +7702,6 @@ async function requestMentorAppointment(event) {
             const menu = document.getElementById('campusMagneticActions');
             if (!root || !menu || root.dataset.magneticReady === 'true') return;
             root.dataset.magneticReady = 'true';
-            syncMagneticCourseAction();
             document.addEventListener('pointerdown', event => {
                 if (menu.dataset.open === 'true' && !root.contains(event.target)) toggleMagneticQuickActions(false);
             });
