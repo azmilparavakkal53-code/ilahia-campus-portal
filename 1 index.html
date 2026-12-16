@@ -308,8 +308,8 @@
             #trustCampusStoriesGrid { gap: .65rem; }
             #trustCampusStoriesGrid > button img { height: 11rem; }
             #trustLeadershipPanel .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .55rem; }
-            #mainNav > div { gap: .55rem; padding: .55rem .8rem; }
-            #mainNav #mobileNavActions { width: calc(100vw - 1.6rem); display: flex !important; flex-wrap: nowrap; gap: .45rem; overflow-x: auto; overscroll-behavior-x: contain; padding: 0 0 .25rem; scrollbar-width: thin; -webkit-overflow-scrolling: touch; }
+            #mainNav > div { width: 100%; gap: .55rem; padding: .55rem .8rem; }
+            #mainNav #mobileNavActions { width: 100%; max-width: 100%; display: flex !important; flex-wrap: nowrap; gap: .45rem; overflow-x: auto; overscroll-behavior-x: contain; padding: 0 0 .25rem; scrollbar-width: thin; -webkit-overflow-scrolling: touch; }
             #mobileNavActions > * { flex: 0 0 auto; min-width: 4.5rem; min-height: 2.75rem; white-space: nowrap; }
             #mobileNavActions select { min-width: 4rem; }
             #collegeContent { padding-bottom: calc(5rem + env(safe-area-inset-bottom)); }
@@ -323,6 +323,14 @@
             #portalModal, #adminModal { padding: .5rem; align-items: center; }
             #studentDashboardCard, #teacherDashboardCard, #adminDashboardCard { width: 100%; height: calc(100dvh - 1rem); max-height: calc(100dvh - 1rem); border-radius: 1rem; }
             #studentDashboardCard .overflow-y-auto, #teacherDashboardCard .overflow-y-auto, #adminDashboardCard .overflow-y-auto { overscroll-behavior: contain; }
+            #studentDashboardCard, #teacherDashboardCard, #adminDashboardCard { min-width: 0; }
+            #studentDashboardCard .grid, #teacherDashboardCard .grid, #adminDashboardCard .grid { grid-template-columns: minmax(0, 1fr); }
+            #studentDashboardCard .overflow-x-auto, #teacherDashboardCard .overflow-x-auto, #adminDashboardCard .overflow-x-auto { max-width: 100%; overscroll-behavior-x: contain; -webkit-overflow-scrolling: touch; }
+            #studentDashboardCard table, #teacherDashboardCard table, #adminDashboardCard table { display: block; max-width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+            #studentDashboardCard img, #teacherDashboardCard img, #adminDashboardCard img, #studentDashboardCard video, #teacherDashboardCard video, #adminDashboardCard video { max-width: 100%; height: auto; }
+            #studentDashboardCard pre, #teacherDashboardCard pre, #adminDashboardCard pre { max-width: 100%; overflow-x: auto; }
+            #portalModal, #adminModal { overflow-y: auto; overscroll-behavior: contain; }
+            #instituteLanding > div, #collegeContent, #studentDashboardCard, #teacherDashboardCard, #adminDashboardCard { max-width: 100vw; }
             #adminNavMenu.admin-nav-open { max-height: 68dvh; overflow-y: auto; overscroll-behavior: contain; }
             #campusGuideWidget { right: max(.5rem,env(safe-area-inset-right)) !important; bottom: max(.5rem,env(safe-area-inset-bottom)) !important; left:auto !important; top:auto !important; }
             #campusGuideWidget > #campusMagneticToggle { width: 3.25rem; height: 3.25rem; }
@@ -412,7 +420,7 @@
             </div>
             <div class="flex flex-wrap items-center gap-2">
                 <button id="securityDeskOpen" type="button" onclick="openSecurityDesk()" class="inline-flex items-center gap-2 rounded-lg border border-emerald-700 bg-emerald-900 px-3 py-1.5 text-xs font-semibold text-white hover:bg-emerald-800"><i class="fa-solid fa-qrcode" aria-hidden="true"></i><span>Security Desk</span></button>
-                <label class="inline-flex items-center gap-1.5 rounded-lg border border-slate-600 bg-slate-800 px-2 py-1.5 text-xs font-semibold text-white" aria-label="Choose language"><i class="fa-solid fa-globe text-amber-300" aria-hidden="true"></i><select id="landingLangSelect" onchange="changeLanguage(this.value)" class="max-w-32 bg-transparent text-white outline-none"><option value="en">English</option><option value="ml">മലയാളം (Malayalam)</option><option value="ar">العربية (Arabic)</option><option value="hi">हिन्दी (Hindi)</option><option value="ta">தமிழ் (Tamil)</option></select></label>
+                <label class="inline-flex items-center gap-1.5 rounded-lg border border-slate-600 bg-slate-800 px-2 py-1.5 text-xs font-semibold text-white" aria-label="Choose language"><i class="fa-solid fa-globe text-amber-300" aria-hidden="true"></i><select id="landingLangSelect" onchange="changeLanguage(this.value)" class="max-w-32 bg-transparent text-white outline-none"><option value="en">English</option><option value="ml">മലയാളം (Malayalam)</option><option value="ar">العربية (Arabic)</option><option value="hi">हिन्दी (Hindi)</option><option value="ta">தமிழ் (Tamil)</option><option value="kn">ಕನ್ನಡ (Kannada)</option><option value="te">తెలుగు (Telugu)</option></select></label>
                 <button id="landingAdminButton" type="button" onclick="openAdminModal()" class="inline-flex items-center gap-2 rounded-lg border border-slate-600 bg-blue-800 px-3 py-1.5 text-xs font-semibold text-white shadow-sm transition hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-400 focus:ring-offset-2 focus:ring-offset-slate-950" aria-label="Open administrator sign-in"><i class="fa-solid fa-user-shield" aria-hidden="true"></i><span>Admin Dashboard</span></button>
             </div>
         </div>
@@ -612,6 +620,8 @@
                         <option value="ar">العربية (Arabic)</option>
                         <option value="hi">हिन्दी (Hindi)</option>
                         <option value="ta">தமிழ் (Tamil)</option>
+                        <option value="kn">ಕನ್ನಡ (Kannada)</option>
+                        <option value="te">తెలుగు (Telugu)</option>
                     </select>
                 </div>
                 
@@ -638,6 +648,8 @@
                     <option value="ar">عربي</option>
                     <option value="hi">हिन्दी</option>
                     <option value="ta">தமிழ்</option>
+                    <option value="kn">ಕನ್ನಡ</option>
+                    <option value="te">తెలుగు</option>
                 </select>
                 <button onclick="openPortalModal()" class="min-h-9 rounded-lg bg-slate-100 px-2 py-2 text-xs font-semibold text-slate-800">Portals</button>
                 <button onclick="openAdminModal()" class="min-h-9 rounded-lg bg-slate-900 px-2 py-2 text-xs font-semibold text-white">Admin</button>
@@ -3135,7 +3147,7 @@
         let currentSessionClassGroup = null;
         let portalCampusAccounts = {};
         let portalCampusInitPromise = null;
-        let currentLang = (() => { try { const saved = localStorage.getItem('ilahia_preferred_language'); return ['en', 'ml', 'ar', 'hi', 'ta'].includes(saved) ? saved : 'en'; } catch (_) { return 'en'; } })();
+        let currentLang = (() => { try { const saved = localStorage.getItem('ilahia_preferred_language'); return ['en', 'ml', 'ar', 'hi', 'ta', 'kn', 'te'].includes(saved) ? saved : 'en'; } catch (_) { return 'en'; } })();
          let campusChatContextRevision = 0;
          const AI_KNOWLEDGE_STORAGE_KEY = 'ilahia_ai_knowledge';
          let aiKnowledgeEntries = loadAIKnowledgeEntries();
@@ -3621,7 +3633,7 @@
         }
         const originalTextNodes = new WeakMap();
         const originalAttributes = new WeakMap();
-        const translationLanguages = { en: 'en', ml: 'ml', ar: 'ar', hi: 'hi', ta: 'ta' };
+        const translationLanguages = { en: 'en', ml: 'ml', ar: 'ar', hi: 'hi', ta: 'ta', kn: 'kn', te: 'te' };
         const protectedInstitutionNames = [
             'Ilahia College of Engineering & Technology',
             'Ilahia College of Arts & Science',
@@ -3753,7 +3765,7 @@
                 const selector = document.getElementById(id);
                 if (selector) selector.value = currentLang;
             });
-            const languageNames = { en: 'English', ml: 'Malayalam', ar: 'Arabic', hi: 'Hindi', ta: 'Tamil' };
+            const languageNames = { en: 'English', ml: 'Malayalam', ar: 'Arabic', hi: 'Hindi', ta: 'Tamil', kn: 'Kannada', te: 'Telugu' };
             const indicator = document.getElementById('chatLangIndicator');
             if (indicator) indicator.textContent = `Language: ${languageNames[currentLang]}`;
             document.documentElement.lang = currentLang;
@@ -7769,6 +7781,23 @@ async function requestMentorAppointment(event) {
             messages.appendChild(assistantBubble);
             const milaContextPromise = Promise.resolve().then(() => window.MilaCore?.onVisitorMessage?.(text)).catch(error => { console.warn("Mila reaction could not start:", error); return null; });
             const pageCampusKey = currentActiveKey;
+            const navigationReply = await window.resolveTaraNavigation?.(text);
+            if (navigationReply) {
+                const routeText = typeof navigationReply === 'string' ? navigationReply : navigationReply.text;
+                let displayText = routeText || 'I could not identify that destination. Tell me the page or service you want to open.';
+                if (currentLang !== 'en') displayText = await Promise.race([translateText(displayText, currentLang, 'en'), new Promise(resolve => setTimeout(() => resolve(displayText), 1500))]).catch(() => displayText);
+                assistantBubble.textContent = displayText;
+                messages.scrollTop = messages.scrollHeight;
+                void Promise.resolve(milaContextPromise).then(milaContext => window.MilaCore?.onAssistantReply?.(displayText, milaContext)).catch(error => console.warn("Tara reaction could not finish:", error));
+                if (typeof navigationReply !== 'string' && typeof navigationReply.action === 'function') {
+                    window.setTimeout(() => Promise.resolve(navigationReply.action()).catch(error => {
+                        console.warn('Tara could not open that destination:', error);
+                        assistantBubble.textContent += '\n\nI could not open that page just now. Please try its page button.';
+                    }), 500);
+                }
+                if (window.campusChatVoiceReplies) window.speakLilyText?.(displayText, currentLang);
+                return;
+            }
             if (!aiKnowledgeDatabaseReady || Date.now() - aiKnowledgeLastLoadedAt > 60000) void loadAIKnowledgeFromDatabase();
             await appendChatReply(text, messages, 'bg-blue-50 text-blue-950 p-3 rounded-xl rounded-tl-none max-w-[85%] border border-blue-100 text-xs sm:text-sm', aiKnowledgeEntries,
                 'Thank you for your inquiry about Ilahia Trust Institutions. Explore the programs or sign into your portal for details.', [
@@ -18467,7 +18496,7 @@ function findAlignmentPattern(matrix, alignmentPatternQuads, topRight, topLeft, 
   if (!panel || !messages || !input) return;
   const welcome = 'Hi, I’m Tara! I can share live campus news, alerts, and published upcoming events. Ask me “news” or “events.”';
   const plain = value => String(value || '').trim();
-  const speechLocales = { en: 'en-IN', ml: 'ml-IN', ar: 'ar-SA', hi: 'hi-IN', ta: 'ta-IN' };
+  const speechLocales = { en: 'en-IN', ml: 'ml-IN', ar: 'ar-SA', hi: 'hi-IN', ta: 'ta-IN', kn: 'kn-IN', te: 'te-IN' };
   let lilyVoiceEnabled = true;
   window.campusChatVoiceReplies = false;
   function setCampusChatMicButton(recording) {
@@ -18636,6 +18665,16 @@ function findAlignmentPattern(matrix, alignmentPatternQuads, topRight, topLeft, 
       'Choose the institute first, then tell me “open the student portal.” I can route you to that campus sign-in.': 'اختر المعهد أولاً ثم قل «افتح بوابة الطلاب» لأفتح صفحة تسجيل الدخول الخاصة به.',
       'There are no upcoming campus events published right now. Check the campus inbox again later for new announcements.': 'لا توجد فعاليات قادمة منشورة حالياً. تحقق من صندوق وارد الحرم لاحقاً للاطلاع على الإعلانات الجديدة.',
       'I checked the live campus news feed, and there are no active updates published right now. I’ll let you know when a new update appears.': 'تحققت من أخبار الحرم المباشرة، ولا توجد تحديثات منشورة حالياً. سأخبرك عند نشر تحديث جديد.'
+    },
+    kn: {
+      'I’m checking the latest campus updates…': 'ನಾನು ಇತ್ತೀಚಿನ ಕ್ಯಾಂಪಸ್ ಅಪ್‌ಡೇಟ್‌ಗಳನ್ನು ಪರಿಶೀಲಿಸುತ್ತಿದ್ದೇನೆ…',
+      'I’m Tara. I share the latest published campus headlines, alerts, and upcoming events. Ask me for “news” or “events.”': 'ನಾನು Tara. ಕ್ಯಾಂಪಸ್ ಸುದ್ದಿಗಳು, ಪ್ರಕಟಣೆಗಳು ಮತ್ತು ಮುಂಬರುವ ಕಾರ್ಯಕ್ರಮಗಳನ್ನು ಹಂಚಿಕೊಳ್ಳುತ್ತೇನೆ. “ಸುದ್ದಿ” ಅಥವಾ “ಕಾರ್ಯಕ್ರಮಗಳು” ಎಂದು ಕೇಳಿ.',
+      'Choose the institute first, then tell me “open the student portal.” I can route you to that campus sign-in.': 'ಮೊದಲು ಸಂಸ್ಥೆಯನ್ನು ಆಯ್ಕೆಮಾಡಿ, ನಂತರ “ವಿದ್ಯಾರ್ಥಿ ಪೋರ್ಟಲ್ ತೆರೆಯಿರಿ” ಎಂದು ಕೇಳಿ. ಆ ಕ್ಯಾಂಪಸ್ ಲಾಗಿನ್ ತೆರೆಯುತ್ತೇನೆ.'
+    },
+    te: {
+      'I’m checking the latest campus updates…': 'తాజా క్యాంపస్ అప్‌డేట్‌లను పరిశీలిస్తున్నాను…',
+      'I’m Tara. I share the latest published campus headlines, alerts, and upcoming events. Ask me for “news” or “events.”': 'నేను Tara. క్యాంపస్ వార్తలు, ప్రకటనలు, రాబోయే కార్యక్రమాలను పంచుకుంటాను. “వార్తలు” లేదా “కార్యక్రమాలు” అని అడగండి.',
+      'Choose the institute first, then tell me “open the student portal.” I can route you to that campus sign-in.': 'ముందుగా సంస్థను ఎంచుకుని, “విద్యార్థి పోర్టల్ తెరవండి” అని అడగండి. ఆ క్యాంపస్ సైన్-ఇన్‌ను తెరుస్తాను.'
     }
   };
   async function localized(text) {
@@ -18707,9 +18746,61 @@ function findAlignmentPattern(matrix, alignmentPatternQuads, topRight, topLeft, 
       ['pharmacy', /\b(pharmacy college|pharmacy)\b/], ['kmlps', /\b(kmlps|k m l p s)\b/]
     ];
     const askedCampus = campusMatchers.find(([, pattern]) => pattern.test(query))?.[0] || null;
-    const routeIntent = /\b(take me|go to|open|show me|find|navigate to|visit)\b/i.test(query) && /\b(department|departments|faculty|hod|program|programme|school subjects|course page)\b/i.test(query);
+    const routeCommand = /\b(take me|take us|bring me|go to|open|show me|find|navigate to|visit|where is|where can i find)\b/i.test(query);
+    const routeIntent = routeCommand && /\b(department|departments|faculty|hod|program|programme|school subjects|course page)\b/i.test(query);
       const activeInstituteKey = window.getActiveInstituteKey?.() || '';
       const routeCampus = askedCampus || (!onLanding() ? activeInstituteKey : null);
+    const closeChat = () => window.closeLilyConversation?.();
+    if (routeCommand && /\b(home|homepage|home page|front page|trust page|landing page)\b/i.test(query)) {
+      return { text: 'Taking you to the Ilahia Trust home page.', action: async () => { returnToInstituteLanding(); closeChat(); window.scrollTo({ top: 0, behavior: 'smooth' }); } };
+    }
+    const trustDestinations = [
+      { pattern: /\b(campus stories|news|milestones|achievements|campus events|event calendar)\b/i, id: 'trustCampusStories', label: 'campus stories, news and events' },
+      { pattern: /\b(mission|vision)\b/i, id: 'trustMissionVision', label: 'mission and vision' },
+      { pattern: /\b(values)\b/i, id: 'trustValues', label: 'Trust values' },
+      { pattern: /\b(leadership|trust members|trust leaders)\b/i, id: 'trustLeadershipPanel', label: 'Trust leadership' },
+      { pattern: /\b(institutions|institutes|colleges)\b/i, id: 'trustInstitutes', label: 'institutions' }
+    ];
+    const trustDestination = routeCommand && trustDestinations.find(item => item.pattern.test(query));
+    if (trustDestination) {
+      return { text: `Opening ${trustDestination.label}.`, action: async () => { returnToInstituteLanding(); closeChat(); if (trustDestination.id === 'trustLeadershipPanel') showTrustLeadership(); else document.getElementById(trustDestination.id)?.scrollIntoView({ behavior: 'smooth', block: 'start' }); } };
+    }
+    if (routeCommand && /\b(campus map|map|directions|navigate around campus)\b/i.test(query)) {
+      if (!routeCampus) return { text: 'Choose or name an institute first, then ask me to open its campus map.' };
+      return { text: `Opening the ${collegeDatabase[routeCampus]?.shortName || 'campus'} map.`, action: async () => { if (askedCampus) switchCollegePage(routeCampus); openCampusMapPage(); closeChat(); } };
+    }
+    if (routeCommand && /\b(mess|canteen|cafeteria|campus café|campus cafe|food menu)\b/i.test(query)) {
+      if (!routeCampus) return { text: 'Choose or name an institute first, then ask me to open its Campus Café.' };
+      return { text: `Opening the Campus Café for ${collegeDatabase[routeCampus]?.shortName || 'this campus'}.`, action: async () => { if (askedCampus) switchCollegePage(routeCampus); openCanteenBookingPanel(); closeChat(); } };
+    }
+    if (routeCommand && /\b(course finder|find a course|find my course)\b/i.test(query)) {
+      if (!routeCampus) return { text: 'Open the college page you are interested in, then ask me to open its course finder.' };
+      return { text: `Opening the course finder for ${collegeDatabase[routeCampus]?.shortName || 'this college'}.`, action: async () => { if (askedCampus) switchCollegePage(routeCampus); const button = document.getElementById('campusCourseFinderButton'); if (button?.hidden) throw new Error('The course finder is not available for this institute page.'); window.openCourseFinderForCollege?.(); closeChat(); } };
+    }
+    if (routeCommand && /\b(programmes|programs|courses|course list|departments)\b/i.test(query) && routeCampus && !routeIntent) {
+      return { text: `Opening programmes at ${collegeDatabase[routeCampus]?.shortName || 'this college'}.`, action: async () => { if (askedCampus) switchCollegePage(routeCampus); closeChat(); document.getElementById('details')?.scrollIntoView({ behavior: 'smooth', block: 'start' }); } };
+    }
+    if (routeCommand && /\b(faculty portal|teacher portal|staff portal|teacher sign.?in|faculty sign.?in)\b/i.test(query)) {
+      return { text: `Opening the staff portal${routeCampus ? ` for ${collegeDatabase[routeCampus]?.shortName || 'this institute'}` : ''}.`, action: async () => { if (askedCampus) switchCollegePage(askedCampus); closeChat(); openPortalModal(); await showLoginForm('teacher'); } };
+    }
+    if (routeCommand && /\b(portal|portals|sign.?in page)\b/i.test(query) && !/\b(student|teacher|faculty|staff|admin)\b/i.test(query)) {
+      return { text: 'Opening the campus portals so you can choose the right sign-in.', action: async () => { if (askedCampus) switchCollegePage(askedCampus); closeChat(); openPortalModal(); } };
+    }
+    const studentPortalDestinations = /\b(assignments?|attendance|gate.?passes?|leave applications?|fees|certificates?|certificate locker|notifications?|my calendar|skill ?map|skill learner|interview studio|escape room|sudoku|chess|memory games?|class bot|classbot|student dashboard|campus hub)\b/i;
+    if (routeCommand && studentPortalDestinations.test(query)) {
+      const campusName = routeCampus ? collegeDatabase[routeCampus]?.shortName : null;
+      return { text: `Opening the student portal${campusName ? ` for ${campusName}` : ''}. Sign in to continue to that service.`, action: async () => { if (askedCampus) switchCollegePage(askedCampus); closeChat(); openPortalModal(); await showLoginForm('student'); } };
+    }
+    if (routeCommand && /\b(classroom|faculty bot|facultybot|teacher workspace|staff dashboard)\b/i.test(query)) {
+      const campusName = routeCampus ? collegeDatabase[routeCampus]?.shortName : null;
+      return { text: `Opening the staff portal${campusName ? ` for ${campusName}` : ''}. Sign in to continue.`, action: async () => { if (askedCampus) switchCollegePage(askedCampus); closeChat(); openPortalModal(); await showLoginForm('teacher'); } };
+    }
+    if (routeCommand && /\b(report a problem|report a bug|feedback)\b/i.test(query)) {
+      return { text: 'Opening the problem report form.', action: async () => { closeChat(); openBugReport(); } };
+    }
+    if (routeCommand && /\b(security desk|security office)\b/i.test(query)) {
+      return { text: 'Opening the campus security desk.', action: async () => { closeChat(); openSecurityDesk(); } };
+    }
     if (routeIntent && routeCampus && campusLeadershipProfiles[routeCampus]) {
       const knownDepartments = [...new Set(campusLeadershipProfiles[routeCampus].people.map(person => String(person.department || '').trim()).filter(label => label && !/institute management/i.test(label)))];
       const published = { icet:['Agricultural Engineering','Artificial Intelligence & Cyber Security','Biomedical Engineering','Food Technology','Master of Business Administration','Master of Computer Applications','Physical Education'], arts:['Business Administration','Commerce','Computer Applications','Computer Science','Cyber Forensics','Economics','English','Logistics Management','Mathematics','Psychology'], poly:['Mechanical Engineering','Electrical and Electronics Engineering','Automobile Engineering'], law:['Legal Studies'], pharmacy:['Pharmacy'], school:['Mathematics','School Faculty Directory'], iti:['Trade Faculty Directory'], kmlps:['Primary School Faculty Directory'] };
@@ -18814,11 +18905,17 @@ function findAlignmentPattern(matrix, alignmentPatternQuads, topRight, topLeft, 
     } catch (_) {}
     return 'I can help with campus information, services, news, events, and general questions. Tell me the topic or college, and I’ll narrow it down.';
   }
+  window.resolveTaraNavigation = async question => {
+    const source = String(question || '');
+    const englishQuestion = currentLang === 'en' ? source : await translateText(source, 'en', currentLang).catch(() => source);
+    if (!/\b(take me|take us|bring me|go to|open|show me|find|navigate to|visit|where is|where can i find)\b/i.test(`${source} ${englishQuestion}`)) return null;
+    return makeReply(question);
+  };
   window.openLilyConversation = async () => {
     window.openCampusGuideChat?.();
     document.getElementById('chatInput')?.focus({ preventScroll: true });
   };
-  window.closeLilyConversation = () => panel.classList.add('hidden');
+  window.closeLilyConversation = () => { panel.classList.add('hidden'); document.getElementById('chatWindow')?.classList.add('hidden'); };
   window.lilyAskTopic = topic => {
     const campusInput = document.getElementById('chatInput');
     if (!campusInput) return;
@@ -19041,7 +19138,7 @@ function findAlignmentPattern(matrix, alignmentPatternQuads, topRight, topLeft, 
   let loginGreetingTimer = 0;
   window.dismissLilyLoginGreeting = () => { const toast = document.getElementById('lilyLoginGreeting'); toast?.classList.add('hidden'); clearTimeout(loginGreetingTimer); };
   window.lilyGreetVisitor = () => {
-    const language = ['en','ml','hi','ta','ar'].includes(currentLang) ? currentLang : 'en';
+    const language = ['en','ml','hi','ta','ar','kn','te'].includes(currentLang) ? currentLang : 'en';
     const hour = new Date().getHours();
     const period = hour < 12 ? 'morning' : hour < 18 ? 'afternoon' : 'evening';
     const greetings = {
@@ -19049,7 +19146,9 @@ function findAlignmentPattern(matrix, alignmentPatternQuads, topRight, topLeft, 
       ml:{morning:'സുപ്രഭാതം',afternoon:'ശുഭ ഉച്ചതിരിഞ്ഞ്',evening:'ശുഭ സായാഹ്നം',line:'ഞാൻ Tara, നിങ്ങളുടെ ക്യാമ്പസ് കൂട്ടുകാരി. വാർത്തകൾക്കും പരിപാടികൾക്കും സഹായത്തിനും എന്നെ തൊടൂ.'},
       hi:{morning:'सुप्रभात',afternoon:'नमस्कार',evening:'शुभ संध्या',line:'मैं Tara, आपकी कैंपस साथी हूँ। खबरों, कार्यक्रमों या सेवा ढूँढने में मदद के लिए मुझे टैप करें।'},
       ta:{morning:'காலை வணக்கம்',afternoon:'மதிய வணக்கம்',evening:'மாலை வணக்கம்',line:'நான் Tara, உங்கள் வளாகத் தோழி. செய்திகள், நிகழ்வுகள் அல்லது சேவையைத் தேட என்னைத் தொடுங்கள்.'},
-      ar:{morning:'صباح الخير',afternoon:'مساء الخير',evening:'مساء الخير',line:'أنا Tara، رفيقتك في الحرم. اضغط عليّ للأخبار والفعاليات أو للمساعدة في العثور على خدمة.'}
+      ar:{morning:'صباح الخير',afternoon:'مساء الخير',evening:'مساء الخير',line:'أنا Tara، رفيقتك في الحرم. اضغط عليّ للأخبار والفعاليات أو للمساعدة في العثور على خدمة.'},
+      kn:{morning:'ಶುಭೋದಯ',afternoon:'ಶುಭ ಮಧ್ಯಾಹ್ನ',evening:'ಶುಭ ಸಂಜೆ',line:'ನಾನು Tara, ನಿಮ್ಮ ಕ್ಯಾಂಪಸ್ ಸಂಗಾತಿ. ಸುದ್ದಿ, ಕಾರ್ಯಕ್ರಮಗಳು ಅಥವಾ ಸೇವೆ ಹುಡುಕಲು ನನ್ನನ್ನು ಟ್ಯಾಪ್ ಮಾಡಿ.'},
+      te:{morning:'శుభోదయం',afternoon:'శుభ మధ్యాహ్నం',evening:'శుభ సాయంత్రం',line:'నేను Tara, మీ క్యాంపస్ సహచరి. వార్తలు, కార్యక్రమాలు లేదా సేవ కోసం నన్ను తాకండి.'}
     };
     defaultGreeting = greetings[language][period] + '! ' + greetings[language].line;
     greeting.textContent = defaultGreeting;
@@ -19066,13 +19165,15 @@ function findAlignmentPattern(matrix, alignmentPatternQuads, topRight, topLeft, 
     const safeName = String(name || '').replace(/[<>\u0000-\u001f]/g, '').trim().slice(0, 48) || 'there';
     const hour = new Date().getHours();
     const part = hour < 12 ? 'morning' : hour < 18 ? 'afternoon' : 'evening';
-    const language = ['en', 'ml', 'hi', 'ta', 'ar'].includes(currentLang) ? currentLang : 'en';
+    const language = ['en', 'ml', 'hi', 'ta', 'ar', 'kn', 'te'].includes(currentLang) ? currentLang : 'en';
     const greetings = {
       en: { morning: 'Good morning', afternoon: 'Good afternoon', evening: 'Good evening', welcome: 'Welcome', tip: 'Ask me about campus news, events, or your student portal.' },
       ml: { morning: 'സുപ്രഭാതം', afternoon: 'ശുഭ ഉച്ചതിരിഞ്ഞ്', evening: 'ശുഭ സായാഹ്നം', welcome: 'സ്വാഗതം', tip: 'ക്യാമ്പസ് വാർത്തകൾ, പരിപാടികൾ, അല്ലെങ്കിൽ സ്റ്റുഡന്റ് പോർട്ടൽ എന്നിവയെക്കുറിച്ച് എന്നോട് ചോദിക്കൂ.' },
       hi: { morning: 'सुप्रभात', afternoon: 'नमस्कार', evening: 'शुभ संध्या', welcome: 'स्वागत है', tip: 'कैंपस की खबरों, कार्यक्रमों या छात्र पोर्टल के बारे में मुझसे पूछें।' },
       ta: { morning: 'காலை வணக்கம்', afternoon: 'மதிய வணக்கம்', evening: 'மாலை வணக்கம்', welcome: 'வரவேற்கிறேன்', tip: 'வளாகச் செய்திகள், நிகழ்வுகள் அல்லது மாணவர் போர்ட்டல் பற்றி என்னிடம் கேளுங்கள்.' },
-      ar: { morning: 'صباح الخير', afternoon: 'مساء الخير', evening: 'مساء الخير', welcome: 'أهلاً بك', tip: 'اسألني عن أخبار الحرم والفعاليات أو بوابة الطلاب.' }
+      ar: { morning: 'صباح الخير', afternoon: 'مساء الخير', evening: 'مساء الخير', welcome: 'أهلاً بك', tip: 'اسألني عن أخبار الحرم والفعاليات أو بوابة الطلاب.' },
+      kn: { morning: 'ಶುಭೋದಯ', afternoon: 'ಶುಭ ಮಧ್ಯಾಹ್ನ', evening: 'ಶುಭ ಸಂಜೆ', welcome: 'ಸ್ವಾಗತ', tip: 'ಕ್ಯಾಂಪಸ್ ಸುದ್ದಿ, ಕಾರ್ಯಕ್ರಮಗಳು ಅಥವಾ ವಿದ್ಯಾರ್ಥಿ ಪೋರ್ಟಲ್ ಬಗ್ಗೆ ಕೇಳಿ.' },
+      te: { morning: 'శుభోదయం', afternoon: 'శుభ మధ్యాహ్నం', evening: 'శుభ సాయంత్రం', welcome: 'స్వాగతం', tip: 'క్యాంపస్ వార్తలు, కార్యక్రమాలు లేదా విద్యార్థి పోర్టల్ గురించి అడగండి.' }
     };
     const words = greetings[language];
     const place = campus ? (language === 'ml' ? ' · ' + campus + 'യിലേക്ക് ' + words.welcome : language === 'hi' ? ' · ' + campus + ' में आपका स्वागत है' : language === 'ta' ? ' · ' + campus + ' வளாகத்திற்கு வரவேற்கிறேன்' : language === 'ar' ? ' · أهلاً بك في ' + campus : ' at ' + campus) : '';
