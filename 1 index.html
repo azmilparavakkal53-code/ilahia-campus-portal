@@ -512,7 +512,7 @@
                         <div class="mt-7 grid max-w-2xl grid-cols-1 gap-2 sm:grid-cols-3">
                             <div class="rounded-xl border border-white/10 bg-white/5 p-3"><p class="text-[9px] font-extrabold uppercase tracking-wider text-amber-200">Established 1992</p><p class="mt-1 text-xs font-semibold text-white">Serving local learning needs</p></div>
                             <div class="rounded-xl border border-white/10 bg-white/5 p-3"><p class="text-[9px] font-extrabold uppercase tracking-wider text-amber-200">Our purpose</p><p class="mt-1 text-xs font-semibold text-white">Academic growth with values</p></div>
-                            <div class="rounded-xl border border-white/10 bg-white/5 p-3"><p class="text-[9px] font-extrabold uppercase tracking-wider text-amber-200">Connected institutions</p><p class="mt-1 text-xs font-semibold text-white"><span data-count-up="institutions" class="text-lg font-black text-amber-100">8</span> schools, colleges &amp; institutes</p></div>
+                            <div class="rounded-xl border border-white/10 bg-white/5 p-3"><p class="text-[9px] font-extrabold uppercase tracking-wider text-amber-200">Connected institutions</p><p class="mt-1 text-xs font-semibold text-white"><span class="stat-number text-lg font-black text-amber-100" data-target="8" aria-label="8">8</span> schools, colleges &amp; institutes</p></div>
                         </div>
                     </div>
                     <div class="relative mx-auto flex w-full max-w-xs flex-col items-center justify-end md:min-h-[21rem]">
@@ -8446,9 +8446,8 @@ async function requestMentorAppointment(event) {
         function initializeScrollPolish() {
             const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
             const canObserve = 'IntersectionObserver' in window;
-            const institutionCount = Object.keys(collegeDatabase || {}).length || 8;
-            const counters = [...document.querySelectorAll('[data-count-up="institutions"]')];
-            counters.forEach(element => { element.dataset.countTarget = String(institutionCount); element.textContent = reducedMotion || !canObserve ? String(institutionCount) : '0'; });
+            const counters = [...document.querySelectorAll('.stat-number[data-target]')].filter(element => Number.isFinite(Number(element.dataset.target)));
+            counters.forEach(element => { element.textContent = reducedMotion || !canObserve ? String(Number(element.dataset.target)) : '0'; });
             if (reducedMotion || !canObserve) return;
 
             const revealSelector = '#trustCampusStories,#trustMissionVision,#trustInstitutes,#trustValues,#leadership,#details,#overview,#campus-navigation,#departmentProfilePage,#trustLeadershipPanel';
@@ -8489,10 +8488,10 @@ async function requestMentorAppointment(event) {
             if (counters.length) {
                 const counterObserver = new IntersectionObserver(entries => entries.forEach(entry => {
                     if (!entry.isIntersecting || entry.target.dataset.counted) return;
-                    const element = entry.target, target = Number(element.dataset.countTarget) || 0;
+                    const element = entry.target, target = Number(element.dataset.target) || 0;
                     element.dataset.counted = 'true';
                     counterObserver.unobserve(element);
-                    const started = performance.now(), duration = 850;
+                    const started = performance.now(), duration = 1500;
                     const tick = now => {
                         const progress = Math.min(1, (now - started) / duration);
                         element.textContent = String(Math.round(target * (1 - Math.pow(1 - progress, 3))));
