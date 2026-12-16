@@ -430,6 +430,32 @@
         <div id="campusNewsViewport" class="flex-1"><div id="campusNewsTrack" aria-live="polite"><span class="campus-news-item">Loading important campus updates…</span></div></div>
         <button id="campusNewsPause" type="button" onclick="toggleCampusNewsTicker()" class="shrink-0 rounded-md border border-slate-500 px-2.5 py-2 text-[10px] font-semibold text-white hover:bg-slate-800" aria-label="Pause scrolling news">Pause</button>
     </section>
+    <section class="mx-auto w-full max-w-7xl px-3 pt-3 sm:px-5" aria-label="Recent portal updates">
+        <details id="whatsNewPanel" open class="overflow-hidden rounded-xl border border-indigo-200 bg-white shadow-sm">
+            <summary class="flex cursor-pointer list-none items-center justify-between gap-3 bg-gradient-to-r from-indigo-50 to-sky-50 px-4 py-3 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500">
+                <span class="flex min-w-0 items-center gap-2"><i class="fa-solid fa-sparkles text-indigo-700" aria-hidden="true"></i><span class="truncate text-sm font-extrabold text-slate-900">What’s new</span><span id="whatsNewBadge" class="rounded-full bg-indigo-700 px-2 py-0.5 text-[9px] font-extrabold uppercase tracking-wide text-white">New</span></span>
+                <span class="shrink-0 text-[10px] font-semibold text-slate-500">Recent improvements &amp; campus updates <i class="fa-solid fa-chevron-down ml-1" aria-hidden="true"></i></span>
+            </summary>
+            <div class="grid gap-4 border-t border-indigo-100 p-4 md:grid-cols-2">
+                <div>
+                    <h2 class="text-[10px] font-extrabold uppercase tracking-[.16em] text-indigo-800">Portal improvements</h2>
+                    <ul class="mt-2 space-y-2 text-xs leading-relaxed text-slate-700">
+                        <li class="flex gap-2"><i class="fa-solid fa-circle-check mt-0.5 text-emerald-600" aria-hidden="true"></i><span>Report a problem submissions are collected in the Admin Dashboard under Complaints → Website bug reports.</span></li>
+                        <li class="flex gap-2"><i class="fa-solid fa-circle-check mt-0.5 text-emerald-600" aria-hidden="true"></i><span>Language switching and small-screen layouts have received recent fixes.</span></li>
+                        <li class="flex gap-2"><i class="fa-solid fa-circle-check mt-0.5 text-emerald-600" aria-hidden="true"></i><span>Published campus notices and events are brought together in the campus news feed.</span></li>
+                    </ul>
+                </div>
+                <div>
+                    <h2 class="text-[10px] font-extrabold uppercase tracking-[.16em] text-indigo-800">Latest campus updates</h2>
+                    <div id="whatsNewCampusUpdates" class="mt-2 space-y-2" aria-live="polite"><p class="text-xs text-slate-500">Loading published campus updates…</p></div>
+                </div>
+                <div class="flex items-center justify-between gap-3 border-t border-slate-100 pt-3 md:col-span-2">
+                    <p class="text-[10px] text-slate-500">This panel stays here so you can reopen it anytime.</p>
+                    <button type="button" onclick="acknowledgeWhatsNew()" class="shrink-0 rounded-lg bg-slate-900 px-3 py-2 text-[10px] font-bold text-white hover:bg-indigo-800 focus:outline-none focus:ring-2 focus:ring-indigo-500">Got it</button>
+                </div>
+            </div>
+        </details>
+    </section>
     <div id="campusCelebrationOverlay" class="hidden pointer-events-none fixed inset-0 z-[30000]" role="status" aria-live="polite">
         <canvas id="campusCelebrationCanvas" class="absolute inset-0 h-full w-full" aria-hidden="true"></canvas>
         <div class="pointer-events-auto absolute left-1/2 top-5 w-[min(92vw,520px)] -translate-x-1/2 rounded-2xl border border-amber-200 bg-slate-950/95 px-5 py-4 text-center text-white shadow-2xl">
@@ -8158,6 +8184,68 @@ async function requestMentorAppointment(event) {
             }).join("");
             const status = document.getElementById("trustCampusStoriesStatus"); if (status) status.textContent = hasNews ? "Recent stories plus spotlights from all Ilahia institutes." : "Campus spotlights from all Ilahia institutes; current news and achievements appear here when published.";
         }
+        const WHATS_NEW_RELEASE = 'portal-updates-2026-12';
+        function initializeWhatsNewPanel() {
+            const panel = document.getElementById('whatsNewPanel');
+            const badge = document.getElementById('whatsNewBadge');
+            if (!panel) return;
+            try {
+                const seenRelease = localStorage.getItem('ilahiaWhatsNewSeenRelease');
+                const isNew = seenRelease !== WHATS_NEW_RELEASE;
+                panel.open = isNew;
+                if (badge) badge.classList.toggle('hidden', !isNew);
+            } catch (_) { panel.open = true; }
+        }
+
+        function acknowledgeWhatsNew() {
+            try {
+                localStorage.setItem('ilahiaWhatsNewSeenRelease', WHATS_NEW_RELEASE);
+                const seenIds = new Set(JSON.parse(localStorage.getItem('ilahiaWhatsNewSeenCampusUpdates') || '[]'));
+                (window.whatsNewCurrentUpdateIds || []).forEach(id => seenIds.add(id));
+                localStorage.setItem('ilahiaWhatsNewSeenCampusUpdates', JSON.stringify([...seenIds].slice(-100)));
+            } catch (_) {}
+            const panel = document.getElementById('whatsNewPanel');
+            const badge = document.getElementById('whatsNewBadge');
+            if (badge) badge.classList.add('hidden');
+            if (panel) panel.open = false;
+        }
+
+        function flagUnseenCampusUpdates(items) {
+            const ids = (Array.isArray(items) ? items : []).map(item => String(item.id || item.title || '')).filter(Boolean);
+            window.whatsNewCurrentUpdateIds = ids;
+            try {
+                const seen = new Set(JSON.parse(localStorage.getItem('ilahiaWhatsNewSeenCampusUpdates') || '[]'));
+                const hasUnseen = ids.some(id => !seen.has(id));
+                const releaseSeen = localStorage.getItem('ilahiaWhatsNewSeenRelease') === WHATS_NEW_RELEASE;
+                const panel = document.getElementById('whatsNewPanel');
+                const badge = document.getElementById('whatsNewBadge');
+                if (hasUnseen) {
+                    if (badge) badge.classList.remove('hidden');
+                    if (releaseSeen && panel) panel.open = true;
+                }
+            } catch (_) { /* The updates remain available when browser storage is unavailable. */ }
+        }
+
+        async function renderWhatsNewCampusUpdates(items) {
+            const container = document.getElementById('whatsNewCampusUpdates');
+            if (!container) return;
+            const latest = Array.isArray(items) ? items.slice(0, 2) : [];
+            if (!latest.length) {
+                const empty = 'No active campus notices or events have been published yet.';
+                container.innerHTML = `<p class="rounded-lg bg-slate-50 p-3 text-xs text-slate-500">${escapeHTML(currentLang === 'en' ? empty : await translateText(empty, currentLang, 'en'))}</p>`;
+                return;
+            }
+            const rows = await Promise.all(latest.map(async item => {
+                const title = currentLang === 'en' ? item.title || 'Campus update' : await translateText(item.title || 'Campus update', currentLang, 'en');
+                const details = String(item.details || '').replace(/\s+/g, ' ').trim().slice(0, 150);
+                const translatedDetails = currentLang === 'en' || !details ? details : await translateText(details, currentLang, 'en');
+                const campus = collegeDatabase[item.campusKey]?.shortName || (item.campusKey === 'all' ? 'All institutes' : 'Campus');
+                const category = item.type === 'alert' ? 'Alert' : item.type || 'News';
+                return `<article class="rounded-lg border border-slate-200 bg-slate-50 p-3"><div class="flex flex-wrap items-center gap-1.5"><span class="rounded-full bg-indigo-100 px-2 py-0.5 text-[9px] font-bold text-indigo-900">${escapeHTML(category)}</span><span class="text-[9px] font-semibold text-slate-500">${escapeHTML(campus)}</span></div><h3 class="mt-1 text-xs font-bold text-slate-900">${escapeHTML(title)}</h3>${translatedDetails ? `<p class="mt-1 text-[10px] leading-relaxed text-slate-600">${escapeHTML(translatedDetails)}${details.length >= 150 ? '…' : ''}</p>` : ''}</article>`;
+            }));
+            container.innerHTML = rows.join('');
+        }
+
         async function loadCampusNewsTicker() {
             const track = document.getElementById('campusNewsTrack'); if (!track) return;
             try {
@@ -8167,6 +8255,8 @@ async function requestMentorAppointment(event) {
                 const data = await response.json().catch(() => ({}));
                 if (!response.ok) throw new Error(data.error || 'Could not load campus news.');
                 const items = data.items || [];
+                flagUnseenCampusUpdates(items);
+                void renderWhatsNewCampusUpdates(items);
                 const ids = items.map(item => String(item.id || item.title || '')).filter(Boolean);
                 const previousIds = window.lilyLastNewsIds;
                 window.lilyLatestNews = items;
@@ -8315,6 +8405,7 @@ async function requestMentorAppointment(event) {
             const paused = track.classList.toggle('paused'); button.textContent = paused ? 'Resume' : 'Pause'; button.setAttribute('aria-label', paused ? 'Resume scrolling news' : 'Pause scrolling news');
         }
         document.addEventListener('DOMContentLoaded', () => {
+            initializeWhatsNewPanel();
             portalCampusInitPromise = initializePortalCampusSelector();
             void restorePortalSessionOnce();
             void refreshAdminSystemStatus();
