@@ -19282,7 +19282,11 @@ function findAlignmentPattern(matrix, alignmentPatternQuads, topRight, topLeft, 
   window.resolveTaraNavigation = async question => {
     const source = String(question || '');
     const englishQuestion = currentLang === 'en' ? source : await translateText(source, 'en', currentLang).catch(() => source);
-    if (!/\b(take me|take us|bring me|go to|open|show me|find|navigate to|visit|where is|where can i find)\b/i.test(`${source} ${englishQuestion}`)) return null;
+    const combinedQuestion = `${source} ${englishQuestion}`;
+    const hasAction = /\b(take me|take us|bring me|go to|open|show me|find|navigate to|visit|where is|where can i find)\b/i.test(combinedQuestion);
+    const namesInstitute = /\b(law college|ilahia law|engineering college|icet|arts and science|arts college|polytechnic|pharmacy college|public school|kmlps|private iti|ilahia college|ilahia institute)\b/i.test(combinedQuestion);
+    const directPortalRequest = namesInstitute && /\b(student portal|student dashboard|student sign.?in|teacher portal|faculty portal|staff portal|faculty sign.?in|teacher sign.?in)\b/i.test(combinedQuestion);
+    if (!hasAction && !directPortalRequest) return null;
     return makeReply(question);
   };
   window.openLilyConversation = async () => {
