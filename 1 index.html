@@ -181,13 +181,13 @@
         #mainNav > div { max-width:84rem; padding-top:.8rem; padding-bottom:.8rem; }
         #instituteLanding { background:linear-gradient(180deg,#eef4fa 0%,#f7f9fc 58%,#f4f7fb 100%); }
         #instituteLanding nav, #instituteLanding [role="navigation"], #instituteLanding .sticky { position:static !important; inset:auto !important; z-index:auto !important; }
-        #campusGuideWidget { z-index:20; }
+        #campusGuideWidget { position:fixed; inset:auto max(1rem,env(safe-area-inset-right)) max(1rem,env(safe-area-inset-bottom)) auto !important; z-index:40; }
         #campusMagneticActions { display:flex; flex-direction:column; align-items:flex-end; gap:.55rem; margin-bottom:.7rem; }
-        #campusMagneticActions .magnetic-action { translate:var(--mag-x,0px) var(--mag-y,0px); transition:translate .16s cubic-bezier(.2,.8,.2,1),opacity .18s ease,transform .18s ease,background-color .18s ease; }
+        .magnetic-target { translate:var(--mag-x,0px) var(--mag-y,0px); transition:translate .16s cubic-bezier(.2,.8,.2,1),opacity .18s ease,transform .18s ease,background-color .18s ease; }
         #campusMagneticActions[data-open="false"] { visibility:hidden; pointer-events:none; }
         #campusMagneticActions[data-open="false"] .magnetic-action { opacity:0; transform:translateY(8px) scale(.94); }
         #campusMagneticActions[data-open="true"] .magnetic-action { opacity:1; transform:translateY(0) scale(1); }
-        @media (prefers-reduced-motion:reduce) { #campusMagneticActions .magnetic-action, #campusMagneticActions[data-open="false"] .magnetic-action, #campusMagneticActions[data-open="true"] .magnetic-action { transition:none; transform:none; translate:none; } }
+        @media (prefers-reduced-motion:reduce) { .magnetic-target, #campusMagneticActions[data-open="false"] .magnetic-action, #campusMagneticActions[data-open="true"] .magnetic-action { transition:none; transform:none; translate:none; } }
         #instituteLanding > div > section { border-radius:1.25rem; border-color:var(--site-line); box-shadow:0 14px 38px rgba(20,45,75,.08); }
         #collegeContent > header { min-height:360px; display:flex; align-items:center; }
         #collegeContent > header .max-w-7xl { width:100%; }
@@ -325,7 +325,7 @@
             #studentDashboardCard, #teacherDashboardCard, #adminDashboardCard { width: 100%; height: calc(100dvh - 1rem); max-height: calc(100dvh - 1rem); border-radius: 1rem; }
             #studentDashboardCard .overflow-y-auto, #teacherDashboardCard .overflow-y-auto, #adminDashboardCard .overflow-y-auto { overscroll-behavior: contain; }
             #adminNavMenu.admin-nav-open { max-height: 68dvh; overflow-y: auto; overscroll-behavior: contain; }
-            #campusGuideWidget { right: .75rem; bottom: calc(.75rem + env(safe-area-inset-bottom)); }
+            #campusGuideWidget { right: max(.75rem,env(safe-area-inset-right)) !important; bottom: max(.75rem,env(safe-area-inset-bottom)) !important; left:auto !important; top:auto !important; }
             #campusGuideWidget > #campusMagneticToggle { width: 3.25rem; height: 3.25rem; }
             #chatWindow { right: 0; bottom: 4rem; width: min(25rem, calc(100vw - 1.5rem)); max-height: min(72dvh, 38rem); }
             #chatMessages { height: min(38dvh, 18rem); }
@@ -953,10 +953,10 @@
     <!-- Magnetic quick actions keep the main AI guide one tap away without crowding mobile screens. -->
     <div id="campusGuideWidget" class="fixed bottom-5 right-5 z-20">
         <div id="campusMagneticActions" data-open="false" aria-hidden="true" inert>
-            <button type="button" class="magnetic-action inline-flex min-h-11 items-center gap-2 rounded-full border border-blue-100 bg-white px-4 py-2.5 text-xs font-bold text-slate-800 shadow-xl hover:bg-blue-50 focus:outline-none focus:ring-2 focus:ring-blue-500" onclick="runMagneticQuickAction('ai')" title="Ask Ilahia AI"><span class="grid h-7 w-7 place-items-center rounded-full bg-blue-950 text-white"><i class="fa-solid fa-comments" aria-hidden="true"></i></span><span>Ask Ilahia AI</span></button>
-            <button id="magneticCourseAction" type="button" class="magnetic-action inline-flex min-h-11 items-center gap-2 rounded-full border border-amber-200 bg-white px-4 py-2.5 text-xs font-bold text-slate-800 shadow-xl hover:bg-amber-50 focus:outline-none focus:ring-2 focus:ring-amber-500" onclick="runMagneticQuickAction('course')" title="Find your course"><span class="grid h-7 w-7 place-items-center rounded-full bg-amber-400 text-slate-950"><i class="fa-solid fa-compass" aria-hidden="true"></i></span><span>Find your course</span></button>
+            <button type="button" class="magnetic-target magnetic-action inline-flex min-h-11 items-center gap-2 rounded-full border border-blue-100 bg-white px-4 py-2.5 text-xs font-bold text-slate-800 shadow-xl hover:bg-blue-50 focus:outline-none focus:ring-2 focus:ring-blue-500" onclick="runMagneticQuickAction('ai')" title="Ask Ilahia AI"><span class="grid h-7 w-7 place-items-center rounded-full bg-blue-950 text-white"><i class="fa-solid fa-comments" aria-hidden="true"></i></span><span>Ask Ilahia AI</span></button>
+            <button id="magneticCourseAction" type="button" class="magnetic-target magnetic-action inline-flex min-h-11 items-center gap-2 rounded-full border border-amber-200 bg-white px-4 py-2.5 text-xs font-bold text-slate-800 shadow-xl hover:bg-amber-50 focus:outline-none focus:ring-2 focus:ring-amber-500" onclick="runMagneticQuickAction('course')" title="Find your course"><span class="grid h-7 w-7 place-items-center rounded-full bg-amber-400 text-slate-950"><i class="fa-solid fa-compass" aria-hidden="true"></i></span><span>Find your course</span></button>
         </div>
-        <button id="campusMagneticToggle" type="button" onclick="toggleMagneticQuickActions()" aria-label="Open quick actions" aria-expanded="false" aria-controls="campusMagneticActions" class="bg-blue-950 hover:bg-blue-900 text-white w-14 h-14 rounded-full shadow-lg flex items-center justify-center transition-transform duration-200 hover:scale-105 ring-2 ring-amber-300/80 focus:outline-none focus:ring-4 focus:ring-blue-300">
+        <button id="campusMagneticToggle" type="button" onclick="toggleMagneticQuickActions()" aria-label="Open quick actions" aria-expanded="false" aria-controls="campusMagneticActions" class="magnetic-target bg-blue-950 hover:bg-blue-900 text-white w-14 h-14 rounded-full shadow-lg flex items-center justify-center transition-transform duration-200 hover:scale-105 ring-2 ring-amber-300/80 focus:outline-none focus:ring-4 focus:ring-blue-300">
             <svg class="ilahia-ai-mark ilahia-ai-launcher-mark" viewBox="0 0 128 128" aria-hidden="true"><use href="#ilahiaAiMascot"></use></svg><span class="sr-only">Quick actions</span>
         </button>
         <div id="chatWindow" class="hidden absolute bottom-16 right-0 w-[calc(100vw-2.5rem)] max-w-sm bg-white border border-slate-200 rounded-xl shadow-2xl overflow-hidden flex flex-col">
@@ -7721,7 +7721,7 @@ async function requestMentorAppointment(event) {
                 }
             });
             if (window.matchMedia?.('(hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)').matches) {
-                menu.querySelectorAll('.magnetic-action').forEach(button => {
+                document.querySelectorAll('.magnetic-target').forEach(button => {
                     button.addEventListener('pointermove', event => {
                         const box = button.getBoundingClientRect();
                         const x = Math.max(-5, Math.min(5, (event.clientX - (box.left + box.width / 2)) * .12));
