@@ -7675,6 +7675,8 @@ async function requestMentorAppointment(event) {
             const portalOpen = !document.getElementById('portalModal')?.classList.contains('hidden') || !document.getElementById('adminModal')?.classList.contains('hidden');
             const widget = document.getElementById('campusGuideWidget');
             const panel = document.getElementById('chatWindow');
+            // Keep the fixed launcher outside transformed page sections so it anchors to the viewport.
+            if (widget && widget.parentElement !== document.body) document.body.appendChild(widget);
             if (widget) widget.hidden = portalOpen;
             if (portalOpen && panel) panel.classList.add('hidden');
             initializeMagneticQuickActions();
