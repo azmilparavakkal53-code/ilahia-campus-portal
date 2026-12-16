@@ -186,6 +186,10 @@
         #instituteLanding nav:not([data-scroll-nav]), #instituteLanding [role="navigation"]:not([data-scroll-nav]), #instituteLanding .sticky:not([data-scroll-nav]) { position:static !important; inset:auto !important; z-index:auto !important; }
         #trustSectionNav { top:0; background:rgba(255,255,255,.76); border-color:rgba(203,213,225,.75); backdrop-filter:blur(12px); transition:background-color .22s ease,box-shadow .22s ease,border-color .22s ease; }
         #trustSectionNav.is-scrolled { background:rgba(255,255,255,.96); border-color:#cbd5e1; box-shadow:0 5px 18px rgba(15,35,60,.1); }
+        #trustInstitutePillScroller::-webkit-scrollbar { display:none; }
+        #trustInstituteActiveIndicator { transition:transform .28s cubic-bezier(.2,.75,.25,1),width .28s cubic-bezier(.2,.75,.25,1); }
+        #trustInstituteDetailPanel { opacity:1; transition:opacity .125s ease,transform .125s ease; }
+        #trustInstituteDetailPanel.is-switching { opacity:0; transform:translateY(4px); }
         body.polish-reveal-enabled .polish-reveal { opacity:0; transform:translateY(18px); transition:opacity .58s ease,transform .58s cubic-bezier(.2,.75,.25,1); transition-delay:var(--reveal-delay,0ms); }
         body.polish-reveal-enabled .polish-reveal.polish-revealed { opacity:1; transform:translateY(0); }
         .polish-hover-card { transition:transform .22s cubic-bezier(.2,.75,.25,1),box-shadow .22s ease,border-color .22s ease; }
@@ -226,7 +230,7 @@
         .whats-new-magnet { transform:translate3d(var(--mag-x,0px),var(--mag-y,0px),0); transition:transform .22s cubic-bezier(.2,.8,.2,1), box-shadow .18s ease, border-color .18s ease; }
         .whats-new-pop:not(.hidden) { transform-origin:top right; animation:whats-new-pop .2s cubic-bezier(.2,.8,.2,1) both; }
         @keyframes whats-new-pop { from { opacity:0; transform:translateY(-6px) scale(.98); } to { opacity:1; transform:translateY(0) scale(1); } }
-        @media (prefers-reduced-motion:reduce) { #campusNewsTrack { animation:none; width:100%; flex-wrap:wrap; } body.polish-reveal-enabled .polish-reveal { opacity:1; transform:none; transition:none; } .polish-hover-card,#mainNav,#trustSectionNav,details::details-content,#trustMissionVision details > summary i { transition:none; animation:none; } }
+        @media (prefers-reduced-motion:reduce) { #campusNewsTrack { animation:none; width:100%; flex-wrap:wrap; } body.polish-reveal-enabled .polish-reveal { opacity:1; transform:none; transition:none; } .polish-hover-card,#mainNav,#trustSectionNav,#trustInstituteActiveIndicator,#trustInstituteDetailPanel,details::details-content,#trustMissionVision details > summary i { transition:none; animation:none; } }
         @media (prefers-reduced-motion:reduce) { .whats-new-magnet, .whats-new-pop:not(.hidden) { animation:none; transition:none; } }
         @media (max-width:767px) {
             #mainNav > div { padding-left:1rem; padding-right:1rem; }
@@ -547,16 +551,26 @@
                 <article class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6"><p class="text-[10px] font-extrabold uppercase tracking-[.18em] text-blue-800">Our story · Since 1992</p><h2 class="mt-2 text-xl font-extrabold text-slate-900">Education rooted in the Muvattupuzha community.</h2><p class="mt-2 text-xs leading-relaxed text-slate-600">Ilahia Trust was formed to serve the educational needs of learners in and around Muvattupuzha. Its institutions now span school, technical and higher education pathways.</p><div class="mt-4 grid gap-2 sm:grid-cols-2"><details class="rounded-xl bg-blue-50 p-4"><summary class="flex cursor-pointer list-none items-center justify-between gap-3 text-sm font-extrabold text-blue-950">Our mission<i class="fa-solid fa-chevron-down text-[10px] text-blue-700" aria-hidden="true"></i></summary><p class="mt-2 text-[11px] leading-relaxed text-slate-700">Develop learners through academic excellence, professional competence and exemplary values, so they can serve humanity.</p></details><details class="rounded-xl bg-amber-50 p-4"><summary class="flex cursor-pointer list-none items-center justify-between gap-3 text-sm font-extrabold text-amber-950">Our vision<i class="fa-solid fa-chevron-down text-[10px] text-amber-700" aria-hidden="true"></i></summary><p class="mt-2 text-[11px] leading-relaxed text-slate-700">Help people grow in knowledge, capability and character through connected learning and service.</p><p class="mt-2 text-[9px] text-slate-500">A concise summary of the Trust’s published aims.</p></details></div></article>
                 <article id="trustValues" class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6"><p class="text-[10px] font-extrabold uppercase tracking-[.18em] text-amber-700">What guides us</p><h2 class="mt-2 text-xl font-extrabold text-slate-900">Values in practice</h2><div class="mt-4 grid gap-2 sm:grid-cols-2"><div class="rounded-xl border border-slate-100 p-3"><h3 class="text-xs font-extrabold text-slate-900">People first</h3><p class="mt-1 text-[10px] leading-relaxed text-slate-600">Put learners and community needs at the heart of education.</p></div><div class="rounded-xl border border-slate-100 p-3"><h3 class="text-xs font-extrabold text-slate-900">Teamwork</h3><p class="mt-1 text-[10px] leading-relaxed text-slate-600">Work together to help people and institutions progress.</p></div><div class="rounded-xl border border-slate-100 p-3"><h3 class="text-xs font-extrabold text-slate-900">Learning and innovation</h3><p class="mt-1 text-[10px] leading-relaxed text-slate-600">Stay open to new ideas and steady improvement.</p></div><div class="rounded-xl border border-slate-100 p-3"><h3 class="text-xs font-extrabold text-slate-900">Social commitment</h3><p class="mt-1 text-[10px] leading-relaxed text-slate-600">Connect education with responsibility and service.</p></div></div><a href="https://ilahiatrust.com/about.html" target="_blank" rel="noopener noreferrer" class="mt-3 inline-flex text-[10px] font-semibold text-blue-800 underline">Read the Trust’s published values</a></article>
             </section>
-            <section id="trustInstitutes" class="mb-7 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6" aria-labelledby="trustInstitutesTitle"><div class="flex flex-wrap items-end justify-between gap-2"><div><p class="text-[10px] font-extrabold uppercase tracking-[.18em] text-blue-800">One connected community</p><h2 id="trustInstitutesTitle" class="mt-1 text-xl font-extrabold text-slate-900">Explore the Ilahia institutions</h2></div><p class="text-[11px] text-slate-500">Choose an institute to view its campus information and student services.</p></div><div class="mt-4 grid gap-2 sm:grid-cols-2 lg:grid-cols-4">
-                <button onclick="navigateCollegePage('icet')" class="group overflow-hidden rounded-xl border border-slate-200 bg-white text-left transition hover:-translate-y-0.5 hover:border-blue-300 hover:shadow-lg focus:outline-none focus:ring-2 focus:ring-blue-500"><div class="relative h-28 overflow-hidden bg-slate-100"><span class="absolute inset-0 flex items-center justify-center text-slate-400"><i class="fa-solid fa-building-columns text-2xl" aria-hidden="true"></i></span><img src="https://images.shiksha.com/mediadata/images/1586928176phpCwNpF5.jpeg" alt="Ilahia College of Engineering and Technology campus" loading="lazy" decoding="async" class="relative z-10 h-full w-full object-cover transition duration-300 group-hover:scale-105" onerror="this.remove()"></div><span class="block p-3"><span class="block text-[9px] font-extrabold uppercase text-blue-700">Engineering</span><span class="mt-1 block text-xs font-bold text-slate-900">Ilahia College of Engineering &amp; Technology</span></span></button>
-                <button onclick="navigateCollegePage('arts')" class="group overflow-hidden rounded-xl border border-slate-200 bg-white text-left transition hover:-translate-y-0.5 hover:border-blue-300 hover:shadow-lg focus:outline-none focus:ring-2 focus:ring-blue-500"><div class="relative h-28 overflow-hidden bg-slate-100"><span class="absolute inset-0 flex items-center justify-center text-slate-400"><i class="fa-solid fa-building-columns text-2xl" aria-hidden="true"></i></span><img src="https://www.ICAS.ac.in/herotry.jpg" alt="Ilahia College of Arts and Science campus" loading="lazy" decoding="async" class="relative z-10 h-full w-full object-cover transition duration-300 group-hover:scale-105" onerror="this.remove()"></div><span class="block p-3"><span class="block text-[9px] font-extrabold uppercase text-blue-700">Arts &amp; Science</span><span class="mt-1 block text-xs font-bold text-slate-900">Ilahia College of Arts &amp; Science</span></span></button>
-                <button onclick="navigateCollegePage('poly')" class="group overflow-hidden rounded-xl border border-slate-200 bg-white text-left transition hover:-translate-y-0.5 hover:border-blue-300 hover:shadow-lg focus:outline-none focus:ring-2 focus:ring-blue-500"><div class="relative h-28 overflow-hidden bg-slate-100"><span class="absolute inset-0 flex items-center justify-center text-slate-400"><i class="fa-solid fa-building-columns text-2xl" aria-hidden="true"></i></span><img src="https://ilahiapoly.co.in/assets/images/hero/campus.jpg" alt="Ilahia Polytechnic College campus" loading="lazy" decoding="async" class="relative z-10 h-full w-full object-cover transition duration-300 group-hover:scale-105" onerror="this.remove()"></div><span class="block p-3"><span class="block text-[9px] font-extrabold uppercase text-blue-700">Technical education</span><span class="mt-1 block text-xs font-bold text-slate-900">Ilahia Polytechnic College</span></span></button>
-                <button onclick="navigateCollegePage('law')" class="group overflow-hidden rounded-xl border border-slate-200 bg-white text-left transition hover:-translate-y-0.5 hover:border-blue-300 hover:shadow-lg focus:outline-none focus:ring-2 focus:ring-blue-500"><div class="relative h-28 overflow-hidden bg-slate-100"><span class="absolute inset-0 flex items-center justify-center text-slate-400"><i class="fa-solid fa-building-columns text-2xl" aria-hidden="true"></i></span><img src="https://ilahialawcollege.com/media/banner_images/banner1_mqbXAZA.JPG" alt="Ilahia Law College campus" loading="lazy" decoding="async" class="relative z-10 h-full w-full object-cover transition duration-300 group-hover:scale-105" onerror="this.remove()"></div><span class="block p-3"><span class="block text-[9px] font-extrabold uppercase text-blue-700">Professional studies</span><span class="mt-1 block text-xs font-bold text-slate-900">Ilahia Law College</span></span></button>
-                <button onclick="navigateCollegePage('pharmacy')" class="group overflow-hidden rounded-xl border border-slate-200 bg-white text-left transition hover:-translate-y-0.5 hover:border-blue-300 hover:shadow-lg focus:outline-none focus:ring-2 focus:ring-blue-500"><div class="relative h-28 overflow-hidden bg-slate-100"><span class="absolute inset-0 flex items-center justify-center text-slate-400"><i class="fa-solid fa-building-columns text-2xl" aria-hidden="true"></i></span><img src="https://ilahiacollegeofpharmacy.com/wp-content/uploads/2026/06/WhatsApp-Image-2026-06-18-at-2.22.55-PM-300x169.jpeg" alt="Ilahia College of Pharmacy campus" loading="lazy" decoding="async" class="relative z-10 h-full w-full object-cover transition duration-300 group-hover:scale-105" onerror="this.remove()"></div><span class="block p-3"><span class="block text-[9px] font-extrabold uppercase text-blue-700">Health sciences</span><span class="mt-1 block text-xs font-bold text-slate-900">Ilahia College of Pharmacy</span></span></button>
-                <button onclick="navigateCollegePage('iti')" class="group overflow-hidden rounded-xl border border-slate-200 bg-white text-left transition hover:-translate-y-0.5 hover:border-blue-300 hover:shadow-lg focus:outline-none focus:ring-2 focus:ring-blue-500"><div class="relative h-28 overflow-hidden bg-slate-100"><span class="absolute inset-0 flex items-center justify-center text-slate-400"><i class="fa-solid fa-building-columns text-2xl" aria-hidden="true"></i></span><img src="iti-campus.jpg" alt="Ilahia Private ITI campus" loading="lazy" decoding="async" class="relative z-10 h-full w-full object-cover transition duration-300 group-hover:scale-105" onerror="this.remove()"></div><span class="block p-3"><span class="block text-[9px] font-extrabold uppercase text-blue-700">Vocational training</span><span class="mt-1 block text-xs font-bold text-slate-900">Ilahia Private I.T.I.</span></span></button>
-                <button onclick="navigateCollegePage('school')" class="group overflow-hidden rounded-xl border border-slate-200 bg-white text-left transition hover:-translate-y-0.5 hover:border-blue-300 hover:shadow-lg focus:outline-none focus:ring-2 focus:ring-blue-500"><div class="relative h-28 overflow-hidden bg-slate-100"><span class="absolute inset-0 flex items-center justify-center text-slate-400"><i class="fa-solid fa-building-columns text-2xl" aria-hidden="true"></i></span><img src="/assets/campuses/ilahia-public-school-hero.jpg" alt="Ilahia Public School campus" loading="lazy" decoding="async" class="relative z-10 h-full w-full object-cover transition duration-300 group-hover:scale-105" onerror="this.remove()"></div><span class="block p-3"><span class="block text-[9px] font-extrabold uppercase text-blue-700">School · CBSE</span><span class="mt-1 block text-xs font-bold text-slate-900">Ilahia Public School</span></span></button>
-                <button onclick="navigateCollegePage('kmlps')" class="group overflow-hidden rounded-xl border border-slate-200 bg-white text-left transition hover:-translate-y-0.5 hover:border-blue-300 hover:shadow-lg focus:outline-none focus:ring-2 focus:ring-blue-500"><div class="flex h-28 items-center justify-center bg-gradient-to-br from-emerald-50 to-blue-100 text-blue-700" role="img" aria-label="Kavumkara Muslim LP School photo not available"><i class="fa-solid fa-school text-3xl" aria-hidden="true"></i></div><span class="block p-3"><span class="block text-[9px] font-extrabold uppercase text-blue-700">Primary education</span><span class="mt-1 block text-xs font-bold text-slate-900">Kavumkara Muslim L.P. School</span></span></button>
-            </div></section>
+            <section id="trustInstitutes" class="mb-7 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:p-6" aria-labelledby="trustInstitutesTitle"><div class="flex flex-wrap items-end justify-between gap-2"><div><p class="text-[10px] font-extrabold uppercase tracking-[.18em] text-blue-800">One connected community</p><h2 id="trustInstitutesTitle" class="mt-1 text-xl font-extrabold text-slate-900">Explore the Ilahia institutions</h2></div><p class="text-[11px] text-slate-500">Choose an institute to view its campus information and student services.</p></div>
+                <div id="trustInstituteSelector" class="sticky top-[3.25rem] z-10 mt-4 rounded-xl border border-slate-200 bg-white/95 p-1.5 shadow-sm backdrop-blur sm:top-[3.5rem]">
+                    <div id="trustInstitutePillScroller" class="overflow-x-auto scroll-smooth" style="scrollbar-width:none" aria-label="Scroll to browse all eight institutes">
+                        <div id="trustInstitutePillTrack" role="tablist" aria-label="Ilahia institutes" onkeydown="handleTrustInstitutePillKeys(event)" class="relative flex w-max min-w-full gap-1.5">
+                            <span id="trustInstituteActiveIndicator" class="pointer-events-none absolute inset-y-0 left-0 z-0 rounded-lg bg-blue-800 shadow-sm" aria-hidden="true"></span>
+                            <button id="trustInstituteTab-icet" type="button" role="tab" aria-selected="true" aria-controls="trustInstituteDetailPanel" tabindex="0" data-institute-key="icet" onclick="selectTrustInstitute('icet')" class="relative z-[1] shrink-0 rounded-lg px-3 py-2.5 text-[11px] font-bold text-white transition-colors">ICET</button>
+                            <button id="trustInstituteTab-arts" type="button" role="tab" aria-selected="false" aria-controls="trustInstituteDetailPanel" tabindex="-1" data-institute-key="arts" onclick="selectTrustInstitute('arts')" class="relative z-[1] shrink-0 rounded-lg px-3 py-2.5 text-[11px] font-bold text-slate-700 transition-colors">Arts &amp; Science</button>
+                            <button id="trustInstituteTab-poly" type="button" role="tab" aria-selected="false" aria-controls="trustInstituteDetailPanel" tabindex="-1" data-institute-key="poly" onclick="selectTrustInstitute('poly')" class="relative z-[1] shrink-0 rounded-lg px-3 py-2.5 text-[11px] font-bold text-slate-700 transition-colors">Polytechnic</button>
+                            <button id="trustInstituteTab-school" type="button" role="tab" aria-selected="false" aria-controls="trustInstituteDetailPanel" tabindex="-1" data-institute-key="school" onclick="selectTrustInstitute('school')" class="relative z-[1] shrink-0 rounded-lg px-3 py-2.5 text-[11px] font-bold text-slate-700 transition-colors">Public School</button>
+                            <button id="trustInstituteTab-iti" type="button" role="tab" aria-selected="false" aria-controls="trustInstituteDetailPanel" tabindex="-1" data-institute-key="iti" onclick="selectTrustInstitute('iti')" class="relative z-[1] shrink-0 rounded-lg px-3 py-2.5 text-[11px] font-bold text-slate-700 transition-colors">Private ITI</button>
+                            <button id="trustInstituteTab-law" type="button" role="tab" aria-selected="false" aria-controls="trustInstituteDetailPanel" tabindex="-1" data-institute-key="law" onclick="selectTrustInstitute('law')" class="relative z-[1] shrink-0 rounded-lg px-3 py-2.5 text-[11px] font-bold text-slate-700 transition-colors">Law College</button>
+                            <button id="trustInstituteTab-pharmacy" type="button" role="tab" aria-selected="false" aria-controls="trustInstituteDetailPanel" tabindex="-1" data-institute-key="pharmacy" onclick="selectTrustInstitute('pharmacy')" class="relative z-[1] shrink-0 rounded-lg px-3 py-2.5 text-[11px] font-bold text-slate-700 transition-colors">Pharmacy</button>
+                            <button id="trustInstituteTab-kmlps" type="button" role="tab" aria-selected="false" aria-controls="trustInstituteDetailPanel" tabindex="-1" data-institute-key="kmlps" onclick="selectTrustInstitute('kmlps')" class="relative z-[1] shrink-0 rounded-lg px-3 py-2.5 text-[11px] font-bold text-slate-700 transition-colors">KMLPS</button>
+                        </div>
+                    </div>
+                </div>
+                <div id="trustInstituteDetailPanel" role="tabpanel" aria-labelledby="trustInstituteTab-icet" aria-live="polite" class="mt-3 overflow-hidden rounded-2xl border border-slate-200 bg-slate-50 shadow-sm">
+                    <div class="grid items-center gap-4 md:grid-cols-[minmax(0,.9fr)_minmax(0,1.1fr)]"><div class="relative min-h-48 overflow-hidden bg-slate-200 sm:min-h-60"><img src="https://images.shiksha.com/mediadata/images/1586928176phpCwNpF5.jpeg" alt="Ilahia College of Engineering and Technology campus" class="absolute inset-0 h-full w-full object-cover" fetchpriority="low" decoding="async"><div class="absolute inset-0 bg-gradient-to-t from-slate-950/60 to-transparent"></div></div><div class="p-4 sm:p-6"><span class="inline-flex rounded-full bg-blue-100 px-2.5 py-1 text-[9px] font-bold text-blue-900">AICTE approved · APJ Abdul Kalam Technological University affiliated</span><h3 class="mt-3 text-lg font-extrabold text-slate-900 sm:text-xl">Ilahia College of Engineering &amp; Technology</h3><p class="mt-2 text-xs leading-relaxed text-slate-600">Established in 2002 at Mulavoor, Muvattupuzha. Programme, admission, intake and approval details can change by academic year; confirm current details with the institute.</p><p class="mt-3 text-[10px] font-semibold text-slate-500"><i class="fa-solid fa-location-dot mr-1 text-blue-700" aria-hidden="true"></i>Mulavoor P.O., Muvattupuzha, Kerala</p><button type="button" onclick="navigateCollegePage('icet')" class="mt-4 inline-flex items-center gap-2 rounded-lg bg-blue-800 px-4 py-2.5 text-xs font-bold text-white hover:bg-blue-900">Open institute <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></button></div></div>
+                </div>
+            </section>
 <div id="courseFinderBackdrop" hidden class="hidden fixed inset-0 z-[30000] flex items-center justify-center bg-slate-950/60 p-3 backdrop-blur-sm" onclick="if(event.target===this)closeCourseFinder()">
   <section id="courseFinderDialog" role="dialog" aria-modal="true" aria-labelledby="courseFinderTitle" aria-describedby="courseFinderIntro" tabindex="-1" class="relative max-h-[92vh] w-full max-w-2xl overflow-y-auto rounded-2xl bg-white p-5 shadow-2xl sm:p-7">
     <button type="button" onclick="closeCourseFinder()" aria-label="Close course finder" class="absolute right-4 top-4 rounded-full p-2 text-slate-500 hover:bg-slate-100 hover:text-slate-900 focus:outline-none focus:ring-2 focus:ring-blue-500"><i class="fa-solid fa-xmark" aria-hidden="true"></i></button>
@@ -8180,6 +8194,81 @@ async function requestMentorAppointment(event) {
     </script>
 
 <script>
+        let activeTrustInstituteKey = '';
+        let trustInstituteTransitionTimer = 0;
+        function positionTrustInstituteIndicator() {
+            const active = document.querySelector('#trustInstitutePillTrack [data-institute-key][aria-selected="true"]');
+            const indicator = document.getElementById('trustInstituteActiveIndicator');
+            if (!active || !indicator) return;
+            indicator.style.width = `${active.offsetWidth}px`;
+            indicator.style.transform = `translateX(${active.offsetLeft}px)`;
+        }
+
+        function renderTrustInstituteDetails(key) {
+            const campus = collegeDatabase[key];
+            const panel = document.getElementById('trustInstituteDetailPanel');
+            if (!campus || !panel) return;
+            const image = key === 'school' ? '/assets/campuses/ilahia-public-school-hero.jpg' : campus.image || '';
+            const imageArea = image
+                ? `<img src="${escapeHTML(image)}" alt="${escapeHTML(campus.name)} campus" loading="lazy" decoding="async" class="absolute inset-0 h-full w-full object-cover" onerror="this.hidden=true">`
+                : `<div class="absolute inset-0 flex items-center justify-center bg-gradient-to-br from-blue-100 via-slate-100 to-amber-50 text-blue-800"><i class="fa-solid ${escapeHTML(campus.icon || 'fa-building-columns')} text-5xl" aria-hidden="true"></i></div>`;
+            const description = campus.desc || campus.profileSummary || 'Explore campus information, programmes, and student services.';
+            const location = campus.sub || campus.address || 'Mulavoor, Muvattupuzha, Kerala';
+            panel.setAttribute('aria-labelledby', `trustInstituteTab-${key}`);
+            panel.innerHTML = `<div class="grid items-center gap-4 md:grid-cols-[minmax(0,.9fr)_minmax(0,1.1fr)]"><div class="relative min-h-48 overflow-hidden bg-slate-200 sm:min-h-60">${imageArea}<div class="pointer-events-none absolute inset-0 bg-gradient-to-t from-slate-950/35 via-transparent to-transparent"></div></div><div class="p-4 sm:p-6"><span class="inline-flex rounded-full bg-blue-100 px-2.5 py-1 text-[9px] font-bold text-blue-900">${escapeHTML(campus.badge || campus.shortName || 'Ilahia Trust institution')}</span><h3 class="mt-3 text-lg font-extrabold text-slate-900 sm:text-xl">${escapeHTML(campus.name)}</h3><p class="mt-2 text-xs leading-relaxed text-slate-600">${escapeHTML(description)}</p><p class="mt-3 text-[10px] font-semibold text-slate-500"><i class="fa-solid fa-location-dot mr-1 text-blue-700" aria-hidden="true"></i>${escapeHTML(location)}</p><button type="button" onclick="navigateCollegePage('${escapeHTML(key)}')" class="mt-4 inline-flex items-center gap-2 rounded-lg bg-blue-800 px-4 py-2.5 text-xs font-bold text-white hover:bg-blue-900">Open institute <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></button></div></div>`;
+        }
+
+        function selectTrustInstitute(key, options = {}) {
+            if (!collegeDatabase[key]) return;
+            const panel = document.getElementById('trustInstituteDetailPanel');
+            const tabs = [...document.querySelectorAll('#trustInstitutePillTrack [data-institute-key]')];
+            if (!panel || !tabs.length) return;
+            const changed = activeTrustInstituteKey !== key;
+            activeTrustInstituteKey = key;
+            const activeTab = tabs.find(tab => tab.dataset.instituteKey === key);
+            tabs.forEach(tab => {
+                const selected = tab === activeTab;
+                tab.setAttribute('aria-selected', String(selected));
+                tab.tabIndex = selected ? 0 : -1;
+                tab.classList.toggle('text-white', selected);
+                tab.classList.toggle('text-slate-700', !selected);
+            });
+            requestAnimationFrame(positionTrustInstituteIndicator);
+            if ((options.scrollIntoView || !options.immediate) && activeTab) activeTab.scrollIntoView({ inline: 'center', block: 'nearest', behavior: 'smooth' });
+            if (!changed || options.immediate) {
+                clearTimeout(trustInstituteTransitionTimer);
+                panel.classList.remove('is-switching');
+                renderTrustInstituteDetails(key);
+                return;
+            }
+            panel.classList.add('is-switching');
+            clearTimeout(trustInstituteTransitionTimer);
+            trustInstituteTransitionTimer = window.setTimeout(() => {
+                renderTrustInstituteDetails(key);
+                requestAnimationFrame(() => panel.classList.remove('is-switching'));
+            }, 125);
+        }
+
+        function handleTrustInstitutePillKeys(event) {
+            if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) return;
+            const tabs = [...document.querySelectorAll('#trustInstitutePillTrack [data-institute-key]')];
+            const currentIndex = tabs.indexOf(event.target.closest('[data-institute-key]'));
+            if (currentIndex < 0) return;
+            event.preventDefault();
+            const nextIndex = event.key === 'Home' ? 0 : event.key === 'End' ? tabs.length - 1 : (currentIndex + (event.key === 'ArrowRight' ? 1 : -1) + tabs.length) % tabs.length;
+            const next = tabs[nextIndex];
+            selectTrustInstitute(next.dataset.instituteKey, { scrollIntoView: true });
+            next.focus();
+        }
+
+        function initializeTrustInstituteSelector() {
+            selectTrustInstitute('icet', { immediate: true });
+            if ('ResizeObserver' in window) {
+                const track = document.getElementById('trustInstitutePillTrack');
+                if (track) new ResizeObserver(() => requestAnimationFrame(positionTrustInstituteIndicator)).observe(track);
+            } else window.addEventListener('resize', positionTrustInstituteIndicator, { passive: true });
+        }
+
         function renderTrustCampusStories(items) {
             const grid = document.getElementById("trustCampusStoriesGrid"); if (!grid) return;
             const fallbackKeys = ["icet", "arts", "poly", "school", "iti", "law", "pharmacy", "kmlps"];
@@ -8516,6 +8605,7 @@ async function requestMentorAppointment(event) {
 
         document.addEventListener('DOMContentLoaded', () => {
             initializeScrollPolish();
+            initializeTrustInstituteSelector();
             updatePolishedNavigation();
             window.addEventListener('scroll', updatePolishedNavigation, { passive: true });
             initializeWhatsNewPanel();
