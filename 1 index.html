@@ -3754,6 +3754,9 @@
                 });
             });
             await runTranslationJobs(jobs);
+            // A slower previous language request must never restore its old RTL/LTR
+            // direction after the user has already selected a different language.
+            if (run !== translationRun || currentLang !== lang) return;
             document.documentElement.lang = lang;
             document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';
         }
