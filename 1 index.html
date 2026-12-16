@@ -61,6 +61,8 @@
         .ilahia-ai-mark { display:inline-block; width:2.25rem; height:2.25rem; flex:0 0 auto; filter:drop-shadow(0 3px 5px #02081755); }
         .ilahia-ai-mark-small { width:1.85rem; height:1.85rem; }
         .ilahia-ai-launcher-mark { width:2.5rem; height:2.5rem; transition:transform .2s ease; }
+        .campus-ai-tara-face { display:block; width:2.55rem; height:2.55rem; flex:0 0 auto; border:2px solid #f6c957; border-radius:9999px; background:#fff; object-fit:cover; object-position:50% 15%; }
+        .campus-ai-tara-face-small { width:2rem; height:2rem; border-width:1.5px; }
         button:hover > .ilahia-ai-launcher-mark { transform:rotate(-5deg) scale(1.08); }
         .trust-leadership-heading { font-family:"Palatino Linotype","Book Antiqua",Georgia,serif; letter-spacing:.035em; text-shadow:0 2px 14px #f6c95735; }
         #trustMascotStage { position:relative; height:12.25rem; overflow:visible; pointer-events:none; }
@@ -956,16 +958,16 @@
             <button type="button" class="magnetic-target magnetic-action inline-flex min-h-11 items-center gap-2 rounded-full border border-blue-100 bg-white px-4 py-2.5 text-xs font-bold text-slate-800 shadow-xl hover:bg-blue-50 focus:outline-none focus:ring-2 focus:ring-blue-500" onclick="runMagneticQuickAction('ai')" title="Ask Ilahia AI"><span class="grid h-7 w-7 place-items-center rounded-full bg-blue-950 text-white"><i class="fa-solid fa-comments" aria-hidden="true"></i></span><span>Ask Ilahia AI</span></button>
             <button id="magneticCourseAction" type="button" class="magnetic-target magnetic-action inline-flex min-h-11 items-center gap-2 rounded-full border border-amber-200 bg-white px-4 py-2.5 text-xs font-bold text-slate-800 shadow-xl hover:bg-amber-50 focus:outline-none focus:ring-2 focus:ring-amber-500" onclick="runMagneticQuickAction('course')" title="Find your course"><span class="grid h-7 w-7 place-items-center rounded-full bg-amber-400 text-slate-950"><i class="fa-solid fa-compass" aria-hidden="true"></i></span><span>Find your course</span></button>
         </div>
-        <button id="campusMagneticToggle" type="button" onclick="toggleMagneticQuickActions()" aria-label="Open quick actions" aria-expanded="false" aria-controls="campusMagneticActions" class="magnetic-target bg-blue-950 hover:bg-blue-900 text-white w-14 h-14 rounded-full shadow-lg flex items-center justify-center transition-transform duration-200 hover:scale-105 ring-2 ring-amber-300/80 focus:outline-none focus:ring-4 focus:ring-blue-300">
-            <svg class="ilahia-ai-mark ilahia-ai-launcher-mark" viewBox="0 0 128 128" aria-hidden="true"><use href="#ilahiaAiMascot"></use></svg><span class="sr-only">Quick actions</span>
+        <button id="campusMagneticToggle" type="button" onclick="toggleMagneticQuickActions()" aria-label="Open Tara AI quick actions" aria-expanded="false" aria-controls="campusMagneticActions" class="magnetic-target bg-blue-950 hover:bg-blue-900 text-white w-14 h-14 rounded-full shadow-lg flex items-center justify-center transition-transform duration-200 hover:scale-105 ring-2 ring-amber-300/80 focus:outline-none focus:ring-4 focus:ring-blue-300">
+            <img class="campus-ai-tara-face" src="/assets/mascots/ilahia-goldhoodie-v2.png" alt="" width="342" height="768" loading="eager" decoding="async" fetchpriority="low"><span class="sr-only">Tara AI quick actions</span>
         </button>
         <div id="chatWindow" class="hidden absolute bottom-16 right-0 w-[calc(100vw-2.5rem)] max-w-sm bg-white border border-slate-200 rounded-xl shadow-2xl overflow-hidden flex flex-col">
             <div class="bg-slate-900 text-white p-3.5 flex justify-between items-center">
                 <div class="flex items-center space-x-2">
-                    <svg class="ilahia-ai-mark" viewBox="0 0 128 128" aria-hidden="true"><use href="#ilahiaAiMascot"></use></svg>
+                    <img class="campus-ai-tara-face campus-ai-tara-face-small" src="/assets/mascots/ilahia-goldhoodie-v2.png" alt="" width="342" height="768" loading="eager" decoding="async" fetchpriority="low">
                     <div class="w-2 h-2 bg-blue-400 rounded-full animate-pulse"></div>
                     <div>
-                        <span id="chatBotTitle" class="font-bold text-xs block">Campus Virtual Assistant</span>
+                        <span id="chatBotTitle" class="font-bold text-xs block">Tara · Ilahia AI Campus Guide</span>
                         <span id="chatLangIndicator" class="text-[9px] text-slate-300">Language: English</span>
                     </div>
                 </div>
@@ -6118,7 +6120,7 @@ async function requestMentorAppointment(event) {
             document.getElementById('footerCollegeName').textContent = data.name; 
             document.getElementById('footerAddress').textContent = data.address; 
             document.getElementById('footerContact').textContent = `Phone: ${data.phone} · Email: ${data.email}`;
-            document.getElementById('chatBotTitle').textContent = `${data.shortName} Assistant`; 
+            document.getElementById('chatBotTitle').textContent = `Tara · ${data.shortName} AI Guide`;
  
             renderOfferings();
             renderCampusNavigation();
@@ -7696,7 +7698,7 @@ async function requestMentorAppointment(event) {
             menu.setAttribute('aria-hidden', String(!open));
             menu.inert = !open;
             toggle.setAttribute('aria-expanded', String(open));
-            toggle.setAttribute('aria-label', open ? 'Close quick actions' : 'Open quick actions');
+            toggle.setAttribute('aria-label', open ? 'Close Tara AI quick actions' : 'Open Tara AI quick actions');
             return open;
         }
         function runMagneticQuickAction(action) {
@@ -8161,7 +8163,7 @@ async function requestMentorAppointment(event) {
 
         // Initialize on load
         window.onload = async function() {
-            document.getElementById('chatBotTitle').textContent = 'Ilahia AI · Campus Guide';
+            document.getElementById('chatBotTitle').textContent = 'Tara · Ilahia AI Campus Guide';
             resetInterviewPractice();
             await loadAIKnowledgeFromDatabase(true);
             setInterval(loadAIKnowledgeFromDatabase, 30000);
