@@ -211,7 +211,11 @@
         #campusNewsTrack.paused, #campusNewsTicker:hover #campusNewsTrack, #campusNewsTicker:focus-within #campusNewsTrack { animation-play-state:paused; }
         .campus-news-item { display:inline-flex; align-items:center; gap:.65rem; padding:0 1.8rem; white-space:nowrap; font-size:.8rem; }
         @keyframes campus-news-scroll { to { transform:translateX(-50%); } }
+        .whats-new-magnet { transform:translate3d(var(--mag-x,0px),var(--mag-y,0px),0); transition:transform .22s cubic-bezier(.2,.8,.2,1), box-shadow .18s ease, border-color .18s ease; }
+        .whats-new-pop:not(.hidden) { transform-origin:top right; animation:whats-new-pop .2s cubic-bezier(.2,.8,.2,1) both; }
+        @keyframes whats-new-pop { from { opacity:0; transform:translateY(-6px) scale(.98); } to { opacity:1; transform:translateY(0) scale(1); } }
         @media (prefers-reduced-motion:reduce) { #campusNewsTrack { animation:none; width:100%; flex-wrap:wrap; } }
+        @media (prefers-reduced-motion:reduce) { .whats-new-magnet, .whats-new-pop:not(.hidden) { animation:none; transition:none; } }
         @media (max-width:767px) {
             #mainNav > div { padding-left:1rem; padding-right:1rem; }
             #collegeContent > header { min-height:300px; padding-top:3rem; padding-bottom:3rem; }
@@ -430,13 +434,12 @@
         <div id="campusNewsViewport" class="flex-1"><div id="campusNewsTrack" aria-live="polite"><span class="campus-news-item">Loading important campus updates…</span></div></div>
         <button id="campusNewsPause" type="button" onclick="toggleCampusNewsTicker()" class="shrink-0 rounded-md border border-slate-500 px-2.5 py-2 text-[10px] font-semibold text-white hover:bg-slate-800" aria-label="Pause scrolling news">Pause</button>
     </section>
-    <section class="mx-auto w-full max-w-7xl px-3 pt-3 sm:px-5" aria-label="Recent portal updates">
-        <details id="whatsNewPanel" open class="overflow-hidden rounded-xl border border-indigo-200 bg-white shadow-sm">
-            <summary class="flex cursor-pointer list-none items-center justify-between gap-3 bg-gradient-to-r from-indigo-50 to-sky-50 px-4 py-3 focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500">
-                <span class="flex min-w-0 items-center gap-2"><i class="fa-solid fa-sparkles text-indigo-700" aria-hidden="true"></i><span class="truncate text-sm font-extrabold text-slate-900">What’s new</span><span id="whatsNewBadge" class="rounded-full bg-indigo-700 px-2 py-0.5 text-[9px] font-extrabold uppercase tracking-wide text-white">New</span></span>
-                <span class="shrink-0 text-[10px] font-semibold text-slate-500">Recent improvements &amp; campus updates <i class="fa-solid fa-chevron-down ml-1" aria-hidden="true"></i></span>
-            </summary>
-            <div class="grid gap-4 border-t border-indigo-100 p-4 md:grid-cols-2">
+    <section class="mx-auto w-full max-w-7xl px-3 pt-2 sm:px-5" aria-label="Recent portal updates">
+        <div class="flex justify-end">
+            <button id="whatsNewToggle" type="button" onclick="toggleWhatsNewPanel()" aria-expanded="false" aria-controls="whatsNewPanel" class="whats-new-magnet inline-flex items-center gap-2 rounded-full border border-indigo-200 bg-white px-3 py-2 text-[11px] font-bold text-indigo-900 shadow-sm hover:border-indigo-400 hover:shadow-md focus:outline-none focus:ring-2 focus:ring-indigo-500"><i class="fa-solid fa-sparkles text-indigo-700" aria-hidden="true"></i><span>What’s new</span><span id="whatsNewBadge" class="rounded-full bg-indigo-700 px-1.5 py-0.5 text-[8px] font-extrabold uppercase text-white">New</span></button>
+        </div>
+        <div id="whatsNewPanel" role="region" aria-label="Recent portal improvements and campus updates" class="whats-new-pop hidden mt-2 overflow-hidden rounded-xl border border-indigo-200 bg-white shadow-lg">
+            <div class="grid gap-4 p-4 md:grid-cols-2">
                 <div>
                     <h2 class="text-[10px] font-extrabold uppercase tracking-[.16em] text-indigo-800">Portal improvements</h2>
                     <ul class="mt-2 space-y-2 text-xs leading-relaxed text-slate-700">
@@ -450,11 +453,11 @@
                     <div id="whatsNewCampusUpdates" class="mt-2 space-y-2" aria-live="polite"><p class="text-xs text-slate-500">Loading published campus updates…</p></div>
                 </div>
                 <div class="flex items-center justify-between gap-3 border-t border-slate-100 pt-3 md:col-span-2">
-                    <p class="text-[10px] text-slate-500">This panel stays here so you can reopen it anytime.</p>
+                    <p class="text-[10px] text-slate-500">Open this from the “What’s new” button anytime.</p>
                     <button type="button" onclick="acknowledgeWhatsNew()" class="shrink-0 rounded-lg bg-slate-900 px-3 py-2 text-[10px] font-bold text-white hover:bg-indigo-800 focus:outline-none focus:ring-2 focus:ring-indigo-500">Got it</button>
                 </div>
             </div>
-        </details>
+        </div>
     </section>
     <div id="campusCelebrationOverlay" class="hidden pointer-events-none fixed inset-0 z-[30000]" role="status" aria-live="polite">
         <canvas id="campusCelebrationCanvas" class="absolute inset-0 h-full w-full" aria-hidden="true"></canvas>
@@ -8188,13 +8191,36 @@ async function requestMentorAppointment(event) {
         function initializeWhatsNewPanel() {
             const panel = document.getElementById('whatsNewPanel');
             const badge = document.getElementById('whatsNewBadge');
+            const button = document.getElementById('whatsNewToggle');
             if (!panel) return;
+            panel.classList.add('hidden');
             try {
                 const seenRelease = localStorage.getItem('ilahiaWhatsNewSeenRelease');
                 const isNew = seenRelease !== WHATS_NEW_RELEASE;
-                panel.open = isNew;
                 if (badge) badge.classList.toggle('hidden', !isNew);
-            } catch (_) { panel.open = true; }
+            } catch (_) { if (badge) badge.classList.remove('hidden'); }
+            if (button && window.matchMedia('(pointer: fine)').matches) {
+                button.addEventListener('pointermove', event => {
+                    const bounds = button.getBoundingClientRect();
+                    const magnetX = Math.max(-4, Math.min(4, (event.clientX - bounds.left - bounds.width / 2) * 0.1));
+                    const magnetY = Math.max(-3, Math.min(3, (event.clientY - bounds.top - bounds.height / 2) * 0.1));
+                    button.style.setProperty('--mag-x', `${magnetX}px`);
+                    button.style.setProperty('--mag-y', `${magnetY}px`);
+                });
+                button.addEventListener('pointerleave', () => {
+                    button.style.setProperty('--mag-x', '0px');
+                    button.style.setProperty('--mag-y', '0px');
+                });
+            }
+        }
+
+        function toggleWhatsNewPanel() {
+            const panel = document.getElementById('whatsNewPanel');
+            const button = document.getElementById('whatsNewToggle');
+            if (!panel || !button) return;
+            const willOpen = panel.classList.contains('hidden');
+            panel.classList.toggle('hidden', !willOpen);
+            button.setAttribute('aria-expanded', String(willOpen));
         }
 
         function acknowledgeWhatsNew() {
@@ -8207,7 +8233,8 @@ async function requestMentorAppointment(event) {
             const panel = document.getElementById('whatsNewPanel');
             const badge = document.getElementById('whatsNewBadge');
             if (badge) badge.classList.add('hidden');
-            if (panel) panel.open = false;
+            if (panel) panel.classList.add('hidden');
+            document.getElementById('whatsNewToggle')?.setAttribute('aria-expanded', 'false');
         }
 
         function flagUnseenCampusUpdates(items) {
@@ -8217,11 +8244,11 @@ async function requestMentorAppointment(event) {
                 const seen = new Set(JSON.parse(localStorage.getItem('ilahiaWhatsNewSeenCampusUpdates') || '[]'));
                 const hasUnseen = ids.some(id => !seen.has(id));
                 const releaseSeen = localStorage.getItem('ilahiaWhatsNewSeenRelease') === WHATS_NEW_RELEASE;
-                const panel = document.getElementById('whatsNewPanel');
                 const badge = document.getElementById('whatsNewBadge');
                 if (hasUnseen) {
                     if (badge) badge.classList.remove('hidden');
-                    if (releaseSeen && panel) panel.open = true;
+                } else if (releaseSeen && badge) {
+                    badge.classList.add('hidden');
                 }
             } catch (_) { /* The updates remain available when browser storage is unavailable. */ }
         }
