@@ -8,6 +8,9 @@ const zlib = require('node:zlib');
 
 const ROOT = __dirname;
 const DATA_DIR = process.env.DATA_DIR || path.join(ROOT, 'data');
+const APP_VERSION = '2026.12.17-admin-device-enrollment-v94';
+const ADMIN_DEVICE_MODE = String(process.env.ADMIN_DEVICE_MODE || 'enroll').toLowerCase();
+if (!['enroll', 'locked'].includes(ADMIN_DEVICE_MODE)) throw new Error('ADMIN_DEVICE_MODE must be either enroll or locked.');
 const UPLOAD_DIR = path.join(DATA_DIR, 'uploads');
 const DB_FILE = path.join(DATA_DIR, 'ai-knowledge.json');
 const AI_DELETED_IDS_FILE = path.join(DATA_DIR, 'ai-knowledge-deleted-ids.json');
@@ -882,12 +885,36 @@ function getSession(req, securityOnly = false) {
     try {
       const session = JSON.parse(Buffer.from(payload, 'base64url').toString('utf8'));
       if (session.expires >= Date.now() && validRoles.includes(session.role) && (!validRoles.includes(selectedRole) || session.role === selectedRole)) {
+        if (session.role === 'admin' && ADMIN_DEVICE_MODE === 'locked') {
+          const trustedDevice = getTrustedAdminDevice(req);
+          if (!trustedDevice || trustedDevice.id !== session.deviceId) continue;
+        }
         if (session.role === 'student' && !session.classGroup) session.classGroup = configuredStudentClass(session.campusKey, session.userId);
         return session;
       }
     } catch {}
   }
   return null;
+}
+
+function getTrustedAdminDevice(req) {
+  const token = (req.headers.cookie || '').match(/(?:^|;\s*)ilahia_admin_device=([^;\s]+)/)?.[1];
+  if (!token) return null;
+  const [payload, signature, extra] = token.split('.');
+  if (!payload || !signature || extra) return null;
+  const expected = crypto.createHmac('sha256', GATEPASS_CODE_SECRET).update(payload).digest('base64url');
+  const actualBytes = Buffer.from(signature), expectedBytes = Buffer.from(expected);
+  if (actualBytes.length !== expectedBytes.length || !crypto.timingSafeEqual(actualBytes, expectedBytes)) return null;
+  try {
+    const device = JSON.parse(Buffer.from(payload, 'base64url').toString('utf8'));
+    if (typeof device.id !== 'string' || !/^[a-f0-9-]{36}$/i.test(device.id) || device.expires < Date.now()) return null;
+    return device;
+  } catch { return null; }
+}
+
+function isTrustedAdminDevice(req, deviceId) {
+  const trusted = getTrustedAdminDevice(req);
+  return Boolean(trusted && trusted.id === deviceId);
 }
 
 function requireStaff(req, res, allowedRoles = ['teacher', 'hod', 'admin']) {
@@ -1077,7 +1104,7 @@ const server = http.createServer(async (req, res) => {
   if (req.method === 'GET' && pathname === '/api/health') {
     try {
       fs.accessSync(DATA_DIR, fs.constants.R_OK | fs.constants.W_OK);
-      sendJson(res, 200, { ok: true, appVersion: '2026.11.07-early-support-home-reset-v93' });
+      sendJson(res, 200, { ok: true, appVersion: APP_VERSION });
     } catch {
       sendJson(res, 503, { ok: false, error: 'Portal storage is unavailable.' });
     }
@@ -1132,19 +1159,13 @@ const server = http.createServer(async (req, res) => {
     if (req.method === 'GET' && pathname === '/api/campuses') {
       const names = { icet: 'Ilahia College of Engineering & Technology', arts: 'Ilahia College of Arts & Science', poly: 'Ilahia Polytechnic College', school: 'Ilahia Public School', iti: 'Ilahia Private ITI', law: 'Ilahia Law College', pharmacy: 'Ilahia College of Pharmacy', kmlps: 'Kavumkara Muslim L.P. School' };
       const localDemoMode = !REQUIRE_CONFIGURED_ACCOUNTS && !suppliedCampusAccounts;
-      const configuredAdminDemo = configuredDemoAccount('admin', 'icet');
-      const localAdminDemo = configuredAdminDemo
-        ? { demoAdmin: { id: configuredAdminDemo.id, password: configuredAdminDemo.password } }
-        : (localDemoMode && !process.env.ADMIN_ID && !process.env.ADMIN_PASSWORD) || isExplicitDemoAccount([ADMIN_ID])
-          ? { demoAdmin: { id: ADMIN_ID, password: ADMIN_PASSWORD } }
-          : {};
       sendJson(res, 200, CAMPUS_KEYS.map(campusKey => ({ key: campusKey, name: names[campusKey], accounts: Object.fromEntries(['student', 'teacher', 'hod'].map(role => {
         const legacyPasswordEnv = { student: 'STUDENT_PASSWORD', teacher: 'TEACHER_PASSWORD', hod: 'HOD_PASSWORD' }[role];
         const demo = configuredDemoAccount(role, campusKey);
         const demoPasswordMayBeShown = localDemoMode && !(campusKey === 'icet' && process.env[legacyPasswordEnv]);
         const allowDemoPassword = Boolean(demo) || demoPasswordMayBeShown || isExplicitDemoAccount(CAMPUS_ACCOUNTS[campusKey][role]);
         return [role, { id: CAMPUS_ACCOUNTS[campusKey][role][0], ...(demo ? { demoId: demo.id, demoPassword: demo.password } : allowDemoPassword ? { demoPassword: CAMPUS_ACCOUNTS[campusKey][role][1] } : {}) }];
-      })), ...(campusKey === 'icet' ? localAdminDemo : {}) })));
+      })) })));
       return;
     }
     if (req.method === 'POST' && pathname === '/api/session/login') {
@@ -1174,8 +1195,13 @@ const server = http.createServer(async (req, res) => {
         admin: [ADMIN_ID, ADMIN_PASSWORD, 'Administrator']
       };
       const [accountId, accountPassword, accountDisplayName] = accounts[role] || [];
-      const demoAccount = role === 'admin' ? configuredDemoAccount('admin', 'icet') : configuredDemoAccount(role, campusKey);
+      const demoAccount = role === 'admin' ? null : configuredDemoAccount(role, campusKey);
       const normalizedId = String(body.id || '').trim();
+      const adminDeviceId = role === 'admin' ? String(body.deviceId || req.headers['x-ilahia-device-id'] || '') : '';
+      if (role === 'admin' && (!/^[a-f0-9-]{36}$/i.test(adminDeviceId) || (ADMIN_DEVICE_MODE === 'locked' && !isTrustedAdminDevice(req, adminDeviceId)))) {
+        sendJson(res, 403, { error: ADMIN_DEVICE_MODE === 'locked' ? 'This device is not enrolled for administrator access. Sign in from an enrolled device or ask the administrator to enroll it.' : 'This browser could not identify itself for administrator-device enrollment.' });
+        return;
+      }
       const configuredAccount = role === 'admin' ? null : configuredAccountList(role, campusKey).find(account => account.id === normalizedId && account.password === body.password);
       const isDemoLogin = Boolean(demoAccount && normalizedId === demoAccount.id && body.password === demoAccount.password);
       const valid = isDemoLogin || Boolean(configuredAccount) || (normalizedId === accountId && body.password === accountPassword);
@@ -1190,12 +1216,18 @@ const server = http.createServer(async (req, res) => {
       // Sign Out clears the HttpOnly cookie in the user's browser.
       const sessionUserId = isDemoLogin ? demoAccount.id : configuredAccount?.id || accountId;
       const sessionDisplayName = isDemoLogin ? demoAccount.displayName : configuredAccount?.displayName || configuredAccount?.name || accountDisplayName || role;
-      const session = { role, userId: sessionUserId, displayName: sessionDisplayName, campusKey: role === 'admin' ? null : campusKey, classGroup: role === 'student' ? configuredStudentClass(campusKey, sessionUserId) : null, expires: 8.64e15 };
+      const session = { role, userId: sessionUserId, displayName: sessionDisplayName, campusKey: role === 'admin' ? null : campusKey, ...(role === 'admin' ? { deviceId: adminDeviceId } : {}), classGroup: role === 'student' ? configuredStudentClass(campusKey, sessionUserId) : null, expires: 8.64e15 };
       const payload = Buffer.from(JSON.stringify(session)).toString('base64url');
       const signature = crypto.createHmac('sha256', GATEPASS_CODE_SECRET).update(payload).digest('base64url');
       const token = `${payload}.${signature}`;
       const secureCookie = process.env.NODE_ENV === 'production' ? '; Secure' : '';
-      sendJson(res, 200, { ok: true, role, displayName: sessionDisplayName, classGroup: session.classGroup || null }, { 'Set-Cookie': `ilahia_${role}_session=${token}; HttpOnly; SameSite=Lax; Path=/; Max-Age=2147483647${secureCookie}` });
+      const responseHeaders = { 'Set-Cookie': `ilahia_${role}_session=${token}; HttpOnly; SameSite=Lax; Path=/; Max-Age=2147483647${secureCookie}` };
+      if (role === 'admin' && ADMIN_DEVICE_MODE === 'enroll') {
+        const devicePayload = Buffer.from(JSON.stringify({ id: adminDeviceId, expires: Date.now() + 10 * 365 * 24 * 60 * 60 * 1000 })).toString('base64url');
+        const deviceSignature = crypto.createHmac('sha256', GATEPASS_CODE_SECRET).update(devicePayload).digest('base64url');
+        responseHeaders['Set-Cookie'] = [responseHeaders['Set-Cookie'], `ilahia_admin_device=${devicePayload}.${deviceSignature}; HttpOnly; SameSite=Strict; Path=/; Max-Age=315360000${secureCookie}`];
+      }
+      sendJson(res, 200, { ok: true, role, displayName: sessionDisplayName, classGroup: session.classGroup || null, ...(role === 'admin' ? { deviceEnrolled: ADMIN_DEVICE_MODE === 'enroll', deviceMode: ADMIN_DEVICE_MODE } : {}) }, responseHeaders);
       return;
     }
     if (req.method === 'POST' && pathname === '/api/mess-admin/session/login') {

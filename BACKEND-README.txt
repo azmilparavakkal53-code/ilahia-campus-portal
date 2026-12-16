@@ -46,13 +46,10 @@ To deploy a demo:
 6. Deploy and open the HTTPS URL Render provides.
 
 The Blueprint supplies separate, clearly labeled demo accounts through
-DEMO_ACCOUNTS_JSON for the student, faculty, HOD, administrator, and security
-portals. The demo accounts are separate from institution accounts, so the
-public demo sign-in never publishes the real passwords in CAMPUS_ACCOUNTS_JSON.
-The demo administrator has full administrator permissions and the security demo
-can access the gate desk. Keep only sample data on this public demo deployment;
-do not put real student or institutional records here. For a real deployment,
-remove DEMO_ACCOUNTS_JSON and use institution-issued accounts only.
+DEMO_ACCOUNTS_JSON for student, faculty, HOD, mess-admin, and security portals.
+Administrator access uses only the private ADMIN_ID and ADMIN_PASSWORD values;
+there is no public demo administrator account. Keep only sample data on this
+public demo deployment; do not put real student or institutional records here.
 
 Default demo passwords in the included Render Blueprint:
 
@@ -61,14 +58,25 @@ The ICET demo student is assigned the sample class S3 CSE B. Configure real stud
 Faculty: DemoStaff-2026! (ID: DEMO-<CAMPUS>-STAFF)
 HOD: DemoHod-2026! (ID: DEMO-<CAMPUS>-HOD)
 Security: DemoSecurity-2026! (ID: DEMO-<CAMPUS>-SECURITY)
-Administrator: DemoAdmin-2026! (ID: DEMO-ADMIN)
 Mess administrator: DemoMess-2026! (ID: DEMO-MESS-ADMIN)
+
+ADMIN DEVICE ENROLLMENT
+-----------------------
+
+ADMIN_DEVICE_MODE starts as `enroll`. Sign in with the private administrator
+credentials once on every device that should keep admin access. If a device is
+already signed in, sign out first, then sign back in so it receives a signed,
+HttpOnly trusted-device cookie. After all current devices have enrolled, set
+ADMIN_DEVICE_MODE to `locked` in Render and redeploy. In locked mode, new
+devices cannot sign in using the admin credentials alone.
+Keep the generated GATEPASS_CODE_SECRET unchanged; rotating it invalidates
+trusted-device cookies and existing signed sessions.
 
 Replace <CAMPUS> with the uppercase campus key, such as ICET, ARTS, POLY,
 SCHOOL, ITI, LAW, PHARMACY, or KMLPS. Change these public demo passwords if
-you change the Blueprint defaults. The admin demo login is in the administrator
-sign-in screen; the security demo login is inside Security Desk. The separate
-MessBuzz operations page is `/canteen-admin.html`. It manages menus and orders;
+you change the Blueprint defaults. The security demo login is inside Security
+Desk. The separate MessBuzz operations page is `/canteen-admin.html`; it
+manages menus and orders;
 the institution administrator account cannot edit menus or change kitchen
 order status. For a private non-demo mess account, set MESS_ADMIN_ID and
 MESS_ADMIN_PASSWORD in Render's private environment settings.
@@ -92,10 +100,11 @@ but they do not make ephemeral storage durable.
 
 Render's free Postgres database currently expires 30 days after creation and
 has no backups. It is suitable for a short demo, not ongoing student records.
-For a real pilot, first migrate JSON records to a managed, backed-up database
-and move PDFs to private durable object storage. That migration is not
-implemented yet. Do not upload real certificates, counselling details or
-student records to a free ephemeral demo deployment.
+For durable file storage without migrating the app, attach a Render persistent
+disk mounted at `/var/data` and set `DATA_DIR=/var/data`. Render does not allow
+persistent disks on free web services, so this requires a paid service and disk.
+The disk is not enabled in the Blueprint by default. Do not upload real
+certificates, counselling details or student records to free ephemeral storage.
 
 OPTIONAL FEE PAYMENT CONFIGURATION
 ---------------------------------

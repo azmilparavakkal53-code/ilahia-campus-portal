@@ -11,7 +11,9 @@ services:
       - key: NODE_ENV
         value: production
       - key: DEMO_ACCOUNTS_JSON
-        value: '{"admin":{"id":"DEMO-ADMIN","password":"DemoAdmin-2026!","displayName":"Demo Administrator"},"messAdmin":{"id":"DEMO-MESS-ADMIN","password":"DemoMess-2026!","displayName":"Demo Mess Admin"},"student":{"id":"DEMO-{CAMPUS}-STUDENT","password":"DemoStudent-2026!","displayName":"Demo Student"},"teacher":{"id":"DEMO-{CAMPUS}-STAFF","password":"DemoStaff-2026!","displayName":"Demo Faculty"},"hod":{"id":"DEMO-{CAMPUS}-HOD","password":"DemoHod-2026!","displayName":"Demo HOD"},"security":{"id":"DEMO-{CAMPUS}-SECURITY","password":"DemoSecurity-2026!","displayName":"Demo Security"}}'
+        value: '{"messAdmin":{"id":"DEMO-MESS-ADMIN","password":"DemoMess-2026!","displayName":"Demo Mess Admin"},"student":{"id":"DEMO-{CAMPUS}-STUDENT","password":"DemoStudent-2026!","displayName":"Demo Student"},"teacher":{"id":"DEMO-{CAMPUS}-STAFF","password":"DemoStaff-2026!","displayName":"Demo Faculty"},"hod":{"id":"DEMO-{CAMPUS}-HOD","password":"DemoHod-2026!","displayName":"Demo HOD"},"security":{"id":"DEMO-{CAMPUS}-SECURITY","password":"DemoSecurity-2026!","displayName":"Demo Security"}}'
+      - key: ADMIN_DEVICE_MODE
+        value: enroll
       - key: CAMPUS_ACCOUNTS_JSON
         sync: false
       - key: ADMIN_ID

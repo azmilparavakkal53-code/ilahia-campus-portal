@@ -1877,9 +1877,8 @@
                     <label class="block text-xs font-semibold text-slate-700 mb-1">Master Password</label>
                     <input type="password" id="adminPass" placeholder="Enter administrator password" autocomplete="current-password" class="w-full border border-slate-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-1 focus:ring-blue-600">
                 </div>
-                <div id="adminDemoCredentialHint" class="hidden rounded-lg border border-blue-100 bg-blue-50 p-3 text-xs text-blue-900" aria-live="polite">
-                    <p><strong>Demo sign-in</strong> · <span id="adminDemoCredentialText"></span></p>
-                    <div class="mt-2 flex flex-wrap gap-2"><button type="button" onclick="fillAdminDemoCredentials()" class="rounded-md border border-blue-300 bg-white px-3 py-1.5 font-semibold text-blue-900 hover:bg-blue-100">Fill demo sign-in</button><button type="button" onclick="openAdminDemoLogin()" class="rounded-md bg-blue-700 px-3 py-1.5 font-semibold text-white hover:bg-blue-800">Sign in automatically</button></div>
+                <div id="adminDemoCredentialHint" class="rounded-lg border border-amber-200 bg-amber-50 p-3 text-xs text-amber-900" aria-live="polite">
+                    <p><strong>Administrator access</strong> · Use the private credentials configured for this portal. Admin passwords are not published as demo credentials.</p>
                 </div>
                 <button onclick="verifyAdminLogin()" class="w-full bg-slate-900 hover:bg-slate-800 text-white font-medium py-2.5 rounded-lg text-sm transition shadow-sm">
                     Launch Expanded Dashboard
@@ -3061,7 +3060,6 @@
         };
         let currentPortalDisplayName = '';
         let pendingPortalCampusSession = null;
-        let localAdminDemoCredentials = null;
         function setActiveSessionRole(role) {
             currentSessionRole = ['student', 'teacher', 'hod', 'admin'].includes(role) ? role : null;
             try {
@@ -7550,46 +7548,28 @@ async function requestMentorAppointment(event) {
             void (async () => {
                 try {
                     const response = await fetch('/api/session', { cache: 'no-store' });
-                    if (!response.ok) { await loadAdminDemoCredentials(); return; }
+                    if (!response.ok) return;
                     const session = await response.json();
-                    if (session.role !== 'admin') { await loadAdminDemoCredentials(); return; }
+                    if (session.role !== 'admin') return;
                     setActiveSessionRole('admin'); currentSessionUserId = session.userId || '';
                     document.getElementById('adminLoginCard').classList.add('hidden');
                     document.getElementById('adminDashboardCard').classList.remove('hidden');
                     updateAdminStats(); loadCampusMetricsIntoForm();
                     void Promise.allSettled([loadAdminAIKnowledgeDatabase(), loadOfficeLeaveRequests(), loadOfficialSiteSyncStatus(), loadAdminCampusNotices(), loadAdminBugReports()]);
-                } catch (_) { await loadAdminDemoCredentials(); }
+                } catch (_) { /* The private administrator login remains available. */ }
             })();
         } 
 
-        async function loadAdminDemoCredentials() {
-            const hint = document.getElementById('adminDemoCredentialHint');
-            if (!hint) return;
-            hint.classList.add('hidden');
-            localAdminDemoCredentials = null;
+        function adminDeviceId() {
+            const key = 'ilahiaAdminTrustedDeviceId';
             try {
-                const response = await fetch('/api/campuses', { cache: 'no-store' });
-                if (!response.ok) return;
-                const campuses = await response.json();
-                const credentials = campuses.find(campus => campus.demoAdmin)?.demoAdmin;
-                if (!credentials?.id || !credentials?.password) return;
-                localAdminDemoCredentials = credentials;
-                document.getElementById('adminDemoCredentialText').textContent = `Username: ${credentials.id} · Password: ${credentials.password}`;
-                hint.classList.remove('hidden');
-            } catch (_) { /* Configured admin accounts do not expose local demo credentials. */ }
-        }
-
-        function fillAdminDemoCredentials() {
-            if (!localAdminDemoCredentials) return;
-            document.getElementById('adminUser').value = localAdminDemoCredentials.id;
-            document.getElementById('adminPass').value = localAdminDemoCredentials.password;
-        }
-
-        async function openAdminDemoLogin() {
-            if (!localAdminDemoCredentials) { await loadAdminDemoCredentials(); }
-            if (!localAdminDemoCredentials) { alert('A demo admin account is not configured for this deployment.'); return; }
-            fillAdminDemoCredentials();
-            await verifyAdminLogin();
+                let id = localStorage.getItem(key);
+                if (!/^[a-f0-9-]{36}$/i.test(id || '')) {
+                    id = crypto.randomUUID ? crypto.randomUUID() : `${Date.now().toString(16)}-${Math.random().toString(16).slice(2)}-4${Math.random().toString(16).slice(2, 5)}-a${Math.random().toString(16).slice(2, 5)}-${Math.random().toString(16).slice(2, 14)}`.slice(0, 36);
+                    localStorage.setItem(key, id);
+                }
+                return id;
+            } catch (_) { throw new Error('This browser must allow local storage to enroll as an administrator device.'); }
         }
  
         function closeAdminModal() { 
@@ -7613,11 +7593,12 @@ async function requestMentorAppointment(event) {
             try {
                 const response = await fetch('/api/session/login', {
                     method: 'POST', credentials: 'same-origin', cache: 'no-store',
-                    headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ id: u, password: p, role: 'admin' })
+                    headers: { 'Content-Type': 'application/json', 'X-Ilahia-Device-Id': adminDeviceId() },
+                    body: JSON.stringify({ id: u, password: p, role: 'admin', deviceId: adminDeviceId() })
                 });
                 const result = await response.json().catch(() => ({}));
                 if (!response.ok) throw new Error(result.error || 'Invalid administrator credentials.');
+                if (result.deviceEnrolled) alert('This browser is enrolled for administrator access. Sign in on every current device before switching ADMIN_DEVICE_MODE to locked in Render.');
                 setActiveSessionRole('admin');
                 const sessionResponse = await fetch('/api/session', { credentials: 'same-origin', cache: 'no-store' });
                 const signedInSession = sessionResponse.ok ? await sessionResponse.json() : null;
