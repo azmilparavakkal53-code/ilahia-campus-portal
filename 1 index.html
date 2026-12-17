@@ -5568,7 +5568,7 @@ async function requestMentorAppointment(event) {
             try {
                 const response = await fetch('/api/security/gatepasses/scan', { method: 'POST', credentials: 'same-origin', cache: 'no-store', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ payload }) });
                 const result = await response.json().catch(() => ({})); if (!response.ok) throw new Error(result.error || 'The gate pass could not be verified.');
-                resultBox.innerHTML = `<div class="rounded-lg border border-emerald-300 bg-emerald-50 p-3"><p class="text-sm font-extrabold text-emerald-900"><i class="fa-solid fa-circle-check mr-1"></i>PASS VERIFIED · NOW INVALID</p><p class="mt-2 text-xs"><strong>Holder:</strong> ${escapeHTML(result.requesterName || result.requesterId)} · ${escapeHTML(result.requesterRole)}</p><p class="mt-1 text-xs"><strong>ID:</strong> ${escapeHTML(result.requesterId)}</p><p class="mt-1 text-xs"><strong>Pass:</strong> ${escapeHTML(result.passCode)}</p><p class="mt-1 text-xs"><strong>Destination:</strong> ${escapeHTML(result.destination)}</p><p class="mt-1 whitespace-pre-wrap text-xs"><strong>Purpose:</strong> ${escapeHTML(result.reason)}</p><p class="mt-1 text-xs"><strong>Departure:</strong> ${escapeHTML(formatGatepassDateTime(result.departureDate,result.departureTime))}</p><p class="mt-1 text-xs"><strong>Return:</strong> ${escapeHTML(formatGatepassDateTime(result.returnDate,result.returnTime))}</p><p class="mt-2 border-t border-emerald-200 pt-2 text-[10px] text-emerald-800">Scan recorded ${escapeHTML(new Date(result.verifiedAt).toLocaleString())}. This pass cannot be scanned again.</p></div>`;
+                resultBox.innerHTML = `<div class="rounded-lg border border-emerald-300 bg-emerald-50 p-3"><p class="text-sm font-extrabold text-emerald-900"><i class="fa-solid fa-circle-check mr-1"></i>APPROVED PASS · VERIFIED AT GATE</p><p class="mt-2 text-xs"><strong>Pass owner:</strong> ${escapeHTML(result.requesterName || result.requesterId)} · ${escapeHTML(result.requesterRole)}</p><p class="mt-1 text-xs"><strong>ID:</strong> ${escapeHTML(result.requesterId)}</p><p class="mt-1 text-xs"><strong>Pass:</strong> ${escapeHTML(result.passCode)}</p><p class="mt-1 text-xs"><strong>Destination:</strong> ${escapeHTML(result.destination)}</p><p class="mt-1 whitespace-pre-wrap text-xs"><strong>Purpose:</strong> ${escapeHTML(result.reason)}</p><p class="mt-1 text-xs"><strong>Departure:</strong> ${escapeHTML(formatGatepassDateTime(result.departureDate,result.departureTime))}</p><p class="mt-1 text-xs"><strong>Return:</strong> ${escapeHTML(formatGatepassDateTime(result.returnDate,result.returnTime))}</p><p class="mt-2 border-t border-emerald-200 pt-2 text-[10px] text-emerald-800">Owner and scan time saved to the campus gate register: ${escapeHTML(new Date(result.verifiedAt).toLocaleString())}. Single-use pass closed.</p></div>`;
                 status.textContent = 'Verified successfully. Ask the holder to proceed according to campus gate procedure.'; await loadRecentSecurityScans();
             } catch (error) { status.textContent = error.message; resultBox.innerHTML = `<p class="rounded-lg border border-rose-200 bg-rose-50 p-3 text-xs font-semibold text-rose-800">${escapeHTML(error.message)}</p>`; }
             finally { securityScanBusy = false; }
@@ -5627,6 +5627,7 @@ async function requestMentorAppointment(event) {
         }
         let activeVirtualGatepass = null;
         let virtualGatepassTimer = null;
+        let virtualGatepassScanPollTimer = null;
         let virtualGatepassLoading = false;
         function ensureVirtualGatepassViewer() {
             let overlay = document.getElementById('virtualGatepassOverlay');
@@ -5639,10 +5640,10 @@ async function requestMentorAppointment(event) {
                 <div class="absolute inset-0 pointer-events-none opacity-[0.045]" style="background-image:repeating-linear-gradient(135deg,transparent,transparent 42px,#047857 43px,#047857 46px)"></div>
                 <header class="relative flex items-center justify-between gap-3 bg-emerald-900 px-5 py-4 text-white"><div><p class="text-[10px] font-bold uppercase tracking-[0.22em] text-emerald-200">Ilahia Trust · Live Pass</p><h2 class="text-lg font-extrabold">Virtual Gate Pass</h2></div><button type="button" onclick="closeVirtualGatepass()" aria-label="Close virtual pass" class="rounded-lg p-2 text-white hover:bg-white/15">✕</button></header>
                 <div class="relative space-y-3 p-5 text-xs">
-                    <div class="flex flex-wrap items-center justify-between gap-2"><span id="virtualGatepassStatus" class="rounded-full bg-emerald-100 px-3 py-1 font-bold text-emerald-800">Approved · Show live screen</span><span id="virtualGatepassReference" class="font-mono text-slate-500"></span></div>
-                    <div class="grid grid-cols-1 gap-3 sm:grid-cols-2"><div><span class="text-[10px] uppercase tracking-wide text-slate-500">Destination</span><p id="virtualGatepassDestination" class="mt-1 font-bold text-slate-900"></p></div><div><span class="text-[10px] uppercase tracking-wide text-slate-500">Purpose</span><p id="virtualGatepassReason" class="mt-1 text-slate-800"></p></div><div><span class="text-[10px] uppercase tracking-wide text-slate-500">Departure</span><p id="virtualGatepassDeparture" class="mt-1 font-semibold"></p></div><div><span class="text-[10px] uppercase tracking-wide text-slate-500">Expected return</span><p id="virtualGatepassReturn" class="mt-1 font-semibold"></p></div></div>
+                    <div class="flex flex-wrap items-center justify-between gap-2"><span id="virtualGatepassStatus" class="rounded-full bg-emerald-100 px-3 py-1 font-bold text-emerald-800">APPROVED · WAITING FOR SECURITY SCAN</span><span id="virtualGatepassReference" class="font-mono text-slate-500"></span></div>
+                    <div class="grid grid-cols-1 gap-3 sm:grid-cols-2"><div><span class="text-[10px] uppercase tracking-wide text-slate-500">Pass holder</span><p id="virtualGatepassOwner" class="mt-1 font-bold text-slate-900"></p></div><div><span class="text-[10px] uppercase tracking-wide text-slate-500">Destination</span><p id="virtualGatepassDestination" class="mt-1 font-bold text-slate-900"></p></div><div><span class="text-[10px] uppercase tracking-wide text-slate-500">Purpose</span><p id="virtualGatepassReason" class="mt-1 text-slate-800"></p></div><div><span class="text-[10px] uppercase tracking-wide text-slate-500">Departure</span><p id="virtualGatepassDeparture" class="mt-1 font-semibold"></p></div><div><span class="text-[10px] uppercase tracking-wide text-slate-500">Expected return</span><p id="virtualGatepassReturn" class="mt-1 font-semibold"></p></div></div>
                     <div class="rounded-xl border border-emerald-200 bg-emerald-50 p-4 text-center"><p class="text-[10px] font-bold uppercase tracking-[0.18em] text-emerald-800">Live security QR</p><div id="virtualGatepassQr" class="mx-auto my-2 flex min-h-52 w-full max-w-56 items-center justify-center rounded-lg bg-white p-2" aria-label="Rotating, single-use gate-pass QR"></div><p id="virtualGatepassCode" class="hidden"></p><p class="text-[10px] text-slate-600">QR changes in <strong id="virtualGatepassCountdown">--</strong> seconds · one successful scan invalidates this pass</p><p id="virtualGatepassExpiry" class="mt-1 text-[10px] font-semibold text-emerald-900"></p></div>
-                    <p class="text-[10px] leading-relaxed text-slate-500">Keep this live pass open and let campus security scan it. Screenshots cannot be blocked by browsers, so the QR changes every 30 seconds, is checked by the server, and becomes unusable after one scan or its expiry.</p>
+                    <p id="virtualGatepassScanNotice" class="rounded-lg bg-emerald-50 p-3 text-[11px] font-semibold leading-relaxed text-emerald-900" aria-live="polite">Keep this live pass open and let campus security scan it. The QR changes every 30 seconds and is invalidated after its first successful scan.</p>
                     <p id="virtualGatepassError" class="hidden text-center font-semibold text-rose-700" aria-live="polite"></p>
                 </div>
             </section>`;
@@ -5673,11 +5674,38 @@ async function requestMentorAppointment(event) {
                 errorBox.classList.remove('hidden');
             } finally { virtualGatepassLoading = false; }
         }
+        async function checkVirtualGatepassScanStatus() {
+            if (!activeVirtualGatepass || activeVirtualGatepass.scanned) return;
+            try {
+                const response = await fetch('/api/gatepasses', { credentials: 'same-origin', cache: 'no-store' });
+                const passes = await response.json().catch(() => []);
+                if (!response.ok || !Array.isArray(passes)) return;
+                const pass = passes.find(item => item.id === activeVirtualGatepass.id);
+                if (!pass?.scannedAt) return;
+                activeVirtualGatepass.scanned = true;
+                if (virtualGatepassTimer) clearInterval(virtualGatepassTimer);
+                virtualGatepassTimer = null;
+                document.getElementById('virtualGatepassStatus').textContent = 'APPROVED · VERIFIED BY CAMPUS SECURITY';
+                document.getElementById('virtualGatepassStatus').className = 'rounded-full bg-emerald-200 px-3 py-1 font-extrabold text-emerald-950';
+                document.getElementById('virtualGatepassQr')?.replaceChildren();
+                document.getElementById('virtualGatepassCode').textContent = 'USED';
+                document.getElementById('virtualGatepassCountdown').textContent = '—';
+                document.getElementById('virtualGatepassExpiry').textContent = `Verified at ${new Date(pass.scannedAt).toLocaleString()}`;
+                const notice = document.getElementById('virtualGatepassScanNotice');
+                notice.textContent = 'Your approved gate pass was scanned successfully by campus security and recorded in the gate register. This single-use pass is now closed.';
+                notice.className = 'rounded-lg border border-emerald-300 bg-emerald-100 p-3 text-[11px] font-bold leading-relaxed text-emerald-950';
+            } catch (_) { /* A temporary network issue should not interrupt the live QR. */ }
+        }
         async function openVirtualGatepass(role, requestId) {
             const item = getMyGatepass(role, requestId);
             if (!item) { alert('This gate pass is not approved yet. Refresh your gate pass list.'); return; }
             activeVirtualGatepass = { id: item.id };
             const overlay = ensureVirtualGatepassViewer();
+            document.getElementById('virtualGatepassStatus').textContent = 'APPROVED · WAITING FOR SECURITY SCAN';
+            document.getElementById('virtualGatepassStatus').className = 'rounded-full bg-emerald-100 px-3 py-1 font-bold text-emerald-800';
+            document.getElementById('virtualGatepassOwner').textContent = item.requesterName || currentPortalDisplayName || item.requesterId || 'Pass holder';
+            document.getElementById('virtualGatepassScanNotice').textContent = 'Keep this live pass open and let campus security scan it. The QR changes every 30 seconds and is invalidated after its first successful scan.';
+            document.getElementById('virtualGatepassScanNotice').className = 'rounded-lg bg-emerald-50 p-3 text-[11px] font-semibold leading-relaxed text-emerald-900';
             document.getElementById('virtualGatepassReference').textContent = item.passCode;
             document.getElementById('virtualGatepassDestination').textContent = item.destination;
             document.getElementById('virtualGatepassReason').textContent = item.reason;
@@ -5687,6 +5715,7 @@ async function requestMentorAppointment(event) {
             document.body.style.overflow = 'hidden';
             await refreshVirtualGatepass();
             if (virtualGatepassTimer) clearInterval(virtualGatepassTimer);
+            if (virtualGatepassScanPollTimer) clearInterval(virtualGatepassScanPollTimer);
             virtualGatepassTimer = setInterval(() => {
                 const code = document.getElementById('virtualGatepassCode');
                 if (!activeVirtualGatepass || !code) return;
@@ -5695,12 +5724,16 @@ async function requestMentorAppointment(event) {
                 document.getElementById('virtualGatepassCountdown').textContent = String(remaining);
                 if (remaining === 0) refreshVirtualGatepass();
             }, 1000);
+            virtualGatepassScanPollTimer = setInterval(checkVirtualGatepassScanStatus, 3000);
+            void checkVirtualGatepassScanStatus();
         }
         function closeVirtualGatepass() {
             activeVirtualGatepass = null;
             virtualGatepassLoading = false;
             if (virtualGatepassTimer) clearInterval(virtualGatepassTimer);
             virtualGatepassTimer = null;
+            if (virtualGatepassScanPollTimer) clearInterval(virtualGatepassScanPollTimer);
+            virtualGatepassScanPollTimer = null;
             const overlay = document.getElementById('virtualGatepassOverlay');
             if (overlay) { overlay.classList.add('hidden'); overlay.classList.remove('flex'); }
             document.body.style.overflow = '';

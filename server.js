@@ -2422,7 +2422,7 @@ const server = http.createServer(async (req, res) => {
       const reviewStatus = session.role === 'student' ? 'mentor_pending' : 'hod_pending';
       const request = {
         id: crypto.randomUUID(), passCode: `ILH-GP-${crypto.randomBytes(3).toString('hex').toUpperCase()}`,
-        requesterRole: session.role, requesterId: session.userId, requesterName: safeText(session.displayName, 60), campusKey: session.campusKey,
+        requesterRole: session.role, requesterId: session.userId, requesterName: safeText(session.displayName, 60) || session.userId, campusKey: session.campusKey,
         destination, mentorName, reason, departureDate, departureTime, returnDate, returnTime,
         status: reviewStatus, statusLabel: session.role === 'student' ? 'Waiting for Mentor Review' : 'Waiting for HOD Approval',
         createdAt: now, updatedAt: now, approvedAt: null, approvedBy: null,
