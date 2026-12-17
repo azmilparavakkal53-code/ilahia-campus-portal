@@ -68,17 +68,6 @@
         #trustMascotStage { position:relative; height:12.25rem; overflow:visible; pointer-events:none; }
         #trustMascotMover { position:absolute; z-index:10; left:calc(50% - 2.4rem); bottom:.25rem; translate:none; display:flex; align-items:center; gap:.55rem; width:max-content; max-width:calc(100vw - 1rem); cursor:pointer; touch-action:manipulation; user-select:none; pointer-events:auto; }
         #trustWelcome #trustMascotStage { width:100%; height:22rem; }
-        #campusPetButton { position:absolute; z-index:11; left:calc(50% - 9rem); bottom:3rem; display:grid; width:4.35rem; height:6rem; place-items:center; padding:0; border:0; border-radius:0; background:transparent; filter:drop-shadow(0 5px 6px #02081755); pointer-events:auto; touch-action:manipulation; animation:campus-pet-bob 2.7s ease-in-out infinite; }
-        #campusPetButton svg { position:relative; z-index:1; width:100%; height:100%; overflow:visible; }
-        #campusPetButton .pet-tail { transform-box:fill-box; transform-origin:0 50%; animation:campus-pet-tail .8s ease-in-out infinite alternate; }
-        #campusPetButton .pet-eye { transform-box:fill-box; transform-origin:center; animation:campus-pet-blink 4.6s ease-in-out infinite; }
-        #campusPetButton.is-cheering { animation:campus-pet-cheer .55s ease-in-out 3; }
-        #campusPetButton.is-cheering .pet-tail { animation-duration:.18s; }
-        @keyframes campus-pet-bob { 0%,100% { transform:translateY(0) rotate(-2deg); } 50% { transform:translateY(-6px) rotate(2deg); } }
-        @keyframes campus-pet-tail { from { transform:rotate(-15deg); } to { transform:rotate(24deg); } }
-        @keyframes campus-pet-blink { 0%,45%,49%,100% { transform:scaleY(1); } 47%,48% { transform:scaleY(.12); } }
-        @keyframes campus-pet-cheer { 0%,100% { translate:0 0; rotate:0; } 30% { translate:0 -10px; rotate:-8deg; } 70% { translate:0 -6px; rotate:8deg; } }
-        @media (prefers-reduced-motion:reduce) { #campusPetButton,#campusPetButton .pet-tail,#campusPetButton .pet-eye { animation:none !important; } }
         #trustWelcome #trustMascotMover { left:auto; right:50%; bottom:0; transform:translateX(50%); flex-direction:column; align-items:center; gap:.15rem; }
         #trustWelcome .mila-animation-stage,#trustWelcome #trustMascotMover.is-sprite-emotion .mila-animation-stage { width:min(9.5rem,38vw); height:18.5rem; }
         #trustMascotMover.is-dragging { cursor:grabbing; }
@@ -178,7 +167,6 @@
         @media (max-width:380px) { .trust-mascot-character { width:3.8rem; height:4.2rem; } .trust-mascot-greeting { max-width:11rem; font-size:.62rem; } }
         @media (prefers-reduced-motion:reduce) { .trust-mascot-character, .trust-mascot-wave, .trust-mascot-gesture, .trust-mascot-blink, .trust-mascot-pupils, .trust-mascot-leg-left, .trust-mascot-leg-right, .trust-mascot-shoe-left, .trust-mascot-shoe-right, .trust-mascot-blush { animation:none; } }
         @media (max-width: 767px) {
-            #campusPetButton { left:calc(50% - 8.6rem); bottom:2.65rem; width:3.85rem; height:5.35rem; }
             #mainNav > div { align-items: stretch; }
             #mainNav #mobileNavActions { width: 100%; }
         }
@@ -579,32 +567,6 @@
                     <div class="relative mx-auto flex w-full max-w-xs flex-col items-center justify-end md:min-h-[21rem]">
                         <div class="absolute inset-x-3 bottom-2 h-40 rounded-full bg-blue-400/20 blur-3xl" aria-hidden="true"></div>
                         <div id="trustMascotStage" aria-label="Tara’s campus conversation greeting">
-                            <button type="button" id="campusPetButton" aria-label="Say hello to Pip, Tara’s campus pet" title="Pip, Tara’s campus pet" onclick="playCampusPetGreeting()">
-                                <svg viewBox="0 0 120 160" aria-hidden="true" focusable="false">
-                                    <defs>
-                                        <linearGradient id="pipFur" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fff2dc"/><stop offset=".58" stop-color="#e9c9a9"/><stop offset="1" stop-color="#c99a76"/></linearGradient>
-                                        <linearGradient id="pipHoodie" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#193966"/><stop offset="1" stop-color="#071a35"/></linearGradient>
-                                        <radialGradient id="pipEye"><stop stop-color="#4d342b"/><stop offset=".72" stop-color="#171821"/><stop offset=".78" stop-color="#050711"/></radialGradient>
-                                    </defs>
-                                    <ellipse cx="62" cy="151" rx="37" ry="5" fill="#020817" opacity=".25"/>
-                                    <path class="pet-tail" d="M86 112 Q112 108 106 91 Q103 82 96 90 Q99 101 84 100" fill="none" stroke="#d9b695" stroke-width="12" stroke-linecap="round"/>
-                                    <path d="M40 44 Q28 8 43 5 Q57 4 57 38 M68 38 Q70 4 85 9 Q98 14 81 47" fill="url(#pipFur)" stroke="#a97c5c" stroke-width="2.5"/>
-                                    <path d="M42 35 Q40 16 46 14 Q51 17 52 37 M73 37 Q76 17 83 17 Q86 23 80 39" fill="#d998a2" opacity=".82"/>
-                                    <ellipse cx="61" cy="54" rx="40" ry="38" fill="url(#pipFur)" stroke="#a97c5c" stroke-width="2.5"/>
-                                    <ellipse cx="35" cy="65" rx="10" ry="6" fill="#e99e9d" opacity=".4"/><ellipse cx="86" cy="65" rx="10" ry="6" fill="#e99e9d" opacity=".4"/>
-                                    <ellipse cx="48" cy="54" rx="10" ry="13" fill="#fff"/><ellipse cx="74" cy="54" rx="10" ry="13" fill="#fff"/>
-                                    <ellipse class="pet-eye" cx="50" cy="55" rx="6.5" ry="9" fill="url(#pipEye)"/><ellipse class="pet-eye" cx="72" cy="55" rx="6.5" ry="9" fill="url(#pipEye)"/>
-                                    <circle cx="52" cy="51" r="2.5" fill="#fff"/><circle cx="74" cy="51" r="2.5" fill="#fff"/>
-                                    <path d="M57 69 Q61 65 65 69 Q63 75 59 73Z" fill="#b86f72"/><path d="M55 78 Q61 84 68 77" fill="none" stroke="#805346" stroke-width="2.2" stroke-linecap="round"/>
-                                    <path d="M42 84 Q61 76 81 85 L94 119 Q79 133 61 132 Q41 132 28 119Z" fill="url(#pipHoodie)" stroke="#0b1425" stroke-width="2"/>
-                                    <path d="M47 84 Q60 93 75 84 M51 91 L51 100 M70 91 L70 100" fill="none" stroke="#8795aa" stroke-width="2" stroke-linecap="round"/>
-                                    <path d="M55 94 L61 108 L67 94Z" fill="#f6c957"/><path d="M59 98 L62 101 L65 98 L65 105 L59 105Z" fill="#14294b"/>
-                                    <path d="M36 124 Q60 133 86 124 L91 142 Q78 150 61 149 Q43 150 31 142Z" fill="#0a1425"/>
-                                    <path d="M37 143 Q47 140 56 145 L54 153 Q42 157 31 152Z M67 145 Q77 140 86 143 L92 152 Q81 157 68 153Z" fill="#14294b" stroke="#080e1a" stroke-width="2"/>
-                                    <path d="M35 151 Q44 153 54 150 M69 150 Q79 153 88 150" stroke="#f6c957" stroke-width="1.6"/>
-                                </svg>
-                            </button>
-                            <span id="campusPetStatus" class="sr-only" aria-live="polite"></span>
                             <div id="trustMascotMover" tabindex="0" role="button" aria-label="Open Tara’s campus chat" title="Open Tara’s campus chat">
                                 <div class="mila-animation-stage" aria-label="Tara, Ilahia campus companion">
                                     <img class="trust-mascot-character" src="/assets/mascots/ilahia-goldhoodie-v2.png" alt="Tara wearing the Ilahia navy and gold hoodie" width="342" height="768" loading="eager" decoding="async" fetchpriority="high">
@@ -19915,7 +19877,6 @@ function findAlignmentPattern(matrix, alignmentPatternQuads, topRight, topLeft, 
   window.openCourseFinder=window.openCourseFinderForCollege;
   window.closeCourseFinder=close;
   document.addEventListener('keydown',event=>{if(event.key==='Escape'&&!root.hidden)close();});
-  window.playCampusPetGreeting=function(){const pet=document.getElementById('campusPetButton'),status=document.getElementById('campusPetStatus');if(!pet)return;pet.classList.remove('is-cheering');void pet.offsetWidth;pet.classList.add('is-cheering');if(status)status.textContent='Pip chirps hello! Tap Tara to open campus chat.';window.setTimeout(()=>pet.classList.remove('is-cheering'),1800);};
 })();</script><script src="/assets/campus-chess-engine.js"></script><script src="/assets/campus-escape-room.js"></script>
 </body>
 </html>
