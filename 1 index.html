@@ -254,6 +254,21 @@
             #studentDashboardCard, #teacherDashboardCard, #adminDashboardCard { max-height:96dvh; border-radius:1rem; }
             #studentDashboardCard > div:first-child, #teacherDashboardCard > div:first-child { flex-wrap:wrap; }
             #studentDashboardCard .overflow-y-auto, #teacherDashboardCard .overflow-y-auto, #adminDashboardCard .overflow-y-auto { padding:1rem; }
+            #studentDashboardCard > div:first-child { position:relative; flex:0 0 auto; gap:.5rem; padding:.75rem; }
+            #studentDashboardCard > div:first-child > div:first-child { flex:1 1 100%; min-width:0; padding-right:2.25rem; }
+            #studentDashboardCard > div:first-child > div:nth-child(2) { width:100%; max-width:100%; flex-wrap:nowrap; justify-content:flex-start; gap:.45rem; overflow-x:auto; overscroll-behavior-x:contain; padding:0 0 .2rem; scrollbar-width:none; -webkit-overflow-scrolling:touch; }
+            #studentDashboardCard > div:first-child > div:nth-child(2)::-webkit-scrollbar { display:none; }
+            #studentDashboardCard > div:first-child > div:nth-child(2) > button,
+            #studentDashboardCard > div:first-child > div:nth-child(2) > details > summary { display:inline-flex; flex:0 0 auto; align-items:center; min-height:2.75rem; white-space:nowrap; }
+            #studentDashboardCard > div:first-child > div:nth-child(2) > button:last-child { position:absolute; top:.7rem; right:.75rem; display:grid; width:2.5rem; min-height:2.5rem; place-items:center; border-radius:.65rem; background:rgba(255,255,255,.12); }
+            #teacherDashboardCard > div:first-child { flex:0 0 auto; gap:.5rem; padding:.75rem; }
+            #teacherDashboardCard > div:first-child > div:first-child { flex:1 1 auto; min-width:0; }
+            #teacherDashboardCard > div:first-child > div:first-child h3 { font-size:.9rem; line-height:1.2; }
+            #teacherDashboardCard > div:first-child > div:nth-child(2) { flex:0 0 auto; gap:.4rem; }
+            #teacherDashboardCard > div:first-child > div:nth-child(2) > button,
+            #teacherDashboardCard > div:first-child > div:nth-child(2) > details > summary { display:inline-flex; min-width:2.75rem; min-height:2.75rem; align-items:center; justify-content:center; }
+            #adminDashboardCard > div:first-child { flex:0 0 auto; gap:.55rem; padding:.75rem; }
+            #adminDashboardCard > div:first-child h3 { max-width:calc(100vw - 6rem); font-size:.9rem; line-height:1.2; }
         }
     /* Mila is built from separate SVG body parts so her movements stay connected. */
         .mila-rig { transform-box:view-box; transform-origin:50% 100%; }
