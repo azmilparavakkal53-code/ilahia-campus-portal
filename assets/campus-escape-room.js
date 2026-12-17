@@ -145,7 +145,7 @@
       return `<input type="text" inputmode="numeric" pattern="[1-${size}]" maxlength="1" aria-label="Row ${row + 1}, column ${col + 1}" ${given ? 'readonly' : ''} value="${value || ''}" oninput="setCampusSudokuCell(${index},this.value)" class="aspect-square min-w-0 rounded-none border border-slate-600 bg-slate-950 p-0 text-center ${advanced ? 'text-xs sm:text-base' : 'text-2xl'} font-black text-white outline-none focus:z-10 focus:border-amber-300 focus:ring-2 focus:ring-amber-300/40 read-only:bg-slate-700 read-only:text-amber-200${borders}">`;
     }).join('');
     const clock = run.timed ? `<span class="rounded-lg border border-rose-300/30 bg-rose-400/10 px-3 py-2 text-center text-rose-100"><small class="block text-[8px] uppercase">Time left</small><strong id="escapeRoomTimer">${formatTime(run.remaining)}</strong></span>` : '<span class="rounded-lg border border-cyan-300/30 bg-cyan-400/10 px-3 py-2 text-center text-cyan-100"><small class="block text-[8px] uppercase">Mode</small><strong>Relaxed</strong></span>';
-    root.innerHTML = `<div class="mb-5 flex flex-wrap items-center justify-between gap-3"><div><button type="button" onclick="quitCampusEscapeRoom()" class="mb-2 text-[10px] font-semibold text-slate-300 hover:text-white"><i class="fa-solid fa-arrow-left mr-1"></i>Game list</button><p class="text-[9px] font-black uppercase tracking-[.2em] text-amber-300">${escapeHtml(missions.find(item => item.id === run.id)?.subject)}</p><h3 class="mt-1 text-xl font-black">${advanced ? 'Sudoku Master · 9×9' : 'Sudoku Starter · 4×4'}</h3></div><div class="flex gap-2">${clock}<span class="rounded-lg border border-amber-300/30 bg-amber-400/10 px-3 py-2 text-center text-amber-100"><small class="block text-[8px] uppercase">Hints used</small><strong>${run.hints}</strong></span></div></div><article class="mx-auto max-w-2xl rounded-2xl border border-slate-700 bg-gradient-to-br from-slate-800 to-slate-900 p-3 text-center sm:p-6"><p class="text-xs leading-relaxed text-slate-300">Fill each row, column and ${boxSize}×${boxSize} box with 1–${size}. Shaded cells are fixed clues.</p><div class="mx-auto mt-5 grid w-full ${advanced ? 'max-w-xs sm:max-w-md' : 'max-w-xs'} overflow-hidden rounded-lg border-2 border-amber-300 bg-slate-700" style="grid-template-columns:repeat(${size},minmax(0,1fr))" role="group" aria-label="${size} by ${size} Sudoku grid">${cells}</div><div id="escapeRoomFeedback" class="mt-3 min-h-8 text-xs" aria-live="polite">${run.hintMessage ? `<p class="rounded-lg border border-amber-300/20 bg-amber-300/10 p-2 text-amber-100">${escapeHtml(run.hintMessage)}</p>` : ''}</div><div class="mt-3 flex flex-wrap justify-center gap-2"><button type="button" onclick="revealCampusEscapeHint()" ${run.hints >= 3 ? 'disabled' : ''} class="rounded-lg border border-amber-300/40 px-3 py-2 text-[10px] font-bold text-amber-100 hover:bg-amber-300/10 disabled:opacity-50"><i class="fa-regular fa-lightbulb mr-1"></i>Reveal a hint (${Math.max(0, 3 - run.hints)} left)</button><button type="button" onclick="checkCampusSudoku()" class="rounded-lg bg-emerald-400 px-4 py-2 text-[10px] font-black text-emerald-950 hover:bg-emerald-300">Check Sudoku</button></div></article><p class="mt-3 text-center text-[10px] text-slate-400">Your best score is saved to this student account on this device.</p>`;
+    root.innerHTML = `<div class="mb-5 flex flex-wrap items-center justify-between gap-3"><div><button type="button" onclick="quitCampusEscapeRoom()" class="mb-2 text-[10px] font-semibold text-slate-300 hover:text-white"><i class="fa-solid fa-arrow-left mr-1"></i>Game list</button><p class="text-[9px] font-black uppercase tracking-[.2em] text-amber-300">${escapeHtml(missions.find(item => item.id === run.id)?.subject)}</p><h3 class="mt-1 text-xl font-black">${advanced ? 'Sudoku Master · 9×9' : 'Sudoku Starter · 4×4'}</h3></div><div class="flex gap-2">${clock}<span class="rounded-lg border border-amber-300/30 bg-amber-400/10 px-3 py-2 text-center text-amber-100"><small class="block text-[8px] uppercase">Hints used</small><strong>${run.hints} / 3</strong></span></div></div><article class="mx-auto max-w-2xl rounded-2xl border border-slate-700 bg-gradient-to-br from-slate-800 to-slate-900 p-3 text-center sm:p-6"><div class="rounded-lg border border-slate-700 bg-slate-950/60 p-3 text-left"><h4 class="text-xs font-bold text-white">How to play</h4><ol class="mt-2 list-inside list-decimal space-y-1 text-[11px] leading-relaxed text-slate-300"><li>Tap an empty square and enter one number from 1 to ${size} using your keyboard.</li><li>Every row, column, and ${boxSize}×${boxSize} box must contain each number once.</li><li>Gray squares are fixed clues. Gold lines mark the smaller boxes.</li></ol><p class="mt-2 text-[10px] text-amber-100">A hint fills one empty square with its correct number. You can use up to 3.</p></div><div class="mx-auto mt-4 grid w-full ${advanced ? 'max-w-xs sm:max-w-md' : 'max-w-xs'} overflow-hidden rounded-lg border-2 border-amber-300 bg-slate-700" style="grid-template-columns:repeat(${size},minmax(0,1fr))" role="group" aria-label="${size} by ${size} Sudoku grid">${cells}</div><div class="mt-2 flex flex-wrap justify-center gap-3 text-[10px] text-slate-300"><span><i class="mr-1 inline-block h-3 w-3 rounded-sm bg-slate-700 align-middle"></i>Given clue</span><span><i class="mr-1 inline-block h-3 w-3 rounded-sm border border-slate-500 bg-slate-950 align-middle"></i>Your entry</span></div><div id="escapeRoomFeedback" class="mt-3 min-h-8 text-xs" aria-live="polite">${run.hintMessage ? `<p class="rounded-lg border border-amber-300/20 bg-amber-300/10 p-2 text-amber-100">${escapeHtml(run.hintMessage)}</p>` : '<p class="text-slate-400">Fill the grid, then choose Check my answers.</p>'}</div><div class="mt-3 flex flex-wrap justify-center gap-2"><button type="button" onclick="revealCampusEscapeHint()" ${run.hints >= 3 ? 'disabled' : ''} class="min-h-11 rounded-lg border border-amber-300/40 px-3 py-2 text-[11px] font-bold text-amber-100 hover:bg-amber-300/10 disabled:opacity-50"><i class="fa-regular fa-lightbulb mr-1"></i>Reveal a hint (${Math.max(0, 3 - run.hints)} left)</button><button type="button" onclick="clearCampusSudokuEntries()" class="min-h-11 rounded-lg border border-slate-500 px-3 py-2 text-[11px] font-bold text-slate-200 hover:bg-slate-700">Clear my entries</button><button type="button" onclick="checkCampusSudoku()" class="min-h-11 rounded-lg bg-emerald-400 px-4 py-2 text-[11px] font-black text-emerald-950 hover:bg-emerald-300">Check my answers</button></div></article><p class="mt-3 text-center text-[10px] text-slate-400">Your best score is saved to this student account on this device.</p>`;
   }
 
   function setCampusSudokuCell(index, value) {
@@ -154,9 +154,16 @@
     if (config.givens[index]) return;
     const size = run.id === 'sudoku-advanced' ? 9 : 4;
     const digit = String(value).replace(/[^0-9]/g, '').slice(-1);
-    if (digit && (Number(digit) < 1 || Number(digit) > size)) return;
+    if (digit && (Number(digit) < 1 || Number(digit) > size)) { const cell = view()?.querySelector(`[aria-label="Row ${Math.floor(index / size) + 1}, column ${index % size + 1}"]`); if (cell) cell.value = run.sudokuGrid[index] || ''; return; }
     run.sudokuGrid[index] = digit ? Number(digit) : 0;
     run.hintMessage = '';
+  }
+
+  function clearCampusSudokuEntries() {
+    if (!run || !run.id.startsWith('sudoku-')) return;
+    const config = run.id === 'sudoku-advanced' ? advancedSudokuPuzzle : sudokuPuzzle;
+    run.sudokuGrid = [...config.givens]; run.hintMessage = '';
+    renderSudokuPuzzle();
   }
 
   function checkCampusSudoku() {
@@ -165,7 +172,7 @@
     const size = run.id === 'sudoku-advanced' ? 9 : 4, boxSize = run.id === 'sudoku-advanced' ? 3 : 2;
     const grid = run.sudokuGrid;
     const feedback = document.getElementById('escapeRoomFeedback');
-    if (grid.some(value => !value)) { if (feedback) feedback.textContent = 'Fill every empty cell before checking.'; return; }
+    if (grid.some(value => !value)) { if (feedback) feedback.innerHTML = '<p class="rounded-lg border border-amber-300/30 bg-amber-300/10 p-2 text-amber-100">There are still empty squares. Fill them or use a hint, then check again.</p>'; return; }
     const groups = [];
     for (let i = 0; i < size; i++) {
       groups.push(grid.slice(i * size, i * size + size));
@@ -174,8 +181,8 @@
     for (let boxRow = 0; boxRow < size / boxSize; boxRow++) for (let boxCol = 0; boxCol < size / boxSize; boxCol++) {
       groups.push(Array.from({ length: size }, (_, offset) => grid[(boxRow * boxSize + Math.floor(offset / boxSize)) * size + boxCol * boxSize + offset % boxSize]));
     }
-    if (groups.some(group => new Set(group).size !== size)) { run.mistakes++; if (feedback) feedback.textContent = `A row, column or ${boxSize}×${boxSize} box repeats a number. Check the grid and try again.`; return; }
-    if (grid.some((value, index) => value !== config.solution[index])) { run.mistakes++; if (feedback) feedback.textContent = 'The grid follows the rules, but one or more numbers conflict with the clues. Keep going!'; return; }
+    if (groups.some(group => new Set(group).size !== size)) { run.mistakes++; if (feedback) feedback.innerHTML = `<p class="rounded-lg border border-rose-300/30 bg-rose-400/10 p-2 text-rose-100">Not quite: a row, column, or ${boxSize}×${boxSize} box has a repeated number. Correct it and check again.</p>`; return; }
+    if (grid.some((value, index) => value !== config.solution[index])) { run.mistakes++; if (feedback) feedback.innerHTML = '<p class="rounded-lg border border-amber-300/30 bg-amber-300/10 p-2 text-amber-100">The grid follows the Sudoku rules, but some entries do not fit the clues. Review and try again.</p>'; return; }
     finishSudoku();
   }
 
@@ -230,13 +237,14 @@
     }).join('');
     const clock = run.timed ? `<span class="rounded-lg border border-rose-300/30 bg-rose-400/10 px-3 py-2 text-center text-rose-100"><small class="block text-[8px] uppercase">Time left</small><strong id="escapeRoomTimer">${formatTime(run.remaining)}</strong></span>` : '';
     const promotion = run.chessPending ? `<div class="mt-3 flex items-center justify-center gap-2"><span class="text-xs">Promote to:</span>${['q','r','b','n'].map(piece => `<button class="rounded-lg bg-slate-700 px-3 py-2 text-xl" onclick="chooseCampusChessPromotion('${piece}')">${glyph[position.turn === 'w' ? piece.toUpperCase() : piece]}</button>`).join('')}</div>` : '';
-    view().innerHTML = `<div class="mb-4 flex flex-wrap items-center justify-between gap-3"><div><button type="button" onclick="quitCampusEscapeRoom()" class="mb-2 text-[10px] font-semibold text-slate-300 hover:text-white">← Game list</button><p class="text-[9px] font-black uppercase tracking-[.2em] text-amber-300">Chess Arena · Hard bot</p><h3 class="mt-1 text-xl font-black">You are ${run.chessSide === 'w' ? 'White' : 'Black'}</h3></div>${clock}</div><div class="mx-auto max-w-md"><div class="mb-2 flex items-center justify-between gap-2"><p class="text-sm font-bold text-amber-100">${botTurn ? 'Bot thinking…' : 'Your move'} · ${position.turn === 'w' ? 'White' : 'Black'} to move${status.check ? ' · CHECK!' : ''}</p><div class="flex gap-2">${run.chessBotFailed ? '<button onclick="retryCampusChessBot()" class="rounded-lg border border-amber-300 px-2 py-1 text-[10px]">Retry bot</button>' : ''}<button onclick="flipCampusChessBoard()" class="rounded-lg border border-slate-600 px-2 py-1 text-[10px]">Flip</button><button onclick="restartCampusChess()" class="rounded-lg border border-slate-600 px-2 py-1 text-[10px]">Restart</button></div></div><div class="grid grid-cols-8 overflow-hidden rounded-lg border-2 border-amber-300 shadow-xl" role="group" aria-label="Chess board">${board}</div>${promotion}<p class="mt-3 min-h-6 text-center text-xs text-amber-100" aria-live="polite">${escapeHtml(run.chessMessage || 'Select a piece, then a highlighted square.')}</p><p class="text-center text-[10px] text-slate-400">${run.chessLastMove ? `Last move: ${escapeHtml(run.chessLastMove)} · ` : ''}Strong local opponent · complete legal move rules · draw rules active.</p></div>`;
+    view().innerHTML = `<div class="mb-4 flex flex-wrap items-center justify-between gap-3"><div><button type="button" onclick="quitCampusEscapeRoom()" class="mb-2 text-[10px] font-semibold text-slate-300 hover:text-white">← Game list</button><p class="text-[9px] font-black uppercase tracking-[.2em] text-amber-300">Chess Arena · Hard bot</p><h3 class="mt-1 text-xl font-black">You are ${run.chessSide === 'w' ? 'White' : 'Black'}</h3></div>${clock}</div><div class="mx-auto max-w-md"><div class="mb-2 flex items-center justify-between gap-2"><p class="text-sm font-bold text-amber-100">${botTurn ? (run.chessThinking ? 'Bot is thinking…' : 'Bot to move') : 'Your move'} · ${position.turn === 'w' ? 'White' : 'Black'} to move${status.check ? ' · CHECK!' : ''}</p><div class="flex gap-2">${run.chessBotFailed ? '<button onclick="retryCampusChessBot()" class="rounded-lg border border-amber-300 px-2 py-1 text-[10px]">Retry bot</button>' : ''}<button onclick="flipCampusChessBoard()" class="rounded-lg border border-slate-600 px-2 py-1 text-[10px]">Flip</button><button onclick="restartCampusChess()" class="rounded-lg border border-slate-600 px-2 py-1 text-[10px]">Restart</button></div></div><div class="grid grid-cols-8 overflow-hidden rounded-lg border-2 border-amber-300 shadow-xl" role="group" aria-label="Chess board">${board}</div>${promotion}<p class="mt-3 min-h-6 text-center text-xs text-amber-100" aria-live="polite">${escapeHtml(run.chessMessage || 'Tap one of your pieces, then tap a highlighted legal square.')}</p><p class="mt-2 rounded-lg border border-slate-700 bg-slate-800/70 p-2 text-center text-[10px] text-slate-300">Tap a piece, then a highlighted square to move. Green dots show legal moves; the bot replies automatically. ${run.chessLastMove ? `Last move: ${escapeHtml(run.chessLastMove)} · ` : ''}Use Flip to rotate the board or Restart to choose a color again.</p></div>`;
     if (botTurn && !run.chessThinking && !run.chessBotFailed) queueCampusChessBotMove();
   }
   function chooseCampusChessSide(side) { if (run?.id !== 'chess-arena' || !['w','b'].includes(side)) return; run.chessSide=side; run.chessFlipped=side==='b'; run.chessMessage=side==='b'?'The bot is opening as White.':'You are White. Make the first move.'; renderChessPuzzle(); }
   function queueCampusChessBotMove() {
     if (run?.id !== 'chess-arena' || run.chessThinking || !run.chessSide) return;
-    run.chessThinking=true; run.chessMessage='The bot is searching several moves ahead…';
+    run.chessThinking=true; run.chessMessage='The bot is searching for a move…';
+    renderChessPuzzle();
     const activeRun=run;
     setTimeout(() => {
       if (run !== activeRun || run.id !== 'chess-arena') return;
@@ -252,10 +260,12 @@
     },40);
   }
   function runCampusChessBotFallback(activeRun) {
+    if (run !== activeRun || run.id !== 'chess-arena') return;
+    run.chessThinking = true; run.chessMessage = 'The bot is switching to a quick move…'; renderChessPuzzle();
     setTimeout(()=>{
       if(run!==activeRun||run.id!=='chess-arena')return;
-      try { const result=chess().findBestMove(run.chessPosition,{maxDepth:2,timeMs:220});const move=result.move||chess().legalMoves(run.chessPosition)[0];run.chessThinking=false;if(move){playCampusChessMove(move);return;}renderChessPuzzle(); }
-      catch(_){const move=chess().legalMoves(run.chessPosition)[0];run.chessThinking=false;if(move){playCampusChessMove(move);return;}renderChessPuzzle();}
+      try { const moves=chess().legalMoves(run.chessPosition);const move=moves[0]||null;run.chessThinking=false;if(move){playCampusChessMove(move);return;}renderChessPuzzle(); }
+      catch(_){run.chessThinking=false;run.chessBotFailed=true;run.chessMessage='The bot could not find a legal move. Tap Retry bot or restart the game.';renderChessPuzzle();}
     },30);
   }
   function retryCampusChessBot() { if(run?.id!=='chess-arena')return;run.chessBotFailed=false;run.chessThinking=false;queueCampusChessBotMove();renderChessPuzzle(); }
@@ -480,6 +490,7 @@
   window.continueCampusEscapeRoom = continueCampusEscapeRoom;
   window.setCampusSudokuCell = setCampusSudokuCell;
   window.checkCampusSudoku = checkCampusSudoku;
+  window.clearCampusSudokuEntries = clearCampusSudokuEntries;
   window.selectCampusChessSquare = selectCampusChessSquare;
   window.chooseCampusChessSide = chooseCampusChessSide;
   window.retryCampusChessBot = retryCampusChessBot;
