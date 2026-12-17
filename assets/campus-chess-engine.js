@@ -4,7 +4,7 @@
   const kingSteps = [[-1,-1],[-1,0],[-1,1],[0,-1],[0,1],[1,-1],[1,0],[1,1]];
   const inside = (row,col) => row >= 0 && row < 8 && col >= 0 && col < 8;
   const sideOf = piece => !piece ? '' : piece === piece.toUpperCase() ? 'w' : 'b';
-  const initial = () => ({ board: [...'rnbqkbnr'+'pppppppp'+'        '+'        '+'        '+'        '+'PPPPPPPP'+'RNBQKBNR'], turn:'w', castling:'KQkq', ep:-1, halfmove:0, fullmove:1 });
+  const initial = () => ({ board: [...'rnbqkbnr'+'pppppppp'+'        '+'        '+'        '+'        '+'PPPPPPPP'+'RNBQKBNR'].map(piece => piece === ' ' ? '' : piece), turn:'w', castling:'KQkq', ep:-1, halfmove:0, fullmove:1 });
   const copy = p => ({ ...p, board:p.board.slice() });
   function squareName(index) { return 'abcdefgh'[index % 8] + (8 - Math.floor(index / 8)); }
   function kingIndex(board, side) { return board.indexOf(side === 'w' ? 'K' : 'k'); }
