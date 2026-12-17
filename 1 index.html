@@ -418,6 +418,18 @@
   #ilahiaLaunchSplash h1 { margin:0; color:#f8d77b; font-family:Georgia,'Times New Roman',serif; font-size:clamp(3.2rem,14vw,7.5rem); font-weight:700; letter-spacing:.19em; line-height:1; text-indent:.19em; text-shadow:0 0 18px #f5c45155,0 3px 28px #0008; }
   #ilahiaLaunchSplash p { margin:1.1rem 0 0; color:#e8e3d7; font-size:clamp(.75rem,2.8vw,1rem); font-weight:500; letter-spacing:.08em; text-align:center; }
   @media (prefers-reduced-motion:reduce) { #ilahiaLaunchSplash { transition-duration:.12s; } }
+  html { scroll-behavior:smooth; -webkit-text-size-adjust:100%; }
+  :focus-visible { outline:3px solid #f4bf52; outline-offset:2px; }
+  @media (hover:none) and (pointer:coarse) {
+    a,button,[role="button"],summary,select { touch-action:manipulation; -webkit-tap-highlight-color:transparent; }
+    button:not(:disabled):active { filter:brightness(.94); }
+    input[type="checkbox"],input[type="radio"] { min-width:1.15rem; min-height:1.15rem; }
+    #campusEscapeRoomSection button { -webkit-user-select:none; user-select:none; }
+  }
+  @media (prefers-reduced-motion:reduce) {
+    html { scroll-behavior:auto; }
+    *,*::before,*::after { scroll-behavior:auto !important; animation-duration:.01ms !important; animation-iteration-count:1 !important; transition-duration:.01ms !important; }
+  }
 </style>
 </head>
 <body class="bg-slate-50 text-slate-900 font-sans antialiased">
