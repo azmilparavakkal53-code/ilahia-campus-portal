@@ -356,7 +356,9 @@
             #teacherDashboardCard input, #teacherDashboardCard select, #teacherDashboardCard textarea,
             #adminDashboardCard input, #adminDashboardCard select, #adminDashboardCard textarea { font-size: 16px; }
             #chatInput, #lilyConversationInput { min-height: 2.75rem; font-size: 16px; }
-            #portalModal, #adminModal { padding: .5rem; align-items: center; }
+            #portalModal, #adminModal { padding: max(.5rem,env(safe-area-inset-top)) max(.5rem,env(safe-area-inset-right)) max(.5rem,env(safe-area-inset-bottom)) max(.5rem,env(safe-area-inset-left)); align-items: center; }
+            #portalMenuCard, #studentLoginCard, #teacherLoginCard { max-height: calc(100dvh - 1rem); overflow-y: auto; overscroll-behavior: contain; padding: 1.1rem; }
+            #portalMenuCard button, #studentLoginCard button, #teacherLoginCard button { min-height: 2.8rem; }
             #studentDashboardCard, #teacherDashboardCard, #adminDashboardCard { width: 100%; height: calc(100dvh - 1rem); max-height: calc(100dvh - 1rem); border-radius: 1rem; }
             #studentDashboardCard .overflow-y-auto, #teacherDashboardCard .overflow-y-auto, #adminDashboardCard .overflow-y-auto { overscroll-behavior: contain; }
             #studentDashboardCard, #teacherDashboardCard, #adminDashboardCard { min-width: 0; }
@@ -527,6 +529,7 @@
                         <p class="mt-4 max-w-2xl text-sm leading-relaxed text-blue-100 sm:text-base">Explore the Ilahia story, learn about our purpose and values, and meet the people guiding our schools and colleges.</p>
                         <div class="mt-6 flex flex-wrap gap-3">
                             <button type="button" onclick="openInstituteSelector()" class="inline-flex items-center gap-2 rounded-xl bg-blue-600 px-4 py-3 text-xs font-bold text-white shadow-lg shadow-blue-950/30 transition hover:bg-blue-500" aria-haspopup="dialog" aria-controls="collegeSwitcherPanel"><i class="fa-solid fa-compass" aria-hidden="true"></i> Explore institutes</button>
+                            <button type="button" onclick="openPortalModal()" class="inline-flex items-center gap-2 rounded-xl border border-emerald-300/60 bg-emerald-400/15 px-4 py-3 text-xs font-bold text-emerald-50 transition hover:bg-emerald-400/25" aria-label="Open student and staff portals"><i class="fa-solid fa-right-to-bracket" aria-hidden="true"></i> Student &amp; staff portals</button>
                             <button id="trustLeadershipOpenButton" type="button" onclick="showTrustLeadership()" aria-controls="trustLeadershipPanel" aria-expanded="false" class="inline-flex items-center gap-2 rounded-xl border border-white/20 bg-white/5 px-4 py-3 text-xs font-bold text-white transition hover:bg-white/10"><i class="fa-solid fa-people-group" aria-hidden="true"></i> Meet trust leadership</button>
                         </div>
                         <div class="mt-7 grid max-w-2xl grid-cols-1 gap-2 sm:grid-cols-3">
@@ -715,6 +718,7 @@
             </div>
             <!-- Mobile Buttons -->
             <div id="mobileNavActions" class="md:hidden grid grid-cols-3 items-stretch gap-2">
+                <button type="button" onclick="openPortalModal()" class="min-h-9 rounded-lg bg-emerald-700 px-3 py-2 text-xs font-bold text-white shadow-sm" aria-label="Open student and staff portals"><i class="fa-solid fa-right-to-bracket mr-1" aria-hidden="true"></i>Portals</button>
                 <button type="button" onclick="returnToInstituteLanding()" class="min-h-9 rounded-lg bg-slate-100 px-2 py-2 text-xs font-semibold text-slate-800" aria-label="Go to home page"><i class="fa-solid fa-house mr-1" aria-hidden="true"></i>Home</button>
                 <button type="button" onclick="openCampusMapPage()" class="min-h-9 rounded-lg bg-blue-700 px-2 py-2 text-xs font-semibold text-white">Map</button>
                 <button type="button" onclick="openCampusEventInbox()" class="min-h-9 rounded-lg bg-amber-100 px-2 py-2 text-xs font-semibold text-amber-900"><i class="fa-regular fa-bell mr-1"></i>Inbox</button>
@@ -729,7 +733,6 @@
                     <option value="kn">ಕನ್ನಡ</option>
                     <option value="te">తెలుగు</option>
                 </select>
-                <button onclick="openPortalModal()" class="min-h-9 rounded-lg bg-slate-100 px-2 py-2 text-xs font-semibold text-slate-800">Portals</button>
                 <button onclick="openAdminModal()" class="min-h-9 rounded-lg bg-slate-900 px-2 py-2 text-xs font-semibold text-white">Admin</button>
             </div>
         </div>
