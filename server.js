@@ -2614,13 +2614,13 @@ const server = http.createServer(async (req, res) => {
       const session = getSession(req);
       if (requestedRole === 'student' && (!session || session.role !== 'student')) { sendJson(res, 401, { error: 'Sign in as a student to use ClassBot.' }); return; }
       if (requestedRole === 'teacher' && (!session || !['teacher', 'hod'].includes(session.role))) { sendJson(res, 401, { error: 'Sign in as teaching staff to use FacultyBot.' }); return; }
-      const campusKey = session?.campusKey || (CAMPUS_KEYS.includes(body.campusKey) ? body.campusKey : 'icet');
+      const campusKey = requestedRole === 'campus' && body.campusKey === 'trust' ? 'trust' : session?.campusKey || (CAMPUS_KEYS.includes(body.campusKey) ? body.campusKey : 'icet');
       const conversation = Array.isArray(body.conversation) ? body.conversation.slice(-4).map(turn => ({ role: turn?.role === 'assistant' ? 'assistant' : 'user', content: safeText(turn?.content, 700) })).filter(turn => turn.content) : [];
       const personalization = session?.role === 'student' && body.memoryConsent === true ? safeText(body.personalization, 600) : '';
       const studentClassContext = requestedRole === 'student' && session?.classGroup ? `${session.classGroup.department} ${session.classGroup.groupLabel}` : '';
       const words = [...new Set((String(query + ' ' + departmentContext + ' ' + studentClassContext).toLowerCase().match(/[a-z0-9+#.-]{2,}/g) || []).filter(word => !['what','how','the','and','for','with','can','you','about','please','from','this','that','give','tell','explain','make','write','help'].includes(word)))];
       const rankedEntries = readEntries().filter(entry => {
-        if (entry.campusKey && entry.campusKey !== campusKey) return false;
+        if (entry.campusKey && entry.campusKey !== campusKey && !(campusKey === 'trust' && requestedRole === 'campus')) return false;
         if (requestedRole === 'campus') return entry.audience !== 'students';
         if (entry.audience !== 'students') return false;
         if (requestedRole === 'student' && hasClassGroupTarget(entry) && !matchesClassGroup(entry, session?.classGroup)) return false;
@@ -2634,7 +2634,7 @@ const server = http.createServer(async (req, res) => {
       const knowledge = selectedEntries.map(entry => `Title: ${entry.title}\nSource: ${entry.source || 'Campus knowledge base'}\n${String(entry.content || '').slice(0, 1600)}`).join('\n\n---\n\n').slice(0, 8000);
       const assistantName = requestedRole === 'campus' ? 'Campus Guide' : requestedRole === 'student' ? 'ClassBot' : 'FacultyBot';
       const localAnswer = () => {
-        if (/^(hi|hello|hey|good morning|good afternoon|good evening)\b/i.test(query.trim())) return `Hello! I’m ${assistantName}. Ask me about ${requestedRole === 'campus' ? 'Ilahia campuses, admissions, facilities, and student services' : requestedRole === 'student' ? 'your studies, concepts, projects, and exam preparation' : 'lesson planning, assessments, practicals, and student support'}.`;
+        if (/^(hi|hello|hey|good morning|good afternoon|good evening)[!,.\s]*$/i.test(query.trim())) return `Hello! I’m ${assistantName}. Ask me about ${requestedRole === 'campus' ? 'Ilahia campuses, admissions, facilities, and student services' : requestedRole === 'student' ? 'your studies, concepts, projects, and exam preparation' : 'lesson planning, assessments, practicals, and student support'}.`;
         if (/\b(what can you do|what are your features|features|capabilities|how can you help)\b/i.test(query)) {
           if (requestedRole === 'campus') return 'Campus Guide helps you compare Ilahia institutes and find published programme, admission, facility, transport, and portal information. Choose a campus or name it in your question for a more specific answer. It cannot view private student records, and it will say when a detail is not verified.';
           if (requestedRole === 'student') return 'ClassBot can explain a concept step by step, give worked examples, help outline assignments, and build a revision plan using shared academic notes. Include your subject and level. It cannot retrieve your personal marks or attendance, so check the student portal for official records.';
@@ -2646,7 +2646,7 @@ const server = http.createServer(async (req, res) => {
           const points = (relevant.length >= 2 ? relevant : sentences).slice(0, 5).map(sentence => sentence.trim()).filter(Boolean);
           return `${entry.title}:\n${points.map(point => `• ${point}`).join('\n')}`;
         }
-        if (requestedRole === 'campus') return `I don’t have a verified ${campusKey.toUpperCase()} record for that exact detail yet. I can help with campus information, admissions, programmes, facilities, and portal services. Tell me the detail and campus for the closest available guidance.`;
+        if (requestedRole === 'campus') return `I don’t have a verified ${campusKey === 'trust' ? 'Ilahia Trust' : campusKey.toUpperCase()} record for that exact detail yet. I can help with campus information, admissions, programmes, facilities, and portal services. Tell me the detail and campus for the closest available guidance.`;
         if (requestedRole === 'student') return 'I can explain the concept, show a worked example, or outline the solution steps. Include the topic and your class or course level so I can tailor it.';
         return 'I can help plan a lesson, worksheet, practical, assessment, rubric, or student-support activity. Share the subject, learner level, and objective to tailor it.';
       };

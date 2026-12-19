@@ -7892,13 +7892,15 @@ async function requestMentorAppointment(event) {
             const onLandingPage = document.getElementById('collegeContent')?.classList.contains('hidden');
             const campusKey = detectCampusInQuestion(englishText, onLandingPage ? null : pageCampusKey);
             let reply;
+            let needsTrustAnswer = false;
             if (onLandingPage && !campusKey) {
-                if (/^\s*(hi|hello|hey|good morning|good afternoon|good evening)\b/i.test(englishText)) {
+                if (/^\s*(hi|hello|hey|good morning|good afternoon|good evening)[!,.\s]*$/i.test(englishText)) {
                     reply = 'Welcome to Ilahia Trust! I’m Tara, your campus guide. Ask about the Trust’s mission and values, or tell me which institute you’re interested in for programmes, admissions, fees, facilities, or transport.';
                 } else if (/\b(all|every|list|name|which)\b.{0,40}\b(colleges?|institutions?|campuses)\b|\b(colleges?|institutions?|campuses)\b.{0,40}\b(all|every|list|name|trust)\b/i.test(englishText)) {
                     reply = `Ilahia Trust institutions include: ${Object.values(collegeDatabase).map(item => item.name).join('; ')}. Select an institute from the list to see its specific campus details.`;
                 } else {
-                    reply = 'I’m Tara, the Ilahia Trust campus guide. Ask about a named institute, or select one from the institute list to get campus-specific information.';
+                    needsTrustAnswer = true;
+                    reply = 'Looking up the relevant Ilahia Trust information…';
                 }
             } else {
                 reply = answerCampusQuestion(englishText, campusKey || pageCampusKey || 'icet', entries);
@@ -7917,10 +7919,10 @@ async function requestMentorAppointment(event) {
                 messages.scrollTop = messages.scrollHeight;
             };
             await renderAnswer(reply);
-            const trustKnowledgeQuery = onLandingPage && !campusKey && /\b(?:trust|mission|vision|values|leadership)\b/i.test(englishText);
-            const modelReply = onLandingPage && !campusKey && !trustKnowledgeQuery ? null : await requestSmartAI('campus', englishText, campusKey || pageCampusKey || 'icet', conversation);
+            const modelReply = onLandingPage && !campusKey && !needsTrustAnswer ? null : await requestSmartAI('campus', englishText, onLandingPage && !campusKey ? 'trust' : campusKey || pageCampusKey || 'icet', conversation);
             if (contextRevision !== campusChatContextRevision) return;
             if (modelReply) { reply = modelReply; await renderAnswer(reply); }
+            else if (needsTrustAnswer) { reply = 'I couldn’t reach the campus information service. Please try again or name the institute you need help with.'; await renderAnswer(reply); }
             void Promise.resolve(milaContextPromise).then(milaContext => window.MilaCore?.onAssistantReply?.(reply, milaContext)).catch(error => console.warn("Mila response reaction could not finish:", error));
             if (window.campusChatVoiceReplies) window.speakLilyText?.(bubble.textContent, currentLang);
         }
