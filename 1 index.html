@@ -245,6 +245,10 @@
         .campus-news-item { display:inline-flex; align-items:center; gap:.65rem; padding:0 1.8rem; white-space:nowrap; font-size:.8rem; }
         @keyframes campus-news-scroll { to { transform:translateX(-50%); } }
         .whats-new-magnet { transform:translate3d(var(--mag-x,0px),var(--mag-y,0px),0); transition:transform .22s cubic-bezier(.2,.8,.2,1), box-shadow .18s ease, border-color .18s ease; }
+        @media (hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference) {
+            button, [role="button"], input[type="button"], input[type="submit"], a[class*="rounded"] { translate:var(--button-pull-x,0px) var(--button-pull-y,0px); transition:translate .2s cubic-bezier(.2,.8,.2,1), box-shadow .18s ease; }
+            .is-magnetic-hover { translate:var(--button-pull-x,0px) var(--button-pull-y,0px); }
+        }
         .whats-new-pop:not(.hidden) { transform-origin:top right; animation:whats-new-pop .2s cubic-bezier(.2,.8,.2,1) both; }
         @keyframes whats-new-pop { from { opacity:0; transform:translateY(-6px) scale(.98); } to { opacity:1; transform:translateY(0) scale(1); } }
         @media (prefers-reduced-motion:reduce) { #campusNewsTrack { animation:none; width:100%; flex-wrap:wrap; } body.polish-reveal-enabled .polish-reveal { opacity:1; transform:none; transition:none; } .polish-hover-card,#mainNav,#trustSectionNav,.institute-card,.institute-card-image,.institute-filter-button,.institute-sheet-backdrop,.institute-detail-sheet,.institute-sheet-copy > *,details::details-content,#trustMissionVision details > summary i { transition:none; animation:none; } .institute-sheet-backdrop.is-open .institute-sheet-copy > * { opacity:1; transform:none; } ::view-transition-old(institute-campus-hero),::view-transition-new(institute-campus-hero) { animation-duration:.01ms !important; } }
@@ -496,7 +500,7 @@
         <div id="campusNewsViewport" class="flex-1"><div id="campusNewsTrack" aria-live="polite"><span class="campus-news-item">Loading important campus updates…</span></div></div>
         <button id="campusNewsPause" type="button" onclick="toggleCampusNewsTicker()" class="shrink-0 rounded-md border border-slate-500 px-2.5 py-2 text-[10px] font-semibold text-white hover:bg-slate-800" aria-label="Pause scrolling news">Pause</button>
     </section>
-    <section class="mx-auto w-full max-w-7xl px-3 pt-2 sm:px-5" aria-label="Recent portal updates">
+    <section id="whatsNewSection" class="mx-auto w-full max-w-7xl px-3 pt-2 sm:px-5" aria-label="Recent portal updates">
         <div class="flex justify-end">
             <button id="whatsNewToggle" type="button" onclick="toggleWhatsNewPanel()" aria-expanded="false" aria-controls="whatsNewPanel" class="whats-new-magnet inline-flex items-center gap-2 rounded-full border border-indigo-200 bg-white px-3 py-2 text-[11px] font-bold text-indigo-900 shadow-sm hover:border-indigo-400 hover:shadow-md focus:outline-none focus:ring-2 focus:ring-indigo-500"><i class="fa-solid fa-sparkles text-indigo-700" aria-hidden="true"></i><span>What’s new</span><span id="whatsNewBadge" class="rounded-full bg-indigo-700 px-1.5 py-0.5 text-[8px] font-extrabold uppercase text-white">New</span></button>
         </div>
@@ -8486,7 +8490,7 @@ async function requestMentorAppointment(event) {
             }).join("");
             const status = document.getElementById("trustCampusStoriesStatus"); if (status) status.textContent = hasNews ? "Recent stories plus spotlights from all Ilahia institutes." : "Campus spotlights from all Ilahia institutes; current news and achievements appear here when published.";
         }
-        const WHATS_NEW_RELEASE = 'portal-updates-2026-12';
+        const WHATS_NEW_RELEASE = 'portal-updates-2026-12-magnetic';
         function initializeWhatsNewPanel() {
             const panel = document.getElementById('whatsNewPanel');
             const badge = document.getElementById('whatsNewBadge');
@@ -8497,6 +8501,7 @@ async function requestMentorAppointment(event) {
                 const seenRelease = localStorage.getItem('ilahiaWhatsNewSeenRelease');
                 const isNew = seenRelease !== WHATS_NEW_RELEASE;
                 if (badge) badge.classList.toggle('hidden', !isNew);
+                document.getElementById('whatsNewSection')?.classList.toggle('hidden', !isNew);
             } catch (_) { if (badge) badge.classList.remove('hidden'); }
             if (button && window.matchMedia('(pointer: fine)').matches) {
                 button.addEventListener('pointermove', event => {
@@ -8520,25 +8525,42 @@ async function requestMentorAppointment(event) {
             const willOpen = panel.classList.contains('hidden');
             panel.classList.toggle('hidden', !willOpen);
             button.setAttribute('aria-expanded', String(willOpen));
+            if (willOpen) markWhatsNewSeen();
+            else refreshWhatsNewVisibility();
         }
 
-        function acknowledgeWhatsNew() {
+        function markWhatsNewSeen() {
             try {
                 localStorage.setItem('ilahiaWhatsNewSeenRelease', WHATS_NEW_RELEASE);
                 const seenIds = new Set(JSON.parse(localStorage.getItem('ilahiaWhatsNewSeenCampusUpdates') || '[]'));
                 (window.whatsNewCurrentUpdateIds || []).forEach(id => seenIds.add(id));
                 localStorage.setItem('ilahiaWhatsNewSeenCampusUpdates', JSON.stringify([...seenIds].slice(-100)));
             } catch (_) {}
-            const panel = document.getElementById('whatsNewPanel');
             const badge = document.getElementById('whatsNewBadge');
             if (badge) badge.classList.add('hidden');
+        }
+        function refreshWhatsNewVisibility() {
+            try {
+                const seen = new Set(JSON.parse(localStorage.getItem('ilahiaWhatsNewSeenCampusUpdates') || '[]'));
+                const unseen = (window.whatsNewCurrentUpdateIds || []).some(id => !seen.has(id));
+                const fresh = unseen || localStorage.getItem('ilahiaWhatsNewSeenRelease') !== WHATS_NEW_RELEASE;
+                const open = !document.getElementById('whatsNewPanel')?.classList.contains('hidden');
+                document.getElementById('whatsNewSection')?.classList.toggle('hidden', !fresh && !open);
+                document.getElementById('whatsNewBadge')?.classList.toggle('hidden', !fresh);
+            } catch (_) {}
+        }
+        function acknowledgeWhatsNew() {
+            markWhatsNewSeen();
+            const panel = document.getElementById('whatsNewPanel');
             if (panel) panel.classList.add('hidden');
             document.getElementById('whatsNewToggle')?.setAttribute('aria-expanded', 'false');
+            refreshWhatsNewVisibility();
         }
 
         function flagUnseenCampusUpdates(items) {
             const ids = (Array.isArray(items) ? items : []).map(item => String(item.id || item.title || '')).filter(Boolean);
             window.whatsNewCurrentUpdateIds = ids;
+            if (!document.getElementById('whatsNewPanel')?.classList.contains('hidden')) markWhatsNewSeen();
             try {
                 const seen = new Set(JSON.parse(localStorage.getItem('ilahiaWhatsNewSeenCampusUpdates') || '[]'));
                 const hasUnseen = ids.some(id => !seen.has(id));
@@ -8550,6 +8572,7 @@ async function requestMentorAppointment(event) {
                     badge.classList.add('hidden');
                 }
             } catch (_) { /* The updates remain available when browser storage is unavailable. */ }
+            refreshWhatsNewVisibility();
         }
 
         async function renderWhatsNewCampusUpdates(items) {
@@ -19908,5 +19931,6 @@ function findAlignmentPattern(matrix, alignmentPatternQuads, topRight, topLeft, 
   document.addEventListener('keydown',event=>{if(event.key==='Escape'&&!root.hidden)close();});
 })();</script><script src="/assets/campus-chess-engine.js"></script><script src="/assets/campus-escape-room.js"></script>
 <script src="/assets/tara-campus-tools.js"></script>
+<script src="/assets/magnetic-buttons.js"></script>
 </body>
 </html>

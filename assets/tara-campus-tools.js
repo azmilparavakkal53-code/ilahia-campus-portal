@@ -97,6 +97,13 @@
       if (lang) return {text:`Switching to ${lang[0]}.`,action:() => changeLanguage(lang[1])};
     }
     if (/\b(compare|comparison|versus|vs)\b/i.test(q)) return {text:compareCourses(q)};
+    const namedCampus = findCampus(q);
+    const overviewRequest = /\b(about|overview|basic details|details|tell me|information|introduce)\b/i.test(q);
+    if (namedCampus && overviewRequest) {
+      const campus = collegeDatabase[namedCampus];
+      const programmes = (campus.offerings || []).filter(item => !/not confirmed/i.test(item.title)).slice(0,8).map(item => item.title);
+      return {text:`${campus.name}\n• ${campus.profileSummary || campus.desc}\n• Location: ${campus.sub || campus.address || 'Confirm with the institute'}\n• Programmes: ${programmes.join(', ') || 'Confirm with the institute'}\n• Facilities: ${campus.facilitiesSummary || 'Confirm with the institute'}\n• Admissions: ${campus.admissionSummary || 'Confirm with the institute'}\n• Contact: ${[campus.phone,campus.email].filter(Boolean).join(' · ') || 'Check the institute directory'}`};
+    }
     if (/\b(daily briefing|today.s plan|today.s schedule|my day|my deadlines|daily summary)\b/i.test(q)) {
       if (studentReady()) await Promise.allSettled([loadCampusLife(),loadStudentAssignments(),loadStudentTimetable()]);
       return {text:briefing()};
