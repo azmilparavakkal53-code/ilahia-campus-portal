@@ -1480,9 +1480,9 @@ const server = http.createServer(async (req, res) => {
     if (req.method === 'GET' && pathname === '/api/public/news') {
       const campusKey = String(url.searchParams.get('campusKey') || 'all');
       if (campusKey !== 'all' && !CAMPUS_KEYS.includes(campusKey)) { sendJson(res, 400, { error: 'Choose a valid campus.' }); return; }
-      const data = readCampusLife(), visible = item => campusKey === 'all' || item.campusKey === campusKey || item.campusKey === 'all';
+      const data = readCampusLife(), news = readJsonArray(CAMPUS_NEWS_FILE), visible = item => campusKey === 'all' || item.campusKey === campusKey || item.campusKey === 'all';
       const items = [
-        ...readJsonArray(CAMPUS_NEWS_FILE).filter(item => item.status === 'published' && visible(item) && (!item.expiresOn || item.expiresOn >= campusLocalDate())).map(item => ({ id: item.id, campusKey: item.campusKey || 'all', type: item.type || 'news', title: item.title, details: item.details, createdAt: item.createdAt, expiresOn: item.expiresOn || '', celebrationDate: item.celebrationDate || '', posterData: item.posterData || '' })),
+        ...news.filter(item => item.status === 'published' && visible(item) && (!item.expiresOn || item.expiresOn >= campusLocalDate())).map(item => ({ id: item.id, campusKey: item.campusKey || 'all', type: item.type || 'news', title: item.title, details: item.details, createdAt: item.createdAt, expiresOn: item.expiresOn || '', celebrationDate: item.celebrationDate || '', posterData: item.posterData || '' })),
         ...data.alerts.filter(item => item.status === 'active' && visible(item)).map(item => ({ id: item.id, campusKey: item.campusKey || 'all', type: 'alert', title: item.title, details: item.details, location: item.location || '', createdAt: item.createdAt })),
         ...data.events.filter(item => item.status === 'published' && visible(item) && (!item.date || item.date >= campusLocalDate())).map(item => ({ id: item.id, campusKey: item.campusKey || 'all', type: item.type || 'event', title: item.title, details: item.details, date: item.date || '', location: item.location || '', celebration: item.celebration === true, createdAt: item.createdAt }))
       ].sort((a, b) => String(b.createdAt || '').localeCompare(String(a.createdAt || ''))).slice(0, 12);
@@ -1496,7 +1496,8 @@ const server = http.createServer(async (req, res) => {
         publicPosterCount += 1;
         return item;
       });
-      sendJson(res, 200, { items: publicItems }, { 'Cache-Control': 'public, max-age=60' });
+      const achievements = news.filter(item => item.type === 'achievement' && item.status === 'published' && visible(item) && (!item.expiresOn || item.expiresOn >= campusLocalDate())).sort((a,b) => String(b.createdAt).localeCompare(String(a.createdAt))).slice(0, 24).map((item, index) => ({ id: item.id, campusKey: item.campusKey, type: item.type, title: item.title, details: item.details, createdAt: item.createdAt, ...(index < 3 && Buffer.byteLength(item.posterData || '', 'utf8') <= 3 * 1024 * 1024 ? { posterData: item.posterData || '' } : {}) }));
+      sendJson(res, 200, { items: publicItems, achievements }, { 'Cache-Control': 'public, max-age=60' });
       return;
     }
     if (pathname === '/api/admin/news' && req.method === 'GET') {
@@ -1507,7 +1508,7 @@ const server = http.createServer(async (req, res) => {
     if (pathname === '/api/admin/news' && req.method === 'POST') {
       const session = getSession(req);
       if (!session || session.role !== 'admin') { sendJson(res, 401, { error: 'Administrator sign-in is required to publish front-page news.' }); return; }
-      const body = await readJson(req, 32 * 1024 * 1024), campusKey = body.campusKey === 'all' ? 'all' : String(body.campusKey || ''), type = ['news', 'alert'].includes(body.type) ? body.type : '', title = safeText(body.title, 120), details = safeText(body.details, 2000), expiresOn = String(body.expiresOn || ''), celebrationDate = String(body.celebrationDate || ''), posterData = campusPosterData(body.posterData || '');
+      const body = await readJson(req, 32 * 1024 * 1024), campusKey = body.campusKey === 'all' ? 'all' : String(body.campusKey || ''), type = ['news', 'alert', 'achievement'].includes(body.type) ? body.type : '', title = safeText(body.title, 120), details = safeText(body.details, 2000), expiresOn = String(body.expiresOn || ''), celebrationDate = String(body.celebrationDate || ''), posterData = campusPosterData(body.posterData || '');
       if (!type || title.length < 3 || details.length < 8 || (campusKey !== 'all' && !CAMPUS_KEYS.includes(campusKey))) { sendJson(res, 400, { error: 'Choose a type and campus, and enter a title and details.' }); return; }
       if (expiresOn && (!/^\d{4}-\d{2}-\d{2}$/.test(expiresOn) || !Number.isFinite(new Date(`${expiresOn}T12:00:00`).getTime()) || expiresOn < campusLocalDate())) { sendJson(res, 400, { error: 'Choose a valid expiry date today or later, or leave it empty.' }); return; }
       if (!validCelebrationDate(celebrationDate)) { sendJson(res, 400, { error: 'Choose a valid celebration date today or later.' }); return; }
@@ -1521,7 +1522,7 @@ const server = http.createServer(async (req, res) => {
       const items = readJsonArray(CAMPUS_NEWS_FILE), index = items.findIndex(item => item.id === adminNewsAction[1]);
       if (index < 0) { sendJson(res, 404, { error: 'News item was not found.' }); return; }
       if (req.method === 'DELETE') { items.splice(index, 1); writeJsonArray(CAMPUS_NEWS_FILE, items); sendJson(res, 200, { ok: true }); return; }
-      const body = await readJson(req, 32 * 1024 * 1024), campusKey = body.campusKey === 'all' ? 'all' : String(body.campusKey || ''), type = ['news', 'alert'].includes(body.type) ? body.type : '', title = safeText(body.title, 120), details = safeText(body.details, 2000), expiresOn = String(body.expiresOn || ''), celebrationDate = String(body.celebrationDate || ''), posterData = body.posterData === undefined ? items[index].posterData || '' : campusPosterData(body.posterData);
+      const body = await readJson(req, 32 * 1024 * 1024), campusKey = body.campusKey === 'all' ? 'all' : String(body.campusKey || ''), type = ['news', 'alert', 'achievement'].includes(body.type) ? body.type : '', title = safeText(body.title, 120), details = safeText(body.details, 2000), expiresOn = String(body.expiresOn || ''), celebrationDate = String(body.celebrationDate || ''), posterData = body.posterData === undefined ? items[index].posterData || '' : campusPosterData(body.posterData);
       if (!type || title.length < 3 || details.length < 8 || (campusKey !== 'all' && !CAMPUS_KEYS.includes(campusKey))) { sendJson(res, 400, { error: 'Choose a type and campus, and enter a title and details.' }); return; }
       if (expiresOn && (!/^\d{4}-\d{2}-\d{2}$/.test(expiresOn) || !Number.isFinite(new Date(`${expiresOn}T12:00:00`).getTime()) || expiresOn < campusLocalDate())) { sendJson(res, 400, { error: 'Choose a valid expiry date today or later, or leave it empty.' }); return; }
       if (!validCelebrationDate(celebrationDate)) { sendJson(res, 400, { error: 'Choose a valid celebration date today or later.' }); return; }
