@@ -19266,10 +19266,27 @@ function findAlignmentPattern(matrix, alignmentPatternQuads, topRight, topLeft, 
       'Choose the institute first, then tell me “open the student portal.” I can route you to that campus sign-in.': 'ముందుగా సంస్థను ఎంచుకుని, “విద్యార్థి పోర్టల్ తెరవండి” అని అడగండి. ఆ క్యాంపస్ సైన్-ఇన్‌ను తెరుస్తాను.'
     }
   };
+  let taraReplyLanguage = null;
+  const taraLanguages = [
+    { code: 'ml', names: ['malayalam', 'മലയാളം', 'മലയാളത്തിൽ', 'മലയാളത്തില്‍'], reply: 'ശരി! ഇനി ഞാൻ മലയാളത്തിൽ മറുപടി നൽകാം. എന്താണ് അറിയേണ്ടത്?' },
+    { code: 'en', names: ['english', 'ഇംഗ്ലീഷ്', 'ഇംഗ്ലീഷിൽ'], reply: 'Sure! I’ll reply in English. What would you like to know?' },
+    { code: 'ta', names: ['tamil', 'தமிழ்', 'தமிழில்'], reply: 'சரி! இனி தமிழில் பதிலளிக்கிறேன். என்ன தெரிந்துகொள்ள விரும்புகிறீர்கள்?' },
+    { code: 'ar', names: ['arabic', 'العربية', 'عربي'], reply: 'حسنًا! سأجيب بالعربية الآن. ماذا تريد أن تعرف؟' },
+    { code: 'hi', names: ['hindi', 'हिन्दी', 'हिंदी'], reply: 'ठीक है! अब मैं हिंदी में जवाब दूँगी। आप क्या जानना चाहते हैं?' },
+    { code: 'kn', names: ['kannada', 'ಕನ್ನಡ'], reply: 'ಸರಿ! ಇನ್ನು ಕನ್ನಡದಲ್ಲಿ ಉತ್ತರಿಸುತ್ತೇನೆ. ನಿಮಗೆ ಏನು ತಿಳಿಯಬೇಕು?' },
+    { code: 'te', names: ['telugu', 'తెలుగు'], reply: 'సరే! ఇకపై తెలుగులో సమాధానం ఇస్తాను. మీరు ఏమి తెలుసుకోవాలనుకుంటున్నారు?' }
+  ];
+  function taraLanguageCommand(text) {
+    const normalized = String(text).normalize('NFC').toLowerCase().trim().replace(/[.!?।]+$/g, '').trim();
+    return taraLanguages.find(language => language.names.some(name =>
+      [name, name + ' please', 'please ' + name, 'in ' + name, 'speak ' + name, 'reply in ' + name, 'respond in ' + name, 'answer in ' + name].includes(normalized)
+    )) || null;
+  }
   async function localized(text) {
-    if (currentLang === 'en') return text;
-    try { const translated = await translateText(text, currentLang, 'en'); if (translated && translated !== text) return translated; } catch {}
-    return lilyOfflinePhrases[currentLang]?.[text] || text;
+    const language = taraReplyLanguage || currentLang;
+    if (language === 'en') return text;
+    try { const translated = await translateText(text, language, 'en'); if (translated && translated !== text) return translated; } catch {}
+    return lilyOfflinePhrases[language]?.[text] || text;
   }
   function addMessage(kind, text) {
     const bubble = document.createElement('div');
@@ -19321,8 +19338,12 @@ function findAlignmentPattern(matrix, alignmentPatternQuads, topRight, topLeft, 
     return `Here are the upcoming published events:\n${events.map(item => `• ${item.title}${item.date ? ` — ${item.date}` : ''} (${collegeDatabase[item.campusKey]?.shortName || 'Campus'})${item.location ? ` · ${item.location}` : ''}${item.details ? `\n  ${plain(item.details)}` : ''}`).join('\n')}`;
   }
   const mascotConversationHistory = [];
+  async function taraEnglishQuestion(question) {
+    if (/^[\x00-\x7F\u2000-\u206F]*$/.test(question)) return question;
+    return translateText(question, 'en', 'auto');
+  }
   async function makeReply(question) {
-    const english = currentLang === 'en' ? question : await translateText(question, 'en', currentLang);
+    const english = await taraEnglishQuestion(question);
     const query = `${english} ${question}`.toLowerCase();
     if (/\b(admin(?:istrator)?(?: panel| dashboard| portal| login)?|webmaster dashboard)\b/.test(query)) {
       return 'Admin tools are reserved for authorized administrators. I can help with public campus information, news, events, and student portal destinations.';
@@ -19496,7 +19517,7 @@ function findAlignmentPattern(matrix, alignmentPatternQuads, topRight, topLeft, 
   }
   window.resolveTaraNavigation = async question => {
     const source = String(question || '');
-    const englishQuestion = currentLang === 'en' ? source : await translateText(source, 'en', currentLang).catch(() => source);
+    const englishQuestion = await taraEnglishQuestion(source).catch(() => source);
     const combinedQuestion = `${source} ${englishQuestion}`;
     const hasAction = /\b(take me|take us|bring me|go to|open|show me|find|navigate to|visit|where is|where can i find)\b/i.test(combinedQuestion);
     const namesInstitute = /\b(law college|ilahia law|engineering college|icet|arts and science|arts college|polytechnic|pharmacy college|public school|kmlps|private iti|ilahia college|ilahia institute)\b/i.test(combinedQuestion);
@@ -19562,6 +19583,14 @@ function findAlignmentPattern(matrix, alignmentPatternQuads, topRight, topLeft, 
     input.value = '';
     window.resetLilyIdleMood?.();
     addMessage('user', question);
+    const languageCommand = taraLanguageCommand(question);
+    if (languageCommand) {
+      taraReplyLanguage = languageCommand.code;
+      addMessage('bot', languageCommand.reply);
+      setVoiceStatus('Reply ready.', 'lilyVoiceStatus');
+      window.speakLilyText(languageCommand.reply);
+      return;
+    }
     const moodContext = await window.MilaChatReactions?.onVisitorMessage(question);
     const thinking = addMessage('bot', await localized('I’m checking the latest campus updates…'));
     try {
