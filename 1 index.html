@@ -8559,7 +8559,6 @@ async function requestMentorAppointment(event) {
                 const seenRelease = localStorage.getItem('ilahiaWhatsNewSeenRelease');
                 const isNew = seenRelease !== WHATS_NEW_RELEASE;
                 if (badge) badge.classList.toggle('hidden', !isNew);
-                document.getElementById('whatsNewSection')?.classList.toggle('hidden', !isNew);
             } catch (_) { if (badge) badge.classList.remove('hidden'); }
             if (button && window.matchMedia('(pointer: fine)').matches) {
                 button.addEventListener('pointermove', event => {
@@ -8602,8 +8601,7 @@ async function requestMentorAppointment(event) {
                 const seen = new Set(JSON.parse(localStorage.getItem('ilahiaWhatsNewSeenCampusUpdates') || '[]'));
                 const unseen = (window.whatsNewCurrentUpdateIds || []).some(id => !seen.has(id));
                 const fresh = unseen || localStorage.getItem('ilahiaWhatsNewSeenRelease') !== WHATS_NEW_RELEASE;
-                const open = !document.getElementById('whatsNewPanel')?.classList.contains('hidden');
-                document.getElementById('whatsNewSection')?.classList.toggle('hidden', !fresh && !open);
+                document.getElementById('whatsNewSection')?.classList.remove('hidden');
                 document.getElementById('whatsNewBadge')?.classList.toggle('hidden', !fresh);
             } catch (_) {}
         }
