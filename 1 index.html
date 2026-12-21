@@ -570,6 +570,10 @@
                         </div>
                     </div>
                     <div class="relative mx-auto flex w-full max-w-xs flex-col items-center justify-end md:min-h-[21rem]">
+                        <figure id="trustStudentPhoto" hidden class="mb-3 w-full overflow-hidden rounded-2xl border border-amber-300/30">
+                            <img alt="" class="h-40 w-full object-cover sm:h-48">
+                            <figcaption class="bg-blue-950 px-3 py-2 text-xs text-amber-100"></figcaption>
+                        </figure>
                         <div class="absolute inset-x-3 bottom-2 h-40 rounded-full bg-blue-400/20 blur-3xl" aria-hidden="true"></div>
                         <div id="trustMascotStage" aria-label="Tara’s campus conversation greeting">
                             <div id="trustMascotMover" tabindex="0" role="button" aria-label="Open Tara’s campus chat" title="Open Tara’s campus chat">
@@ -601,6 +605,24 @@
                     <a href="#trustInstitutes" class="rounded-lg bg-blue-50 px-3 py-2 text-xs font-bold text-blue-900">Explore institutes →</a>
                 </div>
                 <div id="trustCampusStoriesGrid" class="p-4 sm:p-6"><p class="text-xs text-slate-600">Loading campus gallery…</p></div>
+                <div class="mx-4 mb-4 rounded-xl border border-blue-100 bg-blue-50 p-4 sm:mx-6">
+                    <h3 class="font-bold text-blue-950">Campus photo survey</h3>
+                    <p class="mt-1 text-xs text-slate-700">Share your favourite campus view or activity. Students can vote for approved photos from their campus.</p>
+                    <button type="button" onclick="toggleCampusPhotoSurvey()" class="mt-3 rounded-lg bg-blue-800 px-4 py-2 text-xs font-bold text-white">Submit or vote</button>
+                    <div id="campusPhotoSurveyPanel" class="mt-3 hidden space-y-3">
+                        <p id="campusPhotoSurveyHint" class="text-xs text-slate-600"></p>
+                        <form id="campusPhotoSurveyForm" onsubmit="submitCampusPhoto(event)" class="hidden space-y-2">
+                            <label class="block text-xs font-semibold">Photo title<input name="title" required minlength="3" maxlength="100" class="mt-1 w-full rounded-lg border p-2"></label>
+                            <label class="block text-xs font-semibold">Campus area or activity<input name="area" required maxlength="80" placeholder="Lab, classroom, graduation…" class="mt-1 w-full rounded-lg border p-2"></label>
+                            <label class="block text-xs font-semibold">Caption<textarea name="caption" maxlength="300" class="mt-1 w-full rounded-lg border p-2"></textarea></label>
+                            <label class="block text-xs font-semibold">Photo (JPEG, PNG or WebP, up to 3 MB)<input name="photo" type="file" accept="image/jpeg,image/png,image/webp" required class="mt-1 block w-full"></label>
+                            <label class="flex items-start gap-2 text-xs"><input name="consent" type="checkbox" required> I have permission to share this photo publicly, including permission from identifiable people and any required guardian consent.</label>
+                            <button class="rounded-lg bg-blue-800 px-4 py-2 text-xs font-bold text-white">Submit for review</button>
+                        </form>
+                        <p id="campusPhotoSurveyStatus" class="text-xs" aria-live="polite"></p>
+                        <div id="campusPhotoSurveyEntries" class="grid gap-3 sm:grid-cols-2 lg:grid-cols-3"></div>
+                    </div>
+                </div>
                 <p id="trustCampusStoriesStatus" class="px-4 pb-4 text-xs text-slate-500 sm:px-6"></p>
             </section>
             <section class="mb-6 grid gap-3 lg:grid-cols-[1.15fr_.85fr]" id="trustMissionVision" aria-label="Ilahia Trust mission and values">
@@ -2303,6 +2325,12 @@
                 <div id="admSection-timetable" class="adm-section hidden space-y-6"><section class="rounded-xl border border-cyan-200 bg-white p-5 shadow-sm"><div class="mb-3"><h4 class="font-bold text-slate-900"><i class="fa-solid fa-calendar-week mr-2 text-cyan-700"></i>Campus class timetables</h4><p class="mt-1 text-xs text-slate-600">Publish and manage weekly classes. Students select the matching class / semester group to see their schedule.</p></div><label class="mb-3 block max-w-sm text-xs font-semibold">Institute<select id="adminTimetableCampus" onchange="loadAdminTimetable()" class="mt-1 w-full rounded-lg border border-slate-300 bg-white p-2"></select></label><form id="adminTimetableForm" onsubmit="publishCampusTimetable(event)" class="grid grid-cols-1 gap-2 rounded-lg bg-cyan-50 p-3 sm:grid-cols-2 lg:grid-cols-4"><label class="text-[10px] font-semibold">Class / semester group<input name="group" required maxlength="80" class="mt-1 w-full rounded border border-slate-300 bg-white p-2" placeholder="S3 CSE A or All students"></label><label class="text-[10px] font-semibold">Subject / class<input name="subject" required maxlength="120" class="mt-1 w-full rounded border border-slate-300 bg-white p-2" placeholder="Data Structures"></label><label class="text-[10px] font-semibold">Day<select name="dayOfWeek" required class="mt-1 w-full rounded border border-slate-300 bg-white p-2"><option value="1">Monday</option><option value="2">Tuesday</option><option value="3">Wednesday</option><option value="4">Thursday</option><option value="5">Friday</option><option value="6">Saturday</option></select></label><label class="text-[10px] font-semibold">Room / venue<input name="room" maxlength="100" class="mt-1 w-full rounded border border-slate-300 bg-white p-2" placeholder="Room 204"></label><label class="text-[10px] font-semibold">Start<input name="startTime" type="time" required class="mt-1 w-full rounded border border-slate-300 bg-white p-2"></label><label class="text-[10px] font-semibold">End<input name="endTime" type="time" required class="mt-1 w-full rounded border border-slate-300 bg-white p-2"></label><label class="text-[10px] font-semibold">Teacher name<input name="instructor" maxlength="100" class="mt-1 w-full rounded border border-slate-300 bg-white p-2" placeholder="Optional"></label><div class="flex items-end"><button class="w-full rounded-lg bg-cyan-800 px-3 py-2 text-xs font-bold text-white hover:bg-cyan-900">Publish class</button></div></form><div id="adminTimetableList" class="mt-3 space-y-2" aria-live="polite"><p class="text-xs text-slate-500">Choose an institute to load its timetable.</p></div></section></div>
                 <!-- TAB 5: BROADCAST ANNOUNCEMENT -->
                 <div id="admSection-broadcast" class="adm-section space-y-6 hidden">
+                    <section class="rounded-xl border border-blue-200 bg-white p-5">
+                        <h4 class="font-bold text-slate-900">Campus photo survey review</h4>
+                        <p class="mt-1 text-xs text-slate-600">Approve submissions for voting. After reviewing votes and permissions, feature one winner per campus.</p>
+                        <button type="button" onclick="loadCampusPhotoSurvey('admin')" class="mt-2 rounded-lg bg-blue-800 px-3 py-2 text-xs font-bold text-white">Load submissions</button>
+                        <div id="adminCampusPhotoEntries" class="mt-3 grid gap-3 sm:grid-cols-2"></div>
+                    </section>
                     <section class="rounded-xl border border-blue-200 bg-gradient-to-br from-blue-50 to-white p-5 shadow-sm">
                         <h4 class="mb-1 font-bold text-slate-900"><i class="fa-solid fa-newspaper mr-2 text-blue-700"></i>Front-page news & notifications</h4>
                         <p class="mb-4 text-xs text-slate-600">Publish an item to the moving news strip on the first page. Choose all institutes or target one college. Published items can be edited or removed here.</p>
@@ -8391,7 +8419,7 @@ async function requestMentorAppointment(event) {
             const campus = collegeDatabase[key];
             const category = instituteCategoryByKey[key] || 'other';
             const labels = { icet: 'Engineering', arts: 'Management & Arts', poly: 'Technical Education', school: 'CBSE School', iti: 'Vocational Training', law: 'Law', pharmacy: 'Health Sciences', kmlps: 'Primary Education' };
-            const image = key === 'school' ? '/assets/campuses/ilahia-public-school-hero.jpg' : campus.image || '';
+            const image = campusPhotoWinners.find(photo => photo.campusKey === key)?.image || (key === 'school' ? '/assets/campuses/ilahia-public-school-hero.jpg' : campus.image || '');
             const imageMarkup = image ? `<img src="${escapeHTML(image)}" alt="${escapeHTML(campus.shortName || campus.name)} campus" loading="lazy" decoding="async" class="relative z-10 h-full w-full object-cover" onerror="this.remove()">` : '';
             const summary = campus.profileSummary || campus.desc || 'Explore programmes, campus information and student services.';
             return `<button type="button" class="institute-card group relative overflow-hidden rounded-xl border border-slate-200 bg-white text-left shadow-sm transition hover:shadow-md focus:outline-none focus:ring-2 focus:ring-blue-500" style="--stagger-index:${index}" data-institute-key="${escapeHTML(key)}" data-institute-category="${category}" onclick="openInstituteSheet('${escapeHTML(key)}',this)" aria-label="View ${escapeHTML(campus.name)} details"><span class="relative block h-24 overflow-hidden bg-gradient-to-br from-blue-100 via-slate-100 to-amber-50 sm:h-36"><span class="absolute inset-0 flex items-center justify-center text-blue-800"><i class="fa-solid ${escapeHTML(campus.icon || 'fa-building-columns')} text-3xl" aria-hidden="true"></i></span>${imageMarkup.replace('class="relative z-10 h-full w-full object-cover"', 'class="institute-card-image relative z-10 h-full w-full object-cover"')}<span class="absolute left-2 top-2 z-20 rounded-full bg-white/95 px-2 py-1 text-[8px] font-extrabold uppercase tracking-wide text-blue-900 shadow">${escapeHTML(labels[key] || 'Ilahia Institute')}</span></span><span class="block p-2.5 sm:p-3.5"><span class="block text-[11px] font-extrabold leading-snug text-slate-900 sm:text-sm">${escapeHTML(campus.shortName || campus.name)}</span><span class="mt-1 block text-[9px] leading-relaxed text-slate-500 sm:text-[10px]">${escapeHTML(campus.sub || campus.address || 'Mulavoor, Muvattupuzha, Kerala')}</span><span class="mt-2 inline-flex items-center gap-1 text-[9px] font-bold text-blue-800 sm:text-[10px]">View overview <i class="fa-solid fa-arrow-right" aria-hidden="true"></i></span><span class="sr-only">${escapeHTML(summary)}</span></span></button>`;
@@ -8533,6 +8561,75 @@ async function requestMentorAppointment(event) {
         }
         let campusGalleryIndex = 0;
         let campusGalleryTimer;
+        let campusPhotoWinners = [];
+        async function loadCampusPhotoSurvey(mode = 'public') {
+            try {
+                const data = await campusLifeApi('/api/campus-photo-survey' + (mode === 'public' ? '?view=winners' : ''));
+                campusPhotoWinners = data.winners || [];
+                const hero = document.getElementById('trustStudentPhoto');
+                if (hero && campusPhotoWinners.length) {
+                    const photo = campusPhotoWinners[0];
+                    hero.hidden = false;
+                    hero.querySelector('img').src = photo.image;
+                    hero.querySelector('img').alt = photo.title;
+                    hero.querySelector('figcaption').textContent = photo.title + ' · ' + (collegeDatabase[photo.campusKey]?.shortName || '');
+                }
+                if (mode === 'public') {
+                    renderTrustCampusStories(window.lilyLatestNews || []);
+                    initializeInstituteCardExperience();
+                    return;
+                }
+                const target = document.getElementById(mode === 'admin' ? 'adminCampusPhotoEntries' : 'campusPhotoSurveyEntries');
+                if (!target) return;
+                const entries = mode === 'admin' ? data.items : data.items.filter(p => p.status === 'approved');
+                target.replaceChildren();
+                for (const p of entries || []) {
+                    const card = document.createElement('article');
+                    card.className = 'overflow-hidden rounded-xl border border-slate-200 bg-white p-3';
+                    const image = document.createElement('img'); image.src = p.image; image.alt = p.title; image.className = 'h-36 w-full rounded-lg object-cover';
+                    const heading = document.createElement('h4'); heading.className = 'mt-2 font-bold text-sm'; heading.textContent = p.title;
+                    const info = document.createElement('p'); info.className = 'mt-1 text-xs text-slate-600'; info.textContent = (collegeDatabase[p.campusKey]?.shortName || '') + ' · ' + p.area + ' · ' + p.votes + ' votes · ' + p.status + (p.featured ? ' · Winner' : '');
+                    const caption = document.createElement('p'); caption.className = 'mt-1 text-xs'; caption.textContent = p.caption;
+                    card.append(image, heading, info, caption);
+                    const actions = mode === 'admin' ? ['approve','reject', ...(p.status === 'approved' ? [p.featured ? 'unfeature' : 'feature'] : [])] : ['vote'];
+                    for (const action of actions) {
+                        const button = document.createElement('button'); button.type = 'button'; button.className = 'mr-2 mt-2 rounded bg-blue-800 px-3 py-1 text-xs font-bold text-white';
+                        button.textContent = action === 'vote' && p.voted ? 'Remove vote' : action === 'feature' ? 'Feature winner' : action[0].toUpperCase() + action.slice(1);
+                        button.onclick = async () => {
+                            try {
+                                await campusLifeApi('/api/campus-photo-survey/' + p.id + '/' + (action === 'vote' ? 'vote' : 'review'), { method: 'POST', body: JSON.stringify({ action }) });
+                                await loadCampusPhotoSurvey(mode);
+                            } catch (error) { alert(error.message); }
+                        };
+                        card.appendChild(button);
+                    }
+                    target.appendChild(card);
+                }
+                if (!entries?.length) target.textContent = 'No photos available yet.';
+            } catch (error) {
+                const status = document.getElementById('campusPhotoSurveyStatus'); if (status) status.textContent = error.message;
+            }
+        }
+        function toggleCampusPhotoSurvey() {
+            const panel = document.getElementById('campusPhotoSurveyPanel');
+            panel.classList.toggle('hidden');
+            if (panel.classList.contains('hidden')) return;
+            const student = currentSessionRole === 'student';
+            document.getElementById('campusPhotoSurveyForm').classList.toggle('hidden', !student);
+            document.getElementById('campusPhotoSurveyHint').textContent = student ? 'Your submission uses your signed-in campus. Voting is available for your campus.' : 'Sign in to your student portal to submit or vote.';
+            void loadCampusPhotoSurvey('student');
+        }
+        async function submitCampusPhoto(event) {
+            event.preventDefault();
+            const form = event.currentTarget, status = document.getElementById('campusPhotoSurveyStatus');
+            try {
+                const file = form.elements.photo.files[0];
+                if (!file || !['image/jpeg','image/png','image/webp'].includes(file.type) || file.size > 3 * 1024 * 1024) throw new Error('Choose a supported photo under 3 MB.');
+                const image = await new Promise((resolve, reject) => { const reader = new FileReader(); reader.onload = () => resolve(reader.result); reader.onerror = reject; reader.readAsDataURL(file); });
+                await campusLifeApi('/api/campus-photo-survey', { method: 'POST', body: JSON.stringify({ title: form.elements.title.value, area: form.elements.area.value, caption: form.elements.caption.value, consent: form.elements.consent.checked, image }) });
+                form.reset(); status.textContent = 'Submitted for review. Your photo will appear for voting after approval.';
+            } catch (error) { status.textContent = error.message || 'Could not submit photo.'; }
+        }
         function renderTrustCampusStories(items) {
             const grid = document.getElementById('trustCampusStoriesGrid');
             if (!grid) return;
@@ -8540,9 +8637,9 @@ async function requestMentorAppointment(event) {
             const published = (Array.isArray(items) ? items : []).filter(item =>
                 typeof item.posterData === 'string' && /^data:image\/(png|jpeg|webp);base64,/i.test(item.posterData)
             ).map(item => ({ image: item.posterData, title: item.title, detail: item.details || '', key: collegeDatabase[item.campusKey] ? item.campusKey : '', kind: item.type === 'achievement' ? 'Achievement' : 'Published campus story' }));
-            const campuses = keys.filter(key => collegeDatabase[key]?.image).map(key => ({
-                image: collegeDatabase[key].image, title: collegeDatabase[key].name,
-                detail: collegeDatabase[key].sub || 'Explore this institute', key, kind: 'Campus view',
+            const campuses = keys.filter(key => collegeDatabase[key]?.image || campusPhotoWinners.some(p => p.campusKey === key)).map(key => ({
+                image: campusPhotoWinners.find(p => p.campusKey === key)?.image || collegeDatabase[key].image, title: collegeDatabase[key].name,
+                detail: campusPhotoWinners.find(p => p.campusKey === key)?.caption || collegeDatabase[key].sub || 'Explore this institute', key, kind: campusPhotoWinners.some(p => p.campusKey === key) ? 'Student photo winner' : 'Campus view',
                 source: key === 'icet' ? 'https://icet.ac.in/campus-photo-gallery/' : ''
             }));
             const slides = [...published.slice(0, 4), ...campuses];
@@ -8972,6 +9069,7 @@ async function requestMentorAppointment(event) {
         document.addEventListener('DOMContentLoaded', () => {
             initializeScrollPolish();
             initializeInstituteCardExperience();
+            void loadCampusPhotoSurvey();
             updatePolishedNavigation();
             window.addEventListener('scroll', updatePolishedNavigation, { passive: true });
             initializeWhatsNewPanel();

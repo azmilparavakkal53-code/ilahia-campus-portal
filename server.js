@@ -45,6 +45,7 @@ const CANTEEN_MENU_FILE = path.join(DATA_DIR, 'canteen-menu.json');
 const FEEDBACK_FORMS_FILE = path.join(DATA_DIR, 'student-feedback-forms.json');
 const BUG_REPORTS_FILE = path.join(DATA_DIR, 'website-bug-reports.json');
 const CAMPUS_NEWS_FILE = path.join(DATA_DIR, 'campus-news.json');
+const CAMPUS_PHOTOS_FILE = path.join(DATA_DIR, 'campus-photo-survey.json');
 const CAMPUS_REQUESTS_FILE = path.join(DATA_DIR, 'campus-requests.json');
 const CAMPUS_REQUEST_REPORTS_FILE = path.join(DATA_DIR, 'campus-request-weekly-reports.json');
 const TIMETABLE_FILE = path.join(DATA_DIR, 'campus-timetables.json');
@@ -1380,6 +1381,50 @@ const server = http.createServer(async (req, res) => {
       const body = await readJson(req, 4 * 1024);
       if (typeof body.completed !== 'boolean') { sendJson(res, 400, { error: 'Choose whether the study task is complete.' }); return; }
       items[index].completed = body.completed; items[index].updatedAt = new Date().toISOString(); writeJsonArray(STUDY_PLANS_FILE, items); sendJson(res, 200, items[index]); return;
+    }
+    if (pathname === '/api/campus-photo-survey' && req.method === 'GET') {
+      const session = getSession(req);
+      const photos = readJsonArray(CAMPUS_PHOTOS_FILE);
+      const approved = photos.filter(p => p.status === 'approved' || p.featured);
+      const winners = CAMPUS_KEYS.map(key => approved.filter(p => p.campusKey === key && p.featured).sort((a,b) => (b.votes || []).length - (a.votes || []).length || a.createdAt.localeCompare(b.createdAt))[0]).filter(Boolean);
+      const publicPhoto = p => ({ id: p.id, campusKey: p.campusKey, title: p.title, area: p.area, caption: p.caption, image: p.image, votes: (p.votes || []).length, voted: Boolean(session && (p.votes || []).includes(session.userId + ':' + session.campusKey)), status: p.status, featured: !!p.featured });
+      const list = url.searchParams.get('view') === 'winners' ? [] : session?.role === 'admin' ? photos : approved;
+      sendJson(res, 200, { winners: winners.map(publicPhoto), items: list.map(publicPhoto) }, { 'Cache-Control': 'no-store' }); return;
+    }
+    if (pathname === '/api/campus-photo-survey' && req.method === 'POST') {
+      const session = getSession(req);
+      if (!session || session.role !== 'student' || !CAMPUS_KEYS.includes(session.campusKey)) { sendJson(res, 401, { error: 'Sign in as a student to submit a photo.' }); return; }
+      const body = await readJson(req, 5 * 1024 * 1024);
+      const title = safeText(body.title, 100), area = safeText(body.area, 80), caption = safeText(body.caption, 300);
+      if (title.length < 3 || area.length < 2 || body.consent !== true || !body.image || String(body.image).length > 4 * 1024 * 1024) { sendJson(res, 400, { error: 'Add a title, campus area, photo and consent. Maximum image size is 3 MB.' }); return; }
+      const image = campusPosterData(body.image);
+      const photos = readJsonArray(CAMPUS_PHOTOS_FILE);
+      photos.unshift({ id: crypto.randomUUID(), campusKey: session.campusKey, title, area, caption, image, owner: session.userId, status: 'pending', votes: [], featured: false, createdAt: new Date().toISOString() });
+      writeJsonArray(CAMPUS_PHOTOS_FILE, photos); sendJson(res, 201, { ok: true }); return;
+    }
+    const photoAction = pathname.match(/^\/api\/campus-photo-survey\/([a-f0-9-]+)\/(vote|review)$/i);
+    if (photoAction && req.method === 'POST') {
+      const session = getSession(req), body = await readJson(req);
+      const photos = readJsonArray(CAMPUS_PHOTOS_FILE), photo = photos.find(p => p.id === photoAction[1]);
+      if (!photo) { sendJson(res, 404, { error: 'Photo not found.' }); return; }
+      if (photoAction[2] === 'vote') {
+        if (!session || session.role !== 'student' || session.campusKey !== photo.campusKey || photo.status !== 'approved') { sendJson(res, 403, { error: 'Sign in to the matching campus to vote.' }); return; }
+        const voter = session.userId + ':' + session.campusKey;
+        photo.votes ||= [];
+        photo.votes = photo.votes.includes(voter) ? photo.votes.filter(id => id !== voter) : [...photo.votes, voter];
+      } else {
+        if (!session || session.role !== 'admin') { sendJson(res, 401, { error: 'Administrator sign-in required.' }); return; }
+        if (!['approve', 'reject', 'feature', 'unfeature'].includes(body.action)) { sendJson(res, 400, { error: 'Choose a valid review action.' }); return; }
+        if (body.action === 'approve') photo.status = 'approved';
+        if (body.action === 'reject') { photo.status = 'rejected'; photo.featured = false; }
+        if (body.action === 'feature') {
+          if (photo.status !== 'approved') { sendJson(res, 400, { error: 'Approve the photo first.' }); return; }
+          photos.filter(p => p.campusKey === photo.campusKey).forEach(p => { p.featured = false; });
+          photo.featured = true;
+        }
+        if (body.action === 'unfeature') photo.featured = false;
+      }
+      writeJsonArray(CAMPUS_PHOTOS_FILE, photos); sendJson(res, 200, { ok: true }); return;
     }
     if (req.method === 'GET' && pathname === '/api/public/campus-events') {
       const campusKey = String(url.searchParams.get('campusKey') || '');
