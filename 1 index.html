@@ -4270,7 +4270,7 @@
             if (currentSessionRole !== 'student') return;
             document.getElementById('studentCampusHubSection')?.classList.remove('hidden');
             if (campusHubRefreshTimer) clearInterval(campusHubRefreshTimer);
-            campusHubRefreshTimer = setInterval(() => { if (!document.getElementById('studentCampusHubSection')?.classList.contains('hidden')) void loadCampusLife(); }, 30000);
+            campusHubRefreshTimer = setInterval(() => { if (!document.hidden && !document.getElementById('studentCampusHubSection')?.classList.contains('hidden')) void loadCampusLife(); }, 30000);
             const campus = collegeDatabase[currentSessionCampusKey] || collegeDatabase.icet;
             document.getElementById('campusHubInstituteName').textContent = `${campus.shortName} · Student services`;
             const careerGoal = document.getElementById('personalSkillMapCustomRole');
@@ -4304,15 +4304,31 @@
         function closeStudentDigitalId() { document.getElementById('studentDigitalIdSection')?.classList.add('hidden'); }
         function askClassBotForStudyPlan() { closeStudentCampusHub(); document.getElementById('studentChatWindow')?.classList.remove('hidden'); sendQuickQuery('Show my sample weekly timetable'); }
         function openCampusMapInNewTab() { window.open(`${window.location.origin}/#campus-navigation`, '_blank', 'noopener'); }
-        async function loadCampusLife() {
+        let campusLifeRequest = null;
+        let campusLifeScope = '';
+        function portalDataScope() { return `${currentSessionRole || ''}:${currentSessionCampusKey || ''}:${currentSessionUserId || ''}`; }
+        function loadCampusLife() {
             if (!['student', 'teacher', 'hod'].includes(currentSessionRole)) return;
+            const scope = portalDataScope();
+            if (campusLifeRequest?.scope === scope) return campusLifeRequest.promise;
+            const promise = fetchCampusLife(scope).finally(() => { if (campusLifeRequest?.promise === promise) campusLifeRequest = null; });
+            campusLifeRequest = { scope, promise };
+            return promise;
+        }
+        async function fetchCampusLife(scope) {
             try {
-                campusLifeData = await campusLifeApi('/api/campus-life');
+                const data = await campusLifeApi('/api/campus-life');
+                if (scope !== portalDataScope()) return;
+                campusLifeScope = scope;
+                campusLifeData = data;
                 renderCampusCalendar(); renderCampusAppointments(); renderCampusEvents(); renderStudentSuccessRadar(); renderCampusAlerts(); renderLostFound(); renderCampusMaintenance(); renderPlacements(); renderAcademicProgress(); renderCounsellingRequests(); renderAlumniMentors(); renderStudentBusRoutes(); renderCampusProjects(); renderPersonalSkillMap();
                 if (currentSessionRole === 'student') await Promise.allSettled([loadStudyPlanner(), loadStudentTimetable()]);
                 else if (['teacher', 'hod'].includes(currentSessionRole)) void loadStaffTimetable();
                 if (currentSessionRole !== 'student') renderStaffCampusLifeInbox();
             } catch (error) {
+                if (scope !== portalDataScope()) return;
+                if (campusLifeScope === scope) return;
+                campusLifeData = { appointments: [], lostFound: [], maintenance: [], events: [], alerts: [], myRsvps: [], myEventCheckins: [], eventAttendance: [], placements: [], myApplications: [], progress: [], counselling: [], alumniMentors: [], mentorshipRequests: [], busRoutes: [], busTracking: [], projects: [] };
                 for (const id of ['campusCalendarList', 'studentAppointmentList', 'campusEventsList', 'campusEmergencyAlerts', 'lostFoundList', 'studentMaintenanceList', 'staffAppointmentsList', 'staffMaintenanceList', 'projectShowcaseList', 'staffProjectReviewList']) {
                     const element = document.getElementById(id); if (element) element.innerHTML = `<p class="text-xs text-rose-700">${escapeHTML(error.message)}</p>`;
                 }
@@ -4589,17 +4605,33 @@ function requestEarlySupport(){
     document.getElementById('counsellingTopic')?.scrollIntoView({behavior:'smooth',block:'center'});
     note.focus({preventScroll:true});
 }
-async function loadStudentAssignments() {
+let studentAssignmentsRequest = null;
+let studentAssignmentsSnapshot = '';
+function loadStudentAssignments() {
+    const scope = portalDataScope();
+    if (studentAssignmentsRequest?.scope === scope) return studentAssignmentsRequest.promise;
+    const promise = fetchStudentAssignments(scope).finally(() => { if (studentAssignmentsRequest?.promise === promise) studentAssignmentsRequest = null; });
+    studentAssignmentsRequest = { scope, promise };
+    return promise;
+}
+async function fetchStudentAssignments(scope) {
     const list = document.getElementById('studentAssignmentList'); if (!list) return;
     try {
         const response = await fetch('/api/class-assignments', { credentials: 'same-origin', cache: 'no-store' }), data = await response.json().catch(() => ({}));
         if (!response.ok) throw new Error(data.error || 'Could not load teacher assignments.');
+        if (scope !== portalDataScope()) return;
+        const snapshot = scope + JSON.stringify(data.items || []);
+        if (snapshot === studentAssignmentsSnapshot) return;
+        // Preserve drafts while a background refresh updates the assignment list.
+        const drafts = new Map(studentAssignmentsSnapshot.startsWith(scope) ? [...list.querySelectorAll('form textarea')].map(input => [input.form?.getAttribute('onsubmit'), input.value]) : []);
+        studentAssignmentsSnapshot = snapshot;
         studentClassAssignments = Array.isArray(data.items) ? data.items : [];
         assignmentInitialLoadComplete = true; notifyUnseenAssignments(); renderStudentSuccessRadar();
         const todayLocal = [new Date().getFullYear(),String(new Date().getMonth()+1).padStart(2,'0'),String(new Date().getDate()).padStart(2,'0')].join('-');
         list.innerHTML = studentClassAssignments.length ? studentClassAssignments.map(item => { const overdue = !item.submitted && item.dueDate < todayLocal; return '<article class="rounded-lg border ' + (item.submitted ? 'border-emerald-200 bg-emerald-50' : overdue ? 'border-rose-300 bg-rose-50' : 'border-amber-200 bg-white') + ' p-3"><div class="flex flex-wrap items-start justify-between gap-2"><div><h6 class="text-xs font-bold text-slate-900">' + escapeHTML(item.title) + '</h6><p class="mt-1 text-[10px] ' + (overdue ? 'font-bold text-rose-800' : 'text-slate-600') + '">' + escapeHTML(item.subject) + ' · ' + escapeHTML(item.groupLabel || 'Legacy campus-wide') + ' · Due ' + escapeHTML(item.dueDate) + ' · ' + escapeHTML(item.teacherName || 'Teacher') + (overdue ? ' · DEADLINE PASSED — submit as soon as possible' : '') + '</p><p class="mt-2 whitespace-pre-line text-[11px] text-slate-700">' + escapeHTML(item.instructions) + '</p></div><span class="rounded-full px-2 py-1 text-[9px] font-bold ' + (item.submitted ? 'bg-emerald-100 text-emerald-800' : overdue ? 'bg-rose-200 text-rose-900' : 'bg-amber-100 text-amber-900') + '">' + (item.submitted ? 'Submitted' : overdue ? 'Overdue' : 'Pending') + '</span></div>' + (item.submitted ? '<p class="mt-2 text-[10px] text-emerald-800">Submitted ' + escapeHTML(new Date(item.submission.submittedAt).toLocaleString()) + '</p>' : '<form class="mt-3 space-y-2" onsubmit="submitClassAssignment(event, &quot;' + escapeHTML(item.id) + '&quot;)"><label class="block text-[10px] font-semibold">Submission note or project link<textarea name="text" required maxlength="5000" rows="2" class="mt-1 w-full rounded border border-slate-300 p-2 text-xs" placeholder="Paste a project link or briefly describe your submission"></textarea></label><button class="rounded bg-amber-700 px-3 py-1.5 text-[10px] font-bold text-white">Submit work</button><span class="ml-2 text-[10px]" aria-live="polite"></span></form>') + '</article>'; }).join('') : '<p class="rounded-lg bg-white p-3 text-xs text-slate-500">No assignments have been published for your class yet.</p>';
+        list.querySelectorAll('form textarea').forEach(input => { const draft = drafts.get(input.form?.getAttribute('onsubmit')); if (draft) input.value = draft; });
         startAssignmentReminderChecks(); checkAssignmentReminder(); renderCampusCalendar();
-    } catch (error) { list.innerHTML = '<p class="text-xs text-rose-700">' + escapeHTML(error.message || 'Could not load assignments.') + '</p>'; }
+    } catch (error) { if (scope === portalDataScope() && !list.querySelector('article')) list.innerHTML = '<p class="text-xs text-rose-700">' + escapeHTML(error.message || 'Could not load assignments.') + '</p>'; }
 }
 async function submitClassAssignment(event, id) {
     event.preventDefault(); const form = event.currentTarget, button = form.querySelector('button'), status = form.querySelector('[aria-live]');
@@ -4650,20 +4682,33 @@ function deletePlannerReminder(id) {
     catch (_) { alert('Could not update the older local reminder list.'); }
 }
 const timetableDayNames = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'];
-async function loadStudentTimetable(saveGroup = false) {
+let timetableRequest = null;
+let timetableSnapshot = '';
+function loadStudentTimetable(saveGroup = false) {
+    const scope = portalDataScope();
+    if (timetableRequest?.scope === scope) return timetableRequest.promise;
+    const promise = fetchStudentTimetable(scope).finally(() => { if (timetableRequest?.promise === promise) timetableRequest = null; });
+    timetableRequest = { scope, promise };
+    return promise;
+}
+async function fetchStudentTimetable(scope) {
     const input = document.getElementById('studentTimetableGroup'), next = document.getElementById('studentNextClass'), list = document.getElementById('studentScheduleList');
     if (!input || !list) return;
     const group = currentSessionClassGroup?.groupLabel || '';
     input.value = group;
     const classLabel = document.getElementById('studentClassIdentity');
     if (classLabel) classLabel.textContent = group || 'Not assigned yet · contact your campus administrator';
-    list.innerHTML = '<li class="p-3 text-slate-500">Loading published timetable…</li>';
+    if (!timetableSnapshot.startsWith(scope + '|')) list.innerHTML = '<li class="p-3 text-slate-500">Loading published timetable…</li>';
     try {
         const response = await fetch('/api/timetable?group=' + encodeURIComponent(group), { credentials: 'same-origin', cache: 'no-store' });
         const data = await response.json().catch(() => ({})); if (!response.ok) throw new Error(data.error || 'Could not load the timetable.');
+        if (scope !== portalDataScope()) return;
+        const snapshot = scope + '|' + JSON.stringify(data.items || []);
+        if (snapshot === timetableSnapshot) return;
+        timetableSnapshot = snapshot;
         studentTimetableItems = Array.isArray(data.items) ? data.items : [];
         renderStudentTimetable(group);
-    } catch (error) { list.innerHTML = '<li class="rounded-lg bg-rose-50 p-3 text-rose-700">' + escapeHTML(error.message || 'Could not load the timetable.') + '</li>'; if (next) next.textContent = 'Timetable unavailable'; }
+    } catch (error) { if (scope !== portalDataScope() || timetableSnapshot.startsWith(scope + '|')) return; list.innerHTML = '<li class="rounded-lg bg-rose-50 p-3 text-rose-700">' + escapeHTML(error.message || 'Could not load the timetable.') + '</li>'; if (next) next.textContent = 'Timetable unavailable'; }
 }
 function renderStudentTimetable(group) {
     const list = document.getElementById('studentScheduleList'), next = document.getElementById('studentNextClass'); if (!list) return;
@@ -4765,7 +4810,11 @@ async function requestMentorAppointment(event) {
             const items = campusLifeData.appointments || [];
             list.innerHTML = items.length ? `<h6 class="mb-1 text-[10px] font-bold uppercase tracking-wide text-slate-500">Your requests</h6>${items.map(item => `<div class="rounded-lg border border-violet-100 bg-violet-50/60 p-2 text-[10px]"><strong>${escapeHTML(item.topic)}</strong> · ${escapeHTML(item.date)} at ${escapeHTML(item.time)}<span class="ml-2 font-bold ${item.status === 'approved' ? 'text-emerald-700' : item.status === 'declined' ? 'text-rose-700' : 'text-amber-700'}">${escapeHTML(item.status)}</span><p class="mt-1 text-slate-600">${escapeHTML(item.note)}</p></div>`).join('')}` : '<p class="mt-2 text-[10px] text-slate-500">No appointment requests yet.</p>';
         }
-        function campusToday() { return new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Kolkata', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date()); }
+        function campusToday() {
+            const parts = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Kolkata', year: 'numeric', month: '2-digit', day: '2-digit' }).formatToParts(new Date());
+            const value = type => parts.find(part => part.type === type)?.value || '';
+            return `${value('year')}-${value('month')}-${value('day')}`;
+        }
         const CAMPUS_INTEREST_TERMS = {
             technology: ['technology', 'tech', 'coding', 'computer', 'software', 'robotics', 'engineering', 'digital', 'ai', 'hackathon', 'science'],
             business: ['business', 'commerce', 'entrepreneur', 'startup', 'finance', 'marketing', 'management', 'trade'],
@@ -8605,17 +8654,20 @@ async function requestMentorAppointment(event) {
         }
 
         let campusNewsLoad = null;
+        let campusNewsScope = '';
         function loadCampusNewsTicker() {
-            if (campusNewsLoad) return campusNewsLoad;
-            campusNewsLoad = fetchCampusNewsTicker().finally(() => { campusNewsLoad = null; });
-            return campusNewsLoad;
+            const landing = document.getElementById('instituteLanding');
+            const scope = landing && !landing.classList.contains('hidden') ? 'all' : currentActiveKey;
+            if (campusNewsLoad && campusNewsScope === scope) return campusNewsLoad;
+            campusNewsScope = scope;
+            const promise = fetchCampusNewsTicker(scope).finally(() => { if (campusNewsLoad === promise) campusNewsLoad = null; });
+            campusNewsLoad = promise;
+            return promise;
         }
-        async function fetchCampusNewsTicker() {
+        async function fetchCampusNewsTicker(campusKey) {
             const track = document.getElementById('campusNewsTrack'); if (!track) return;
             track.classList.add('is-loading');
             try {
-                const landing = document.getElementById('instituteLanding');
-                const campusKey = landing && !landing.classList.contains('hidden') ? 'all' : currentActiveKey;
                 const response = await fetch(`/api/public/news?campusKey=${encodeURIComponent(campusKey)}`, { cache: 'no-store' });
                 const data = await response.json().catch(() => ({}));
                 if (!response.ok) throw new Error(data.error || 'Could not load campus news.');
@@ -8633,6 +8685,7 @@ async function requestMentorAppointment(event) {
                         }));
                     } catch (_) {}
                 }
+                if (campusNewsScope !== campusKey) return;
                 renderCampusAchievements(data.achievements || []);
                 flagUnseenCampusUpdates(items);
                 void renderWhatsNewCampusUpdates(items);
@@ -8656,6 +8709,7 @@ async function requestMentorAppointment(event) {
                 }))).join('') : `<span class="campus-news-item">${escapeHTML(activeLanguage === 'en' ? 'No active campus news at the moment — check back for official updates.' : await translateText('No active campus news at the moment — check back for official updates.', activeLanguage, 'en'))}</span>`;
                 track.innerHTML = content + content;
             } catch (_) {
+                if (campusNewsScope !== campusKey) return;
                 track.innerHTML = `<span class="campus-news-item">${escapeHTML(currentLang === 'en' ? 'Campus updates are temporarily unavailable.' : await translateText('Campus updates are temporarily unavailable.', currentLang, 'en'))}</span>`;
                 const wall = document.getElementById('campusAchievementsGrid');
                 if (wall && !wall.querySelector('article')) wall.innerHTML = '<p class="text-xs text-slate-600">Achievements are temporarily unavailable. They will refresh automatically.</p>';
