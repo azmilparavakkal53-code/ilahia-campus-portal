@@ -1193,6 +1193,22 @@
                     </button>
                 </div>
                 <section class="rounded-xl border border-amber-300 bg-amber-50 p-4" aria-labelledby="portalDemoSignInTitle">
+                    <h4 class="text-sm font-bold text-amber-950">Explore portal previews</h4>
+                    <p class="mt-1 text-xs text-amber-900">View fictional examples without signing in.</p>
+                    <div class="mt-3 flex flex-wrap gap-2">
+                        <button type="button" onclick="showPortalPreview('student')" class="rounded-lg bg-white px-3 py-2 text-xs font-bold text-blue-900">Student</button>
+                        <button type="button" onclick="showPortalPreview('teacher')" class="rounded-lg bg-white px-3 py-2 text-xs font-bold text-blue-900">Teacher</button>
+                        <button type="button" onclick="showPortalPreview('hod')" class="rounded-lg bg-white px-3 py-2 text-xs font-bold text-blue-900">HOD</button>
+                        <button type="button" onclick="showPortalPreview('admin')" class="rounded-lg bg-white px-3 py-2 text-xs font-bold text-blue-900">Admin</button>
+                        <button type="button" onclick="showPortalPreview('mess')" class="rounded-lg bg-white px-3 py-2 text-xs font-bold text-blue-900">Mess</button>
+                        <button type="button" onclick="showPortalPreview('desk')" class="rounded-lg bg-white px-3 py-2 text-xs font-bold text-blue-900">Gate desk</button>
+                    </div>
+                    <div id="portalPreviewPanel" hidden class="mt-3 rounded-lg bg-white p-3 text-xs text-slate-800">
+                        <h5 id="portalPreviewTitle" class="font-bold"></h5>
+                        <ul id="portalPreviewItems" class="mt-2 list-disc space-y-1 pl-4"></ul>
+                        <p class="mt-2 text-slate-500">Fictional sample data · read-only preview</p>
+                        <button type="button" onclick="document.getElementById('portalPreviewPanel').hidden=true" class="mt-2 font-bold text-blue-800">Close preview</button>
+                    </div>
                     <h4 id="portalDemoSignInTitle" class="flex items-center gap-2 text-sm font-bold text-amber-950"><i class="fa-solid fa-flask text-amber-700" aria-hidden="true"></i>Temporary demo sign-in</h4>
                     <p class="mt-1 text-xs text-amber-900">Quickly open a demo account for the selected institute. Demo IDs and passwords will be filled automatically.</p>
                     <div class="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-3">
@@ -7543,6 +7559,21 @@ async function requestMentorAppointment(event) {
             } 
         } 
 
+        function showPortalPreview(role) {
+            const examples = {
+                student: ['Student portal', 'S3 CSE B · Data Structures', 'Assignment · Tree traversal · Due Friday', 'Campus Hub · Upcoming workshop'],
+                teacher: ['Teacher portal', 'Department · Computer Science', 'Classes · S3 CSE A and B', 'Draft assignment · Database exercises'],
+                hod: ['HOD portal', 'Department overview · Computer Science', 'Timetable · Three classes scheduled', 'Faculty notices · Department meeting'],
+                admin: ['Administrator portal', 'Campus announcements · Sample notice', 'Photo survey · Pending review', 'Government notices · Review queue'],
+                mess: ['Mess portal', 'Breakfast · Idli and sambar', 'Lunch · Rice and vegetable curry', 'Sample booking · Lunch for one'],
+                desk: ['Gate desk', 'Sample pass · Student visitor', 'Status · Awaiting review', 'Visit register · Sample entry']
+            };
+            const data = examples[role]; if (!data) return;
+            document.getElementById('portalPreviewTitle').textContent = data[0];
+            const list = document.getElementById('portalPreviewItems'); list.replaceChildren();
+            data.slice(1).forEach(text => { const item = document.createElement('li'); item.textContent = text; list.appendChild(item); });
+            document.getElementById('portalPreviewPanel').hidden = false;
+        }
         async function openDemoPortalLogin(role, staffRole = 'teacher') {
             if (!['student', 'teacher'].includes(role)) return;
             if (!portalCampusInitPromise) portalCampusInitPromise = initializePortalCampusSelector();
