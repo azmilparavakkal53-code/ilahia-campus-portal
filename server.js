@@ -5,6 +5,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const crypto = require('node:crypto');
 const zlib = require('node:zlib');
+const { SOURCES: GOVERNMENT_SOURCES, candidates: governmentCandidates } = require('./government-notices');
 
 const ROOT = __dirname;
 const DATA_DIR = process.env.DATA_DIR || path.join(ROOT, 'data');
@@ -45,6 +46,7 @@ const CANTEEN_MENU_FILE = path.join(DATA_DIR, 'canteen-menu.json');
 const FEEDBACK_FORMS_FILE = path.join(DATA_DIR, 'student-feedback-forms.json');
 const BUG_REPORTS_FILE = path.join(DATA_DIR, 'website-bug-reports.json');
 const CAMPUS_NEWS_FILE = path.join(DATA_DIR, 'campus-news.json');
+const GOVERNMENT_REVIEW_FILE = path.join(DATA_DIR, 'government-notice-review.json');
 const CAMPUS_PHOTOS_FILE = path.join(DATA_DIR, 'campus-photo-survey.json');
 const CAMPUS_REQUESTS_FILE = path.join(DATA_DIR, 'campus-requests.json');
 const CAMPUS_REQUEST_REPORTS_FILE = path.join(DATA_DIR, 'campus-request-weekly-reports.json');
@@ -236,6 +238,35 @@ function writeJsonArray(file, value) {
   const temp = `${file}.${process.pid}.tmp`;
   fs.writeFileSync(temp, JSON.stringify(value, null, 2), 'utf8');
   fs.renameSync(temp, file);
+}
+
+let governmentSyncRunning = false;
+let governmentSyncStatus = [];
+async function syncGovernmentNotices() {
+  if (governmentSyncRunning) return;
+  governmentSyncRunning = true;
+  try {
+    const results = await Promise.all(GOVERNMENT_SOURCES.map(async source => {
+      try {
+        const response = await fetch(source.url, { signal: AbortSignal.timeout(15000), redirect: 'error' });
+        if (!response.ok) throw new Error('HTTP ' + response.status);
+        const html = await response.text();
+        return { source: source.name, checkedAt: new Date().toISOString(), items: governmentCandidates(html, source) };
+      } catch (error) {
+        return { source: source.name, checkedAt: new Date().toISOString(), error: String(error.message || 'Unavailable').slice(0, 120), items: [] };
+      }
+    }));
+    const review = readJsonArray(GOVERNMENT_REVIEW_FILE);
+    const known = new Set(review.map(item => item.id));
+    for (const result of results) for (const item of result.items) {
+      if (!known.has(item.id)) {
+        review.unshift({ ...item, status: 'pending', discoveredAt: result.checkedAt });
+        known.add(item.id);
+      }
+    }
+    writeJsonArray(GOVERNMENT_REVIEW_FILE, review);
+    governmentSyncStatus = results.map(({ items, ...status }) => ({ ...status, matches: items.length }));
+  } finally { governmentSyncRunning = false; }
 }
 
 const DEFAULT_CANTEEN_MENU = [
@@ -1426,6 +1457,37 @@ const server = http.createServer(async (req, res) => {
       }
       writeJsonArray(CAMPUS_PHOTOS_FILE, photos); sendJson(res, 200, { ok: true }); return;
     }
+    if (pathname === '/api/admin/government-notices' && req.method === 'GET') {
+      const session = getSession(req);
+      if (!session || session.role !== 'admin') { sendJson(res, 401, { error: 'Administrator sign-in required.' }); return; }
+      sendJson(res, 200, { items: readJsonArray(GOVERNMENT_REVIEW_FILE), sources: GOVERNMENT_SOURCES, sync: governmentSyncStatus, running: governmentSyncRunning }); return;
+    }
+    if (pathname === '/api/admin/government-notices/refresh' && req.method === 'POST') {
+      const session = getSession(req);
+      if (!session || session.role !== 'admin') { sendJson(res, 401, { error: 'Administrator sign-in required.' }); return; }
+      await syncGovernmentNotices();
+      sendJson(res, 200, { sync: governmentSyncStatus }); return;
+    }
+    const governmentAction = pathname.match(/^\/api\/admin\/government-notices\/([a-f0-9]{32})$/);
+    if (governmentAction && req.method === 'POST') {
+      const session = getSession(req);
+      if (!session || session.role !== 'admin') { sendJson(res, 401, { error: 'Administrator sign-in required.' }); return; }
+      const body = await readJson(req);
+      const review = readJsonArray(GOVERNMENT_REVIEW_FILE), item = review.find(entry => entry.id === governmentAction[1]);
+      if (!item || item.status !== 'pending') { sendJson(res, 404, { error: 'Pending notice not found.' }); return; }
+      if (body.action === 'dismiss') item.status = 'dismissed';
+      else if (body.action === 'publish') {
+        const campusKey = String(body.campusKey || ''), title = safeText(body.title, 120), details = safeText(body.details, 1800), expiresOn = String(body.expiresOn || '');
+        if ((campusKey !== 'all' && !CAMPUS_KEYS.includes(campusKey)) || title.length < 3 || details.length < 8 || !/^\d{4}-\d{2}-\d{2}$/.test(expiresOn) || expiresOn < campusLocalDate() || !Number.isFinite(Date.parse(expiresOn))) {
+          sendJson(res, 400, { error: 'Choose the affected campus and expiry date, and enter verified details.' }); return;
+        }
+        const news = readJsonArray(CAMPUS_NEWS_FILE), now = new Date().toISOString();
+        news.unshift({ id: crypto.randomUUID(), campusKey, type: 'alert', title, details, sourceUrl: item.url, governmentNotice: true, expiresOn, status: 'published', createdAt: now, updatedAt: now });
+        writeJsonArray(CAMPUS_NEWS_FILE, news); item.status = 'published';
+      } else { sendJson(res, 400, { error: 'Choose publish or dismiss.' }); return; }
+      item.reviewedAt = new Date().toISOString();
+      writeJsonArray(GOVERNMENT_REVIEW_FILE, review); sendJson(res, 200, { ok: true }); return;
+    }
     if (req.method === 'GET' && pathname === '/api/public/campus-events') {
       const campusKey = String(url.searchParams.get('campusKey') || '');
       if (!CAMPUS_KEYS.includes(campusKey)) { sendJson(res, 400, { error: 'Choose a valid campus.' }); return; }
@@ -1436,7 +1498,7 @@ const server = http.createServer(async (req, res) => {
         .map(item => ({ id: item.id, type: item.type || 'event', title: item.title, details: item.details, date: item.date || '', location: item.location || '', celebration: item.celebration === true, createdAt: item.createdAt }));
       const news = readJsonArray(CAMPUS_NEWS_FILE)
         .filter(item => item.status === 'published' && (item.campusKey === campusKey || item.campusKey === 'all') && (!item.expiresOn || item.expiresOn >= campusLocalDate()))
-        .map(item => ({ id: item.id, type: item.type || 'news', title: item.title, details: item.details, date: item.celebrationDate || item.createdAt?.slice(0, 10) || '', location: '', posterData: item.posterData || '', celebration: Boolean(item.celebrationDate), createdAt: item.createdAt }));
+        .map(item => ({ id: item.id, type: item.type || 'news', title: item.title, details: item.details, sourceUrl: item.sourceUrl || '', governmentNotice: !!item.governmentNotice, date: item.celebrationDate || item.createdAt?.slice(0, 10) || '', location: '', posterData: item.posterData || '', celebration: Boolean(item.celebrationDate), createdAt: item.createdAt }));
       const alerts = campusLife.alerts.filter(item => item.status === 'active' && (item.campusKey === campusKey || item.campusKey === 'all')).map(item => ({ id: item.id, type: 'alert', title: item.title, details: item.details, date: '', location: item.location || '', createdAt: item.createdAt }));
       const items = [...news, ...alerts, ...events].sort((a, b) => String(b.createdAt || '').localeCompare(String(a.createdAt || ''))).slice(0, 24);
       sendJson(res, 200, { campusKey, items }, { 'Cache-Control': 'no-store' });
@@ -1527,7 +1589,7 @@ const server = http.createServer(async (req, res) => {
       if (campusKey !== 'all' && !CAMPUS_KEYS.includes(campusKey)) { sendJson(res, 400, { error: 'Choose a valid campus.' }); return; }
       const data = readCampusLife(), news = readJsonArray(CAMPUS_NEWS_FILE), visible = item => campusKey === 'all' || item.campusKey === campusKey || item.campusKey === 'all';
       const items = [
-        ...news.filter(item => item.status === 'published' && visible(item) && (!item.expiresOn || item.expiresOn >= campusLocalDate())).map(item => ({ id: item.id, campusKey: item.campusKey || 'all', type: item.type || 'news', title: item.title, details: item.details, createdAt: item.createdAt, expiresOn: item.expiresOn || '', celebrationDate: item.celebrationDate || '', posterData: item.posterData || '' })),
+        ...news.filter(item => item.status === 'published' && visible(item) && (!item.expiresOn || item.expiresOn >= campusLocalDate())).map(item => ({ id: item.id, campusKey: item.campusKey || 'all', type: item.type || 'news', title: item.title, details: item.details, sourceUrl: item.sourceUrl || '', governmentNotice: !!item.governmentNotice, createdAt: item.createdAt, expiresOn: item.expiresOn || '', celebrationDate: item.celebrationDate || '', posterData: item.posterData || '' })),
         ...data.alerts.filter(item => item.status === 'active' && visible(item)).map(item => ({ id: item.id, campusKey: item.campusKey || 'all', type: 'alert', title: item.title, details: item.details, location: item.location || '', createdAt: item.createdAt })),
         ...data.events.filter(item => item.status === 'published' && visible(item) && (!item.date || item.date >= campusLocalDate())).map(item => ({ id: item.id, campusKey: item.campusKey || 'all', type: item.type || 'event', title: item.title, details: item.details, date: item.date || '', location: item.location || '', celebration: item.celebration === true, createdAt: item.createdAt }))
       ].sort((a, b) => String(b.createdAt || '').localeCompare(String(a.createdAt || ''))).slice(0, 12);
@@ -2883,6 +2945,8 @@ server.listen(PORT, HOST, () => {
   console.log(`Teacher account ID: ${TEACHER_ID}`);
   void archiveCompletedCampusRequestWeeks();
   setInterval(() => void archiveCompletedCampusRequestWeeks(), 15 * 60 * 1000).unref();
+  setTimeout(() => syncGovernmentNotices().catch(error => console.error('[Government notices]', error.message)), 5000).unref();
+  setInterval(() => syncGovernmentNotices().catch(error => console.error('[Government notices]', error.message)), 15 * 60 * 1000).unref();
   if (process.env.SKIP_OFFICIAL_SITE_SYNC !== 'true') {
     setTimeout(() => syncOfficialCollegeKnowledge().catch(error => console.error('[AI knowledge] Initial refresh failed:', error)), 3000);
   }

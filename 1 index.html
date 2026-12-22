@@ -2325,6 +2325,13 @@
                 <div id="admSection-timetable" class="adm-section hidden space-y-6"><section class="rounded-xl border border-cyan-200 bg-white p-5 shadow-sm"><div class="mb-3"><h4 class="font-bold text-slate-900"><i class="fa-solid fa-calendar-week mr-2 text-cyan-700"></i>Campus class timetables</h4><p class="mt-1 text-xs text-slate-600">Publish and manage weekly classes. Students select the matching class / semester group to see their schedule.</p></div><label class="mb-3 block max-w-sm text-xs font-semibold">Institute<select id="adminTimetableCampus" onchange="loadAdminTimetable()" class="mt-1 w-full rounded-lg border border-slate-300 bg-white p-2"></select></label><form id="adminTimetableForm" onsubmit="publishCampusTimetable(event)" class="grid grid-cols-1 gap-2 rounded-lg bg-cyan-50 p-3 sm:grid-cols-2 lg:grid-cols-4"><label class="text-[10px] font-semibold">Class / semester group<input name="group" required maxlength="80" class="mt-1 w-full rounded border border-slate-300 bg-white p-2" placeholder="S3 CSE A or All students"></label><label class="text-[10px] font-semibold">Subject / class<input name="subject" required maxlength="120" class="mt-1 w-full rounded border border-slate-300 bg-white p-2" placeholder="Data Structures"></label><label class="text-[10px] font-semibold">Day<select name="dayOfWeek" required class="mt-1 w-full rounded border border-slate-300 bg-white p-2"><option value="1">Monday</option><option value="2">Tuesday</option><option value="3">Wednesday</option><option value="4">Thursday</option><option value="5">Friday</option><option value="6">Saturday</option></select></label><label class="text-[10px] font-semibold">Room / venue<input name="room" maxlength="100" class="mt-1 w-full rounded border border-slate-300 bg-white p-2" placeholder="Room 204"></label><label class="text-[10px] font-semibold">Start<input name="startTime" type="time" required class="mt-1 w-full rounded border border-slate-300 bg-white p-2"></label><label class="text-[10px] font-semibold">End<input name="endTime" type="time" required class="mt-1 w-full rounded border border-slate-300 bg-white p-2"></label><label class="text-[10px] font-semibold">Teacher name<input name="instructor" maxlength="100" class="mt-1 w-full rounded border border-slate-300 bg-white p-2" placeholder="Optional"></label><div class="flex items-end"><button class="w-full rounded-lg bg-cyan-800 px-3 py-2 text-xs font-bold text-white hover:bg-cyan-900">Publish class</button></div></form><div id="adminTimetableList" class="mt-3 space-y-2" aria-live="polite"><p class="text-xs text-slate-500">Choose an institute to load its timetable.</p></div></section></div>
                 <!-- TAB 5: BROADCAST ANNOUNCEMENT -->
                 <div id="admSection-broadcast" class="adm-section space-y-6 hidden">
+                    <section class="rounded-xl border border-amber-200 bg-amber-50 p-5">
+                        <h4 class="font-bold text-slate-900">Government notice review</h4>
+                        <p class="mt-1 text-xs text-slate-700">Official pages are checked every 15 minutes while the server runs. Verify the order, affected institutes and dates before publishing.</p>
+                        <button type="button" onclick="loadGovernmentNotices(true)" class="mt-3 rounded-lg bg-blue-800 px-3 py-2 text-xs font-bold text-white">Check sources now</button>
+                        <p id="governmentSourceStatus" class="mt-2 text-xs text-slate-600" aria-live="polite"></p>
+                        <div id="governmentReviewList" class="mt-3 space-y-3"></div>
+                    </section>
                     <section class="rounded-xl border border-blue-200 bg-white p-5">
                         <h4 class="font-bold text-slate-900">Campus photo survey review</h4>
                         <p class="mt-1 text-xs text-slate-600">Approve submissions for voting. After reviewing votes and permissions, feature one winner per campus.</p>
@@ -4185,6 +4192,10 @@
             document.getElementById('studentPersonalUpdatesSection')?.classList.add('hidden');
             if (personalUpdatesPollTimer) { clearInterval(personalUpdatesPollTimer); personalUpdatesPollTimer = null; }
         }
+        window.setInterval(() => {
+            if (!document.hidden && currentSessionRole === 'student' && currentSessionCampusKey &&
+                document.getElementById('studentPersonalUpdatesSection')?.classList.contains('hidden')) void loadPersonalUpdates();
+        }, 120000);
         function setPersonalUpdatesFilter(filter) {
             personalUpdatesFilter = ['learning', 'campus', 'requests'].includes(filter) ? filter : 'all';
             document.querySelectorAll('[data-personal-update-filter]').forEach(button => {
@@ -4205,6 +4216,10 @@
             renderPersonalUpdates();
         }
         function openPersonalUpdateSource(item) {
+            if (item.governmentUrl && /^https:\/\/(ernakulam\.nic\.in|sdma\.kerala\.gov\.in)\//.test(item.governmentUrl)) {
+                markPersonalUpdateRead(item.key);
+                window.open(item.governmentUrl, '_blank', 'noopener,noreferrer'); return;
+            }
             markPersonalUpdateRead(item.key);
             closeStudentPersonalUpdates();
             const destinations = {
@@ -4261,6 +4276,10 @@
                 });
                 (campusData?.items || []).forEach(item => {
                     const isAlert = item.type === 'alert', isEvent = ['event', 'workshop', 'club'].includes(item.type);
+                    if (item.governmentNotice) {
+                        add({ key: 'government:' + item.id, type: 'campus', category: 'campus', label: 'Verified government notice', title: item.title, details: item.details, governmentUrl: item.sourceUrl, when: item.createdAt ? new Date(item.createdAt).toLocaleString() : '', sortDate: item.createdAt, countsUnread: true, status: 'Official source', action: 'Open official source', icon: 'fa-landmark', iconTone: 'bg-amber-100 text-amber-800', labelTone: 'text-amber-800' });
+                        return;
+                    }
                     add({ key: `campus:${item.type}:${item.id}`, type: 'campus', category: 'campus', label: isAlert ? 'Campus alert' : isEvent ? 'Campus event' : 'Announcement', title: item.title, details: item.details || item.location || 'A new update has been posted for your campus.', when: item.date ? `${isEvent ? 'Date' : 'Posted'} ${item.date}` : item.createdAt ? new Date(item.createdAt).toLocaleString() : '', sortDate: item.createdAt || item.date, createdAt: item.createdAt, status: isAlert ? 'Important' : '', action: 'Open Campus Hub', countsUnread: true, icon: isAlert ? 'fa-triangle-exclamation' : isEvent ? 'fa-calendar-day' : 'fa-bullhorn', iconTone: isAlert ? 'bg-rose-100 text-rose-800' : 'bg-emerald-100 text-emerald-800', labelTone: isAlert ? 'text-rose-800' : 'text-emerald-800' });
                 });
                 (campusLifeUpdates?.appointments || []).slice(0, 8).forEach(item => add({ key: `appointment:${item.id}:${item.reviewedAt || item.status}`, type: 'campus', category: 'requests', label: 'Mentor appointment', title: item.topic || 'Appointment request', details: `Status: ${String(item.status || 'pending').replaceAll('_', ' ')} · ${item.date || ''} ${item.time || ''}`, when: item.reviewedAt ? new Date(item.reviewedAt).toLocaleString() : item.createdAt ? new Date(item.createdAt).toLocaleDateString() : '', sortDate: item.reviewedAt || item.createdAt, status: String(item.status || 'pending').replaceAll('_', ' '), countsUnread: true, icon: 'fa-calendar-check', iconTone: 'bg-violet-100 text-violet-800', labelTone: 'text-violet-800', action: 'Open Campus Hub' }));
@@ -4288,6 +4307,13 @@
                 (surveyData?.items || []).filter(item => item.state === 'pending').forEach(item => add({ key: `survey:${item.id}`, type: 'survey', category: 'learning', label: 'Class survey', title: item.title, details: item.description || `${(item.questions || []).length} question${(item.questions || []).length === 1 ? '' : 's'} from your teacher.`, when: item.createdAt ? `Posted ${new Date(item.createdAt).toLocaleDateString()}` : '', sortDate: item.createdAt, countsUnread: true, icon: 'fa-clipboard-question', iconTone: 'bg-fuchsia-100 text-fuchsia-800', labelTone: 'text-fuchsia-800', action: 'Open surveys' }));
                 const todayISO = new Date().toISOString().slice(0, 10);
                 (plannerData?.items || []).filter(item => !item.completed && item.dueDate >= todayISO).forEach(item => add({ key: `planner:${item.id}`, type: 'planner', category: 'learning', label: 'Study plan', title: item.task, details: `${item.subject || 'Study task'} · ${item.minutes || 30} minute study block`, when: `Due ${item.dueDate}`, sortDate: item.dueDate, countsUnread: true, icon: 'fa-list-check', iconTone: 'bg-sky-100 text-sky-800', labelTone: 'text-sky-800', action: 'Open study plan' }));
+                const oldGovernmentKeys = new Set(personalUpdateItems.filter(item => item.governmentUrl).map(item => item.key));
+                if (window.governmentInboxInitialized && 'Notification' in window && Notification.permission === 'granted') {
+                    updates.filter(item => item.governmentUrl && !oldGovernmentKeys.has(item.key)).forEach(item => {
+                        try { new Notification(item.title, { body: item.details, tag: item.key }); } catch (_) {}
+                    });
+                }
+                window.governmentInboxInitialized = true;
                 personalUpdateItems = updates.sort((a, b) => Date.parse(b.sortDate || b.createdAt || '') - Date.parse(a.sortDate || a.createdAt || ''));
                 renderPersonalUpdates();
                 const failed = results.filter(result => result.status === 'rejected').length;
@@ -5010,6 +5036,39 @@ async function requestMentorAppointment(event) {
             container.innerHTML = `<article class="rounded-lg border border-slate-200 p-3"><p class="text-[9px] font-bold uppercase text-slate-500">Institute office</p><strong class="mt-1 block text-xs">${escapeHTML(campus.name)}</strong><a class="mt-1 block text-[11px] text-blue-800" href="tel:${escapeHTML(campus.phone || '')}">${escapeHTML(campus.phone || 'Phone not listed')}</a><a class="block text-[11px] text-blue-800" href="mailto:${escapeHTML(campus.email || '')}">${escapeHTML(campus.email || 'Email not listed')}</a><a class="mt-1 inline-block text-[10px] font-semibold text-blue-800 underline" href="${escapeHTML(profile?.source || 'https://icet.ac.in/') }" target="_blank" rel="noopener noreferrer">Check official listing</a></article>${people || '<article class="rounded-lg border border-dashed border-slate-300 p-3 text-[10px] text-slate-600">No sourced leadership listing is available for this institute. Contact the office for verified staff details.</article>'}`;
         }
         const adminNewsCampusNames = { all: 'All institutes', icet: 'ICET', arts: 'Arts & Science', poly: 'Polytechnic', school: 'Ilahia Public School', iti: 'ITI', law: 'Law College', pharmacy: 'Pharmacy', kmlps: 'KMLPS' };
+        async function loadGovernmentNotices(refresh = false) {
+            const list = document.getElementById('governmentReviewList'), status = document.getElementById('governmentSourceStatus');
+            if (!list || currentSessionRole !== 'admin') return;
+            try {
+                if (refresh) { status.textContent = 'Checking official pages…'; await campusLifeApi('/api/admin/government-notices/refresh', { method: 'POST', body: '{}' }); }
+                const data = await campusLifeApi('/api/admin/government-notices');
+                status.textContent = (data.sync || []).map(s => s.source + ': ' + (s.error ? 'unavailable' : s.matches + ' matches') + ' · ' + new Date(s.checkedAt).toLocaleTimeString()).join(' | ') || 'Waiting for first source check.';
+                list.replaceChildren();
+                const pending = (data.items || []).filter(item => item.status === 'pending');
+                if (!pending.length) { list.textContent = 'No notices awaiting review.'; return; }
+                for (const item of pending) {
+                    const form = document.createElement('form'); form.className = 'space-y-2 rounded-lg border border-amber-200 bg-white p-3';
+                    const link = document.createElement('a'); link.href = item.url; link.target = '_blank'; link.rel = 'noopener noreferrer'; link.className = 'text-sm font-bold text-blue-800 underline'; link.textContent = item.source + ' · ' + item.title;
+                    const title = document.createElement('input'); title.required = true; title.maxLength = 120; title.value = item.title.slice(0,120); title.className = 'w-full rounded border p-2 text-xs'; title.setAttribute('aria-label','Verified headline');
+                    const details = document.createElement('textarea'); details.required = true; details.minLength = 8; details.maxLength = 1800; details.placeholder = 'Verified details, dates and who is affected'; details.className = 'w-full rounded border p-2 text-xs';
+                    const campus = document.createElement('select'); campus.required = true; campus.className = 'w-full rounded border p-2 text-xs';
+                    campus.add(new Option('Choose affected institute', ''));
+                    Object.entries(adminNewsCampusNames).forEach(([key, name]) => campus.add(new Option(name, key)));
+                    const expiry = document.createElement('input'); expiry.type = 'date'; expiry.required = true; expiry.className = 'rounded border p-2 text-xs'; expiry.setAttribute('aria-label','Show until');
+                    const publish = document.createElement('button'); publish.textContent = 'Publish verified alert'; publish.className = 'rounded bg-blue-800 px-3 py-2 text-xs font-bold text-white';
+                    const dismiss = document.createElement('button'); dismiss.type = 'button'; dismiss.textContent = 'Dismiss'; dismiss.className = 'ml-2 rounded border px-3 py-2 text-xs';
+                    const act = async action => {
+                        try {
+                            await campusLifeApi('/api/admin/government-notices/' + item.id, { method: 'POST', body: JSON.stringify({ action, title: title.value, details: details.value, campusKey: campus.value, expiresOn: expiry.value }) });
+                            await loadGovernmentNotices(); if (action === 'publish') void loadCampusNewsTicker();
+                        } catch (error) { status.textContent = error.message; }
+                    };
+                    form.onsubmit = event => { event.preventDefault(); void act('publish'); };
+                    dismiss.onclick = () => void act('dismiss');
+                    form.append(link, title, details, campus, expiry, publish, dismiss); list.appendChild(form);
+                }
+            } catch (error) { status.textContent = error.message; }
+        }
         async function loadAdminFrontNews() {
             const list = document.getElementById('adminFrontNewsList'); if (!list) return;
             try {
@@ -7143,7 +7202,7 @@ async function requestMentorAppointment(event) {
             toggle?.setAttribute('aria-expanded', 'false');
             chevron?.classList.remove('rotate-180');
             if (tabId === 'ai-knowledge' && currentSessionRole === 'admin') void loadAdminAIKnowledgeDatabase();
-            if (tabId === 'broadcast' && currentSessionRole === 'admin') { toggleCampusNoticeDate(); void loadAdminCampusNotices(); void loadAdminFrontNews(); void loadAdminCampusRequestReports(); const expiry = document.getElementById('adminFrontNewsExpiry'); if (expiry && !expiry.min) expiry.min = new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10); }
+            if (tabId === 'broadcast' && currentSessionRole === 'admin') { toggleCampusNoticeDate(); void loadAdminCampusNotices(); void loadAdminFrontNews(); void loadGovernmentNotices(); void loadAdminCampusRequestReports(); const expiry = document.getElementById('adminFrontNewsExpiry'); if (expiry && !expiry.min) expiry.min = new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10); }
         } 
 
         function openAdminEventManager() {
