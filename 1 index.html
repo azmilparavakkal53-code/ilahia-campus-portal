@@ -450,6 +450,21 @@
     #trustWelcome .mt-7.grid { grid-template-columns:1fr; }
     #trustInstituteCardGrid { grid-template-columns:repeat(2,minmax(0,1fr)); gap:6px; }
 }
+@media (prefers-reduced-motion: no-preference) {
+    body.polish-reveal-enabled .reveal { opacity:0; transform:translateY(20px); transition:opacity .5s ease,transform .5s cubic-bezier(.2,.75,.25,1); transition-delay:var(--reveal-delay,0ms); }
+    body.polish-reveal-enabled .reveal.polish-revealed { opacity:1; transform:translateY(0); }
+    .polish-hover-card img { transition:transform .25s ease; }
+    @media (hover:hover) and (pointer:fine) {
+        body.polish-reveal-enabled .polish-hover-card.polish-revealed:hover { transform:translateY(-6px); box-shadow:0 16px 30px #10243c25; }
+        .polish-hover-card:hover img { transform:scale(1.04); }
+    }
+    .polish-hover-card:active { transform:translateY(-2px) scale(.99); }
+}
+@media (prefers-reduced-motion: reduce) {
+    .reveal, .polish-hover-card, .polish-hover-card img { opacity:1 !important; transform:none !important; transition:none !important; }
+}
+#mainNav.is-scrolled { background:rgba(248,250,252,.94); backdrop-filter:blur(10px); -webkit-backdrop-filter:blur(10px); }
+#mainNav.is-scrolled > div { padding-top:.4rem; padding-bottom:.4rem; }
 </style>
 
 
@@ -2174,7 +2189,7 @@
                     <div class="grid grid-cols-1 sm:grid-cols-4 gap-4">
                         <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-xs">
                             <div class="text-slate-500 text-xs">Institutions in Directory</div>
-                            <div class="text-xl font-bold text-slate-900 mt-1">8 Institutions</div>
+                            <div class="text-xl font-bold text-slate-900 mt-1"><span class="stat-number" data-target="8">8</span> Institutions</div>
                             <div class="text-[10px] text-slate-500 mt-0.5">5 colleges · 1 ITI · 2 schools</div>
                         </div>
                         <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-xs">
@@ -9199,8 +9214,9 @@ async function requestMentorAppointment(event) {
                 if (!reveal && !card) return;
                 observed.add(element);
                 element.classList.add('polish-reveal');
+                element.classList.add('reveal');
                 if (card) element.classList.add('polish-hover-card');
-                element.style.setProperty('--reveal-delay', `${Math.min(index % 4, 3) * 65}ms`);
+                element.style.setProperty('--reveal-delay', `${Math.min(index % 4, 3) * 100}ms`);
                 revealObserver.observe(element);
             };
             const scan = root => {
@@ -9240,7 +9256,7 @@ async function requestMentorAppointment(event) {
             if (polishedNavFrame) return;
             polishedNavFrame = requestAnimationFrame(() => {
                 polishedNavFrame = 0;
-                const scrolled = window.scrollY > 24;
+                const scrolled = window.scrollY > 50;
                 document.getElementById('mainNav')?.classList.toggle('is-scrolled', scrolled);
                 document.getElementById('trustSectionNav')?.classList.toggle('is-scrolled', scrolled);
             });
