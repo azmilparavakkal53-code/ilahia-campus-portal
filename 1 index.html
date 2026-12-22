@@ -2044,16 +2044,39 @@
                 </a>
             </div>
         </div>
+        <style>
+            #adminDashboardCard { border:1px solid #d6e0ee; border-radius:22px; box-shadow:0 24px 70px #10233c35; }
+            #adminWorkspaceHeader { background:linear-gradient(110deg,#10243c,#193d68 72%,#245480); padding:16px 22px; gap:12px; }
+            #adminWorkspaceHeader .admin-brand-mark { width:48px; height:48px; flex:none; display:grid; place-items:center; border:1px solid #e8c67880; border-radius:14px; background:#10243c; overflow:hidden; }
+            #adminWorkspaceHeader .admin-brand-mark img { width:100%; height:100%; object-fit:contain; }
+            #adminWorkspaceHeader .admin-brand-eyebrow { color:#f4d18a; font-size:10px; letter-spacing:.17em; text-transform:uppercase; font-weight:800; }
+            #adminWorkspaceHeader h3 { font-size:20px; letter-spacing:-.025em; }
+            #adminDashboardCard aside { background:#edf3f9; }
+            #adminNavMenu .adm-tab-btn { border:1px solid transparent; background:transparent; font-weight:650; transition:background .15s,border-color .15s; }
+            #adminNavMenu .adm-tab-btn:hover { background:#fff; border-color:#cbd9e8; }
+            #adminNavMenu .adm-tab-btn[aria-current="page"] { background:#183b67; border-color:#183b67; color:white; }
+            #adminSectionViewport { background:#f3f6fa; }
+            #adminSectionViewport .adm-section > .grid > div { border-radius:16px; border-color:#dce5ef; box-shadow:0 3px 12px #1639570a; }
+            #adminSectionViewport .adm-section > .grid > div:first-child { border-top:3px solid #c99b44; }
+            #adminSectionViewport .adm-section > .grid > div:not(:first-child) { border-top:3px solid #427eb5; }
+            @media(max-width:600px) {
+                #adminWorkspaceHeader { padding:12px; }
+                #adminWorkspaceHeader h3 { font-size:16px; }
+                #adminWorkspaceHeader .admin-brand-mark { width:38px; height:38px; }
+                #adminSectionViewport .adm-section > .grid { grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; }
+            }
+        </style>
         <!-- Step 2: EXPANDED FULL FEATURE DASHBOARD VIEW -->
         <div id="adminDashboardCard" class="bg-white rounded-2xl max-w-6xl w-full max-h-[92vh] shadow-2xl hidden flex flex-col overflow-hidden border border-slate-200 font-sans">
-            <div class="bg-slate-900 text-white px-6 py-4 flex justify-between items-center">
+            <div id="adminWorkspaceHeader" class="bg-slate-900 text-white px-6 py-4 flex justify-between items-center">
                 <div class="flex items-center space-x-3">
-                    <div class="bg-blue-600 p-2 rounded-lg text-white">
-                        <i class="fa-solid fa-sliders"></i>
+                    <div class="admin-brand-mark">
+                        <img src="/assets/icons/ilahia-ecosystem-logo-v5-192.png" alt="Ilahia Ecosystem">
                     </div>
                     <div>
-                        <h3 class="font-bold text-base">Ilahia Web Control & Management Hub</h3>
-                        <p class="text-xs text-slate-400">Master Control Center for All Campuses</p>
+                        <p class="admin-brand-eyebrow">Ilahia Ecosystem</p>
+                        <h3 class="font-bold text-base">Campus Management</h3>
+                        <p class="text-xs text-slate-300">Trust administration workspace</p>
                     </div>
                 </div>
                 <button onclick="closeAdminModal()" class="text-slate-400 hover:text-white text-xl">
@@ -7205,11 +7228,13 @@ async function requestMentorAppointment(event) {
         function switchAdminTab(tabId) { 
             document.querySelectorAll('.adm-section').forEach(sec => sec.classList.add('hidden')); 
             document.querySelectorAll('.adm-tab-btn').forEach(btn => { 
+                btn.removeAttribute('aria-current');
                 btn.classList.remove('ring-2', 'ring-blue-300', 'text-blue-800', 'text-blue-700');
                 btn.classList.add('text-slate-700');
             }); 
             document.getElementById(`admSection-${tabId}`).classList.remove('hidden'); 
             const activeTab = document.getElementById(`admTab-${tabId}`);
+            activeTab.setAttribute('aria-current', 'page');
             activeTab.classList.remove('text-slate-700');
             activeTab.classList.add('text-blue-800', 'ring-2', 'ring-blue-300');
             if (tabId === 'timetable') void loadAdminTimetable();
