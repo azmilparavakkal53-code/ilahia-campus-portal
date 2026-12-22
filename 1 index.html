@@ -2047,8 +2047,7 @@
         <style>
             #adminDashboardCard { border:1px solid #d6e0ee; border-radius:22px; box-shadow:0 24px 70px #10233c35; }
             #adminWorkspaceHeader { background:linear-gradient(110deg,#10243c,#193d68 72%,#245480); padding:16px 22px; gap:12px; }
-            #adminWorkspaceHeader .admin-brand-mark { width:48px; height:48px; flex:none; display:grid; place-items:center; border:1px solid #e8c67880; border-radius:14px; background:#10243c; overflow:hidden; }
-            #adminWorkspaceHeader .admin-brand-mark img { width:100%; height:100%; object-fit:contain; }
+            #adminWorkspaceHeader { border-bottom:3px solid #c99b44; }
             #adminWorkspaceHeader .admin-brand-eyebrow { color:#f4d18a; font-size:10px; letter-spacing:.17em; text-transform:uppercase; font-weight:800; }
             #adminWorkspaceHeader h3 { font-size:20px; letter-spacing:-.025em; }
             #adminDashboardCard aside { background:#edf3f9; }
@@ -2059,10 +2058,23 @@
             #adminSectionViewport .adm-section > .grid > div { border-radius:16px; border-color:#dce5ef; box-shadow:0 3px 12px #1639570a; }
             #adminSectionViewport .adm-section > .grid > div:first-child { border-top:3px solid #c99b44; }
             #adminSectionViewport .adm-section > .grid > div:not(:first-child) { border-top:3px solid #427eb5; }
+            .admin-overview-intro { background:linear-gradient(120deg,#183b67,#275e86); border-radius:18px; padding:24px; color:white; }
+            .admin-overview-intro .admin-brand-eyebrow { color:#f4d18a; font-size:10px; letter-spacing:.15em; text-transform:uppercase; font-weight:800; }
+            .admin-overview-intro h2 { font-size:clamp(23px,3vw,34px); font-weight:800; margin:5px 0; letter-spacing:-.035em; }
+            .admin-overview-intro p:last-child { color:#dce9f6; font-size:13px; }
+            .admin-quick-actions { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:10px; }
+            .admin-quick-actions button { display:flex; flex-direction:column; align-items:flex-start; gap:4px; background:white; border:1px solid #dce5ef; border-radius:14px; padding:14px; text-align:left; color:#163957; }
+            .admin-quick-actions button:hover { border-color:#427eb5; box-shadow:0 3px 12px #16395715; }
+            .admin-quick-actions i { color:#27618d; font-size:19px; margin-bottom:3px; }
+            .admin-quick-actions span { font-weight:750; }
+            .admin-quick-actions small { color:#52677d; font-size:11px; }
+            #adminDashboardCard aside { border-right:1px solid #d5e0eb; }
+            #adminNavMenu .adm-tab-btn { border-radius:10px; padding:10px 12px; }
             @media(max-width:600px) {
                 #adminWorkspaceHeader { padding:12px; }
                 #adminWorkspaceHeader h3 { font-size:16px; }
-                #adminWorkspaceHeader .admin-brand-mark { width:38px; height:38px; }
+                .admin-overview-intro { padding:16px; }
+                .admin-quick-actions { grid-template-columns:1fr; }
                 #adminSectionViewport .adm-section > .grid { grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; }
             }
         </style>
@@ -2070,9 +2082,6 @@
         <div id="adminDashboardCard" class="bg-white rounded-2xl max-w-6xl w-full max-h-[92vh] shadow-2xl hidden flex flex-col overflow-hidden border border-slate-200 font-sans">
             <div id="adminWorkspaceHeader" class="bg-slate-900 text-white px-6 py-4 flex justify-between items-center">
                 <div class="flex items-center space-x-3">
-                    <div class="admin-brand-mark">
-                        <img src="/assets/icons/ilahia-ecosystem-logo-v5-192.png" alt="Ilahia Ecosystem">
-                    </div>
                     <div>
                         <p class="admin-brand-eyebrow">Ilahia Ecosystem</p>
                         <h3 class="font-bold text-base">Campus Management</h3>
@@ -2112,6 +2121,14 @@
     
                 <!-- TAB 1: OVERVIEW -->
                 <div id="admSection-overview" class="adm-section space-y-6">
+                    <section class="admin-overview-intro">
+                        <div><p class="admin-brand-eyebrow">Workspace overview</p><h2>Campus operations</h2><p>Manage announcements, schedules and campus requests from one workspace.</p></div>
+                    </section>
+                    <section class="admin-quick-actions" aria-label="Quick actions">
+                        <button type="button" onclick="switchAdminTab('broadcast')"><i class="fa-solid fa-bullhorn" aria-hidden="true"></i><span>Campus services</span><small>News, alerts and reviews</small></button>
+                        <button type="button" onclick="switchAdminTab('timetable')"><i class="fa-solid fa-calendar-week" aria-hidden="true"></i><span>Timetables</span><small>Manage class schedules</small></button>
+                        <button type="button" onclick="openAdminEventManager()"><i class="fa-solid fa-calendar-days" aria-hidden="true"></i><span>Events</span><small>Campus events and alerts</small></button>
+                    </section>
                     <div class="grid grid-cols-1 sm:grid-cols-4 gap-4">
                         <div class="bg-white p-4 rounded-xl border border-slate-200 shadow-xs">
                             <div class="text-slate-500 text-xs">Institutions in Directory</div>
