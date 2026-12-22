@@ -408,6 +408,48 @@
             #trustLeadershipPanel .grid { grid-template-columns: 1fr; }
         }
 
+/* Shared phone layouts for the public pages and workspace content. */
+@media (max-width: 767px) {
+    html { scroll-padding-top: 4rem; }
+    #instituteLanding, #collegeContent { width:100%; min-width:0; overflow-wrap:anywhere; }
+    #instituteLanding { padding:12px 10px calc(76px + env(safe-area-inset-bottom)); }
+    #trustWelcome { padding:20px 16px; border-radius:20px; margin-bottom:12px; }
+    #trustWelcome h1 { font-size:clamp(26px,7vw,38px); line-height:1.12; }
+    #trustWelcome p { line-height:1.5; }
+    #trustWelcome .mt-6 { display:grid; grid-template-columns:1fr; gap:8px; }
+    #trustWelcome .mt-6 button { justify-content:center; min-height:44px; }
+    #trustWelcome .mt-7.grid { grid-template-columns:repeat(3,minmax(0,1fr)); gap:6px; margin-top:16px; }
+    #trustWelcome .mt-7.grid > div { padding:8px; }
+    #trustWelcome .mt-7.grid p { font-size:10px; }
+    #trustSectionNav { position:static; border-radius:12px; padding:6px; gap:6px; scrollbar-width:thin; }
+    #trustSectionNav > * { min-height:40px; display:inline-flex; align-items:center; white-space:nowrap; }
+    #trustCampusStories, #trustInstitutes { padding:12px; border-radius:16px; margin-bottom:12px; }
+    #trustCampusStoriesGrid { padding:8px 0; }
+    #trustCampusStoriesGrid .h-40 { width:116px; height:116px; }
+    #campusGalleryLabels { max-height:9rem; overflow-y:auto; }
+    #trustInstituteCardGrid { gap:8px; grid-template-columns:repeat(2,minmax(0,1fr)); }
+    #trustInstituteCardGrid .institute-card { min-width:0; border-radius:12px; }
+    #trustInstituteCardGrid .institute-card > span:first-child { height:clamp(82px,25vw,130px); }
+    #collegeContent > header { min-height:0; padding:24px 14px; }
+    #collegeContent section { margin-left:0; margin-right:0; }
+    #collegeContent .grid > *, #adminSectionViewport .grid > * { min-width:0; }
+    #studentDashboardCard, #teacherDashboardCard, #adminDashboardCard { border-radius:14px; }
+    #studentDashboardCard .overflow-y-auto, #teacherDashboardCard .overflow-y-auto, #adminDashboardCard .overflow-y-auto { padding:12px; }
+    #adminDashboardCard aside { padding:0 10px; }
+    #adminNavMenu.admin-nav-open { max-height:42dvh; }
+    #adminSectionViewport .admin-quick-actions { grid-template-columns:1fr; }
+    #adminSectionViewport .admin-quick-actions button { min-height:44px; }
+    #portalMenuCard, #studentLoginCard, #teacherLoginCard, #adminLoginCard { max-width:100%; max-height:calc(100dvh - 24px); overflow-y:auto; }
+    #adminDashboardCard button, #studentDashboardCard button, #teacherDashboardCard button { touch-action:manipulation; }
+    #adminDashboardCard input, #adminDashboardCard textarea, #adminDashboardCard select,
+    #studentDashboardCard input, #studentDashboardCard textarea, #studentDashboardCard select,
+    #teacherDashboardCard input, #teacherDashboardCard textarea, #teacherDashboardCard select { max-width:100%; }
+    #chatWindow, #lilyConversation { overscroll-behavior:contain; }
+}
+@media (max-width: 360px) {
+    #trustWelcome .mt-7.grid { grid-template-columns:1fr; }
+    #trustInstituteCardGrid { grid-template-columns:repeat(2,minmax(0,1fr)); gap:6px; }
+}
 </style>
 
 
