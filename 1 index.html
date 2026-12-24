@@ -2899,7 +2899,7 @@
                 desc: "Ilahia Junior School in Kavumkara, Muvattupuzha, with Malayalam- and English-medium classes listed from LKG through Standard 4. Confirm current admissions and facilities with the school.",
                 profileSummary: "Kavumkara Muslim L.P. School, also called Ilahia Junior School, serves early and primary learners from LKG through Standard 4, with Malayalam- and English-medium classes. Its school activities include clubs and student participation programmes.",
                 admissionSummary: "The school lists classes from LKG through Standard 4 in Malayalam and English. Admission depends on the child’s age/class and available seats; confirm the current session’s document list and dates.",
-                image: "",
+                image: "/assets/campuses/kmlp-illustration.svg",
                 address: "Kavumkara, Muvattupuzha, Ernakulam, Kerala - 686673.",
                 phone: "Not published in the verified school source",
                 email: "mail@kmlps.in",
@@ -8879,7 +8879,7 @@ async function requestMentorAppointment(event) {
             const slides = [...published.slice(0, 4), ...campuses];
             clearInterval(campusGalleryTimer);
             if (!slides.length) { grid.textContent = 'Campus photos will appear here when available.'; return; }
-            grid.innerHTML = '<div class="overflow-hidden rounded-2xl bg-slate-950"><div class="relative h-56 overflow-hidden bg-gradient-to-br from-blue-900 to-slate-950 sm:h-80 lg:h-96"><div id="campusGalleryPlaceholder" hidden class="absolute inset-0 flex items-center justify-center text-sm text-blue-200" style="display:none">Campus photo coming soon</div><img id="campusGalleryImage" class="h-full w-full object-cover" alt="" decoding="async"><div class="pointer-events-none absolute inset-0 bg-gradient-to-t from-slate-950/90 via-transparent to-transparent"></div><div class="absolute bottom-0 left-0 right-0 p-4 text-white sm:p-6"><p id="campusGalleryKind" class="text-xs font-bold uppercase tracking-widest text-amber-300"></p><h3 id="campusGalleryTitle" class="mt-1 text-xl font-extrabold sm:text-3xl"></h3><p id="campusGalleryDetail" class="mt-1 max-w-2xl text-xs sm:text-sm"></p><button id="campusGalleryExplore" type="button" class="mt-3 rounded-lg bg-white px-3 py-2 text-xs font-bold text-slate-900">Explore institute</button><a id="campusGallerySource" hidden target="_blank" rel="noopener noreferrer" class="ml-2 text-xs font-bold text-amber-200 underline">Official gallery</a></div></div><div class="flex items-center justify-between gap-2 bg-slate-900 px-4 py-2 text-white"><button id="campusGalleryPrev" type="button" aria-label="Previous photo" class="rounded px-3 py-2">←</button><span id="campusGalleryCount" class="text-xs"></span><button id="campusGalleryNext" type="button" aria-label="Next photo" class="rounded px-3 py-2">→</button><button id="campusGalleryPause" type="button" class="rounded px-2 py-2 text-xs">Pause</button></div></div><div class="campus-wheel-controls mt-4 flex flex-wrap items-center gap-5"><div class="campus-wheel-ring relative shrink-0 rounded-full" aria-label="Photo selection wheel"><div id="campusGalleryPointer" class="pointer-events-none absolute inset-1 rounded-full" style="transition:transform .35s ease"><span class="absolute left-1/2 top-0 h-3 w-3 -translate-x-1/2 rounded-full bg-amber-500"></span></div><div class="absolute inset-0 m-auto grid h-16 w-16 place-items-center rounded-full bg-blue-900 text-center text-[10px] font-bold text-white shadow-lg">Ilahia<br>Campus</div><div id="campusGalleryDots"></div></div><div class="min-w-0 flex-1"><p class="text-xs font-bold text-slate-800">Choose a campus or story</p><p class="mt-1 text-xs text-slate-600">Select a campus to see its view and student stories.</p><div id="campusGalleryLabels" class="mt-2 flex flex-wrap gap-2"></div></div></div><div id="campusGalleryStories" class="mt-5 space-y-2"></div><p class="mt-4 text-xs text-slate-600">Kavumkara Muslim L.P. School campus photo pending. <a class="font-bold text-blue-800 underline" href="mailto:mail@kmlps.in?subject=Campus%20gallery%20photo%20request">Request a photo from the school</a>.</p>';
+            grid.innerHTML = '<div class="overflow-hidden rounded-2xl bg-slate-950"><div class="relative h-56 overflow-hidden bg-gradient-to-br from-blue-900 to-slate-950 sm:h-80 lg:h-96"><div id="campusGalleryPlaceholder" hidden class="absolute inset-0 flex items-center justify-center text-sm text-blue-200" style="display:none">Campus photo coming soon</div><img id="campusGalleryImage" class="h-full w-full object-cover" alt="" decoding="async"><div class="pointer-events-none absolute inset-0 bg-gradient-to-t from-slate-950/90 via-transparent to-transparent"></div><div class="absolute bottom-0 left-0 right-0 p-4 text-white sm:p-6"><p id="campusGalleryKind" class="text-xs font-bold uppercase tracking-widest text-amber-300"></p><h3 id="campusGalleryTitle" class="mt-1 text-xl font-extrabold sm:text-3xl"></h3><p id="campusGalleryDetail" class="mt-1 max-w-2xl text-xs sm:text-sm"></p><button id="campusGalleryExplore" type="button" class="mt-3 rounded-lg bg-white px-3 py-2 text-xs font-bold text-slate-900">Explore institute</button><a id="campusGallerySource" hidden target="_blank" rel="noopener noreferrer" class="ml-2 text-xs font-bold text-amber-200 underline">Official gallery</a></div></div><div class="flex items-center justify-between gap-2 bg-slate-900 px-4 py-2 text-white"><button id="campusGalleryPrev" type="button" aria-label="Previous photo" class="rounded px-3 py-2">←</button><span id="campusGalleryCount" class="text-xs"></span><button id="campusGalleryNext" type="button" aria-label="Next photo" class="rounded px-3 py-2">→</button><button id="campusGalleryPause" type="button" class="rounded px-2 py-2 text-xs">Pause</button></div></div><div class="campus-wheel-controls mt-4 flex flex-wrap items-center gap-5"><div class="campus-wheel-ring relative shrink-0 rounded-full" aria-label="Photo selection wheel"><div id="campusGalleryPointer" class="pointer-events-none absolute inset-1 rounded-full" style="transition:transform .35s ease"><span class="absolute left-1/2 top-0 h-3 w-3 -translate-x-1/2 rounded-full bg-amber-500"></span></div><div class="absolute inset-0 m-auto grid h-16 w-16 place-items-center rounded-full bg-blue-900 text-center text-[10px] font-bold text-white shadow-lg">Ilahia<br>Campus</div><div id="campusGalleryDots"></div></div><div class="min-w-0 flex-1"><p class="text-xs font-bold text-slate-800">Choose a campus or story</p><p class="mt-1 text-xs text-slate-600">Select a campus to see its view and student stories.</p><div id="campusGalleryLabels" class="mt-2 flex flex-wrap gap-2"></div></div></div><div id="campusGalleryStories" class="mt-5 space-y-2"></div><p class="mt-4 text-xs text-slate-600">KMLP image is an illustration. An official campus photo can replace it. <a class="font-bold text-blue-800 underline" href="mailto:mail@kmlps.in?subject=Campus%20gallery%20photo%20request">Request a photo from the school</a>.</p>';
             const image = document.getElementById('campusGalleryImage');
             const dots = document.getElementById('campusGalleryDots');
             let paused = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -20036,28 +20036,8 @@ function findAlignmentPattern(matrix, alignmentPatternQuads, topRight, topLeft, 
 
   };
   let idleMoodStep = 0;
-  const idleMoodFlow = [
-    ['sad', 'A little sad you have been away. I’m here whenever you need me.'],
-    ['disappointed', 'I miss our chats. Come say hello when you are ready.'],
-    ['grumpy', 'I’m feeling a little grumpy after waiting so long.'],
-    ['angry', 'I’m getting a little impatient waiting for your reply.'],
-    ['tired', 'I’m getting tired while I wait for our next chat.'],
-    ['sleepy', 'I’m feeling sleepy. I’ll be here when you come back.']
-  ];
-  const scheduleIdleMood = () => {
-    clearIdleTimers();
-    idleMoodStep = 0;
-    const showNextMood = () => {
-      idleTimers.push(setTimeout(() => {
-        const [mood, message] = idleMoodFlow[idleMoodStep % idleMoodFlow.length];
-        idleMoodStep += 1;
-        greeting.textContent = message;
-        window.expressMilaEmotion?.(mood, 120000);
-        showNextMood();
-      }, 120000));
-    };
-    showNextMood();
-  };  const nilaEmotionData = {
+  const scheduleIdleMood = () => { clearIdleTimers(); };
+ const nilaEmotionData = {
     happy:{label:'Happy'}, angry:{label:'Angry'}, sad:{label:'Sad'}, surprised:{label:'Surprised'},
     thinking:{label:'Thinking'}, sleepy:{label:'Sleepy'}, shy:{label:'Shy'}, excited:{label:'Excited'},
     embarrassed:{label:'Embarrassed'}, scared:{label:'Scared'}, disappointed:{label:'Disappointed'}, love:{label:'Love'},
@@ -20555,6 +20535,40 @@ body {background:var(--il-paper);color:var(--il-ink)}
  }
  bindPhoto();
  new MutationObserver(bindPhoto).observe(grid,{childList:true});
+})();
+</script>
+<style id="tara-extra-motion">
+#trustMascotMover .tara-spark-ring {position:absolute;inset:0;pointer-events:none;overflow:visible}
+#trustMascotMover .tara-spark-ring span {position:absolute;color:#f8d47d;opacity:0;text-shadow:0 0 8px #e8b954;font-size:1rem}
+#trustMascotMover .tara-spark-ring span:nth-child(1){left:-12%;top:23%}
+#trustMascotMover .tara-spark-ring span:nth-child(2){right:-13%;top:37%}
+#trustMascotMover .tara-spark-ring span:nth-child(3){left:2%;top:9%}
+@media (prefers-reduced-motion:no-preference) {
+ #trustMascotMover .tara-spark-ring.is-sparking span {animation:taraNewSpark .85s ease-out both}
+ #trustMascotMover .tara-spark-ring.is-sparking span:nth-child(2){animation-delay:.09s}
+ #trustMascotMover .tara-spark-ring.is-sparking span:nth-child(3){animation-delay:.18s}
+ #trustMascotMover.tara-curious .mila-animation-stage {animation:taraNewTilt .7s ease-in-out both !important}
+ @keyframes taraNewSpark {0%{opacity:0;transform:translateY(6px) scale(.5)}35%{opacity:1;transform:translateY(-3px) scale(1.15)}100%{opacity:0;transform:translateY(-13px) scale(.65)}}
+ @keyframes taraNewTilt {0%,100%{transform:rotate(0)}35%{transform:rotate(-3deg)}70%{transform:rotate(2deg)}}
+}
+</style>
+<script>
+(function(){
+ const mascot=document.getElementById('trustMascotMover');
+ if(!mascot)return;
+ const reduced=window.matchMedia('(prefers-reduced-motion: reduce)');
+ const ring=document.createElement('span');ring.className='tara-spark-ring';ring.setAttribute('aria-hidden','true');
+ for(const symbol of ['✦','✧','✦']){const item=document.createElement('span');item.textContent=symbol;ring.appendChild(item);}
+ const stage=mascot.querySelector('.mila-animation-stage');if(!stage)return;stage.appendChild(ring);
+ let timer=0;
+ function react(){
+  if(reduced.matches || mascot.classList.contains('is-dancing'))return;
+  clearTimeout(timer);ring.classList.remove('is-sparking');mascot.classList.remove('tara-curious');
+  void ring.offsetWidth;ring.classList.add('is-sparking');mascot.classList.add('tara-curious');
+  timer=setTimeout(()=>{ring.classList.remove('is-sparking');mascot.classList.remove('tara-curious');},1100);
+ }
+ mascot.addEventListener('click',react);
+ mascot.addEventListener('keydown',event=>{if(event.key==='Enter'||event.key===' ')react();});
 })();
 </script>
 </body>
