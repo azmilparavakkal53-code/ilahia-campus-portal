@@ -910,6 +910,17 @@
     <div id="collegeContent" class="hidden">
     <!-- Hero Section -->
     <header class="relative bg-slate-900 text-white py-14 px-4 overflow-hidden md:py-20">
+        <div id="campusWeather" class="relative z-20 mx-auto mb-4 max-w-7xl" aria-label="Campus weather">
+            <details class="campus-weather-panel">
+                <summary><span aria-hidden="true" class="campus-weather-icon">☀</span><span id="campusWeatherSummary">Campus weather</span><span class="campus-weather-chevron" aria-hidden="true">⌄</span></summary>
+                <div class="campus-weather-details" aria-live="polite">
+                    <p id="campusWeatherLocation">Selected campus</p>
+                    <p id="campusWeatherForecast">Open to see the forecast.</p>
+                    <button type="button" id="campusWeatherRefresh">Refresh weather</button>
+                    <a href="https://open-meteo.com/" target="_blank" rel="noopener noreferrer">Weather by Open-Meteo</a>
+                </div>
+            </details>
+        </div>
         <div class="absolute inset-0 z-0 opacity-50">
             <img id="heroImage" alt="Ilahia College campus photo" decoding="async" loading="lazy" hidden class="w-full h-full object-cover transition-opacity duration-500">
         </div>
@@ -6502,6 +6513,7 @@ async function requestMentorAppointment(event) {
             currentActiveKey = key; 
             const data = collegeDatabase[key]; 
             if(!data) return;
+            window.updateCampusWeather?.(key);
             const courseFinderButton = document.getElementById('campusCourseFinderButton');
             if (courseFinderButton) courseFinderButton.hidden = !['icet','arts','poly','law','pharmacy'].includes(key);
             document.title = (data.shortName || data.name || 'Ilahia Ecosystem') + ' | Ilahia Ecosystem';
@@ -20144,13 +20156,13 @@ function findAlignmentPattern(matrix, alignmentPatternQuads, topRight, topLeft, 
     const hour = new Date().getHours();
     const period = hour < 12 ? 'morning' : hour < 18 ? 'afternoon' : 'evening';
     const greetings = {
-      en:{morning:'Good morning',afternoon:'Good afternoon',evening:'Good evening',line:'I’m Tara, your campus companion. Tap me for campus news, events, or help finding a service.'},
-      ml:{morning:'സുപ്രഭാതം',afternoon:'ശുഭ ഉച്ചതിരിഞ്ഞ്',evening:'ശുഭ സായാഹ്നം',line:'ഞാൻ Tara, നിങ്ങളുടെ ക്യാമ്പസ് കൂട്ടുകാരി. വാർത്തകൾക്കും പരിപാടികൾക്കും സഹായത്തിനും എന്നെ തൊടൂ.'},
-      hi:{morning:'सुप्रभात',afternoon:'नमस्कार',evening:'शुभ संध्या',line:'मैं Tara, आपकी कैंपस साथी हूँ। खबरों, कार्यक्रमों या सेवा ढूँढने में मदद के लिए मुझे टैप करें।'},
-      ta:{morning:'காலை வணக்கம்',afternoon:'மதிய வணக்கம்',evening:'மாலை வணக்கம்',line:'நான் Tara, உங்கள் வளாகத் தோழி. செய்திகள், நிகழ்வுகள் அல்லது சேவையைத் தேட என்னைத் தொடுங்கள்.'},
-      ar:{morning:'صباح الخير',afternoon:'مساء الخير',evening:'مساء الخير',line:'أنا Tara، رفيقتك في الحرم. اضغط عليّ للأخبار والفعاليات أو للمساعدة في العثور على خدمة.'},
-      kn:{morning:'ಶುಭೋದಯ',afternoon:'ಶುಭ ಮಧ್ಯಾಹ್ನ',evening:'ಶುಭ ಸಂಜೆ',line:'ನಾನು Tara, ನಿಮ್ಮ ಕ್ಯಾಂಪಸ್ ಸಂಗಾತಿ. ಸುದ್ದಿ, ಕಾರ್ಯಕ್ರಮಗಳು ಅಥವಾ ಸೇವೆ ಹುಡುಕಲು ನನ್ನನ್ನು ಟ್ಯಾಪ್ ಮಾಡಿ.'},
-      te:{morning:'శుభోదయం',afternoon:'శుభ మధ్యాహ్నం',evening:'శుభ సాయంత్రం',line:'నేను Tara, మీ క్యాంపస్ సహచరి. వార్తలు, కార్యక్రమాలు లేదా సేవ కోసం నన్ను తాకండి.'}
+      en:{morning:'Good morning',afternoon:'Good afternoon',evening:'Good evening',line:'Have a lovely day at Ilahia!'},
+      ml:{morning:'സുപ്രഭാതം',afternoon:'ശുഭ ഉച്ചതിരിഞ്ഞ്',evening:'ശുഭ സായാഹ്നം',line:'നല്ലൊരു ദിവസം ആശംസിക്കുന്നു!'},
+      hi:{morning:'सुप्रभात',afternoon:'नमस्कार',evening:'शुभ संध्या',line:'आपका दिन शुभ हो!'},
+      ta:{morning:'காலை வணக்கம்',afternoon:'மதிய வணக்கம்',evening:'மாலை வணக்கம்',line:'இனிய நாள் அமையட்டும்!'},
+      ar:{morning:'صباح الخير',afternoon:'مساء الخير',evening:'مساء الخير',line:'أتمنى لك يوماً سعيداً!'},
+      kn:{morning:'ಶುಭೋದಯ',afternoon:'ಶುಭ ಮಧ್ಯಾಹ್ನ',evening:'ಶುಭ ಸಂಜೆ',line:'ನಿಮ್ಮ ದಿನ ಶುಭವಾಗಲಿ!'},
+      te:{morning:'శుభోదయం',afternoon:'శుభ మధ్యాహ్నం',evening:'శుభ సాయంత్రం',line:'మీ రోజు శుభంగా ఉండాలి!'}
     };
     defaultGreeting = greetings[language][period] + '! ' + greetings[language].line;
     greeting.textContent = defaultGreeting;
@@ -20607,5 +20619,142 @@ body {background:var(--il-paper);color:var(--il-ink)}
  #homeQuickLinks { grid-template-columns:1fr; }
 }
 </style>
+<style id="ilahia-premium-finish">
+/* A quieter finish for the public site and existing workspaces. */
+:root {
+ --premium-ink:#11283f;
+ --premium-muted:#506579;
+ --premium-line:#d7e2e9;
+ --premium-gold:#e5bb67;
+ --premium-surface:#fff;
+ --premium-shadow:0 8px 24px rgba(17,40,63,.08);
+}
+#instituteLanding {background:linear-gradient(180deg,#eaf1f4 0%,#f7f9fa 30rem,#edf3f5 100%);}
+#trustWelcome {
+ position:relative; isolation:isolate;
+ border:1px solid rgba(219,190,124,.55);
+ background:radial-gradient(ellipse at 82% 30%,rgba(44,122,123,.7),transparent 44%),linear-gradient(120deg,#0b2038,#173b55 65%,#123e47) !important;
+ box-shadow:0 20px 46px rgba(15,42,61,.16),inset 0 1px rgba(255,255,255,.12);
+}
+#trustWelcomeTitle {letter-spacing:-.045em;line-height:1.08;text-wrap:balance;}
+#trustWelcome .home-kicker {
+ padding:.4rem .7rem;border:1px solid rgba(229,187,103,.3);
+ border-radius:999px;background:rgba(255,255,255,.045);
+}
+#trustWelcome .mt-6 > button:first-child {
+ background:linear-gradient(135deg,#f2d28b,#e5b75d);
+ border-color:#f1d293;color:#17283b;
+ box-shadow:0 5px 16px rgba(8,25,43,.2);
+}
+#trustWelcome .mt-6 > button:last-child {border-color:rgba(255,255,255,.25);background:rgba(255,255,255,.06);}
+#trustWelcome .mt-7 > div {
+ background:linear-gradient(145deg,rgba(255,255,255,.10),rgba(255,255,255,.035));
+ border-color:rgba(255,255,255,.17);
+}
+#homeQuickLinks > *, .institute-card, #trustCampusStories, #trustInstitutes,
+#trustMissionVision > article, #trustValues {
+ border-color:var(--premium-line);box-shadow:var(--premium-shadow);
+}
+#homeQuickLinks > * {background:linear-gradient(145deg,#fff,#f6f9fa);}
+#homeQuickLinks i {box-shadow:inset 0 0 0 1px rgba(23,110,112,.08);}
+#homeQuickLinks strong, #trustCampusStoriesTitle, #trustInstitutesTitle {color:var(--premium-ink);}
+#homeQuickLinks small {color:var(--premium-muted);}
+#trustSectionNav {border:1px solid var(--premium-line);background:rgba(255,255,255,.96);}
+#trustSectionNav > * {border-radius:.7rem;}
+#trustCampusStories > div:first-child, #trustInstitutes {border-top-color:var(--premium-gold);}
+.institute-card {background:var(--premium-surface);border-radius:1.15rem;overflow:hidden;}
+.institute-filter-button[aria-pressed="true"] {background:#175b60;color:#fff;border-color:#175b60;}
+#collegeContent > header {
+ background:radial-gradient(ellipse at 85% 15%,#246267,transparent 45%),linear-gradient(120deg,#0b223a,#173c54);
+ border-bottom:2px solid var(--premium-gold);
+}
+#collegeContent > header h1 {letter-spacing:-.035em;}
+#portalMenuCard,#studentDashboardCard,#teacherDashboardCard,#adminDashboardCard {
+ border:1px solid var(--premium-line);box-shadow:0 20px 60px rgba(17,40,63,.19);
+}
+#studentDashboardCard > div:first-child,#teacherDashboardCard > div:first-child,#adminWorkspaceHeader {
+ background:linear-gradient(110deg,#102b46,#17575d);border-bottom:2px solid var(--premium-gold);
+}
+#adminSectionViewport {background:#f1f5f7;}
+#adminDashboardCard aside {background:#e8f0f2;}
+#adminNavMenu .adm-tab-btn[aria-current="page"] {background:#175b60;border-color:#175b60;}
+@media (prefers-reduced-motion:no-preference) {
+ #homeQuickLinks > *, .institute-card {transition:transform .2s ease,box-shadow .2s ease;}
+ #homeQuickLinks > *:active, .institute-card:active {transform:scale(.98);}
+}
+@media (hover:hover) and (prefers-reduced-motion:no-preference) {
+ #homeQuickLinks > *:hover, .institute-card:hover {
+  transform:translateY(-3px);box-shadow:0 12px 25px rgba(17,40,63,.13);
+ }
+}
+@media (max-width:767px) {
+ #trustWelcome {padding:1.35rem 1rem;border-radius:1.35rem;}
+ #trustWelcome .mt-7 > div {padding:.65rem .5rem;}
+ #trustWelcome .mt-7 > div p:first-child {font-size:.58rem;line-height:1.3;}
+ #trustWelcome .mt-7 > div p:last-child {font-size:.68rem;line-height:1.35;}
+ #homeQuickLinks > * {border-radius:.95rem;}
+ #trustCampusStories, #trustInstitutes {border-radius:1.1rem;}
+}
+</style>
+<style id="campus-weather-style">
+.campus-weather-panel {position:relative;width:fit-content;max-width:100%;}
+.campus-weather-panel summary {display:flex;align-items:center;gap:.5rem;cursor:pointer;list-style:none;border:1px solid #ffffff38;background:#ffffff13;color:#fff;padding:.5rem .8rem;border-radius:999px;font-size:.82rem;font-weight:700;}
+.campus-weather-panel summary::-webkit-details-marker {display:none;}
+.campus-weather-icon {color:#f3cc76;font-size:1.1rem;}
+.campus-weather-details {margin-top:.5rem;padding:.85rem 1rem;border-radius:1rem;background:#102b46;border:1px solid #ffffff40;color:#fff;max-width:22rem;font-size:.8rem;}
+.campus-weather-details p {margin:.25rem 0;}
+#campusWeatherLocation {color:#f3cc76;font-weight:700;}
+.campus-weather-details button,.campus-weather-details a {display:inline-block;margin:.4rem .5rem 0 0;text-decoration:underline;font-size:.72rem;}
+.campus-weather-panel[open] .campus-weather-chevron {transform:rotate(180deg);}
+@media (prefers-reduced-motion:no-preference) {.campus-weather-chevron {transition:transform .2s ease;}}
+</style>
+<script>
+(() => {
+ const panel=document.getElementById('campusWeather');
+ if(!panel)return;
+ const details=panel.querySelector('details');
+ const summary=document.getElementById('campusWeatherSummary');
+ const location=document.getElementById('campusWeatherLocation');
+ const forecast=document.getElementById('campusWeatherForecast');
+ const icon=panel.querySelector('.campus-weather-icon');
+ const cache=new Map();
+ let active='',request=0;
+ const descriptions={0:'Clear sky',1:'Mostly clear',2:'Partly cloudy',3:'Overcast',45:'Fog',48:'Fog',51:'Light drizzle',53:'Drizzle',55:'Heavy drizzle',61:'Light rain',63:'Rain',65:'Heavy rain',71:'Light snow',73:'Snow',75:'Heavy snow',80:'Rain showers',81:'Rain showers',82:'Heavy showers',95:'Thunderstorm',96:'Thunderstorm',99:'Thunderstorm'};
+ function display(data) {
+  const condition=descriptions[data.weather_code]||'Weather conditions';
+  summary.textContent=Math.round(data.temperature_2m)+'°C · '+condition;
+  forecast.textContent=condition+' · '+Math.round(data.temperature_2m)+'°C · Wind '+Math.round(data.wind_speed_10m)+' km/h · Current conditions';
+  icon.textContent=data.weather_code>=95?'⛈':data.weather_code>=51?'☂':data.weather_code>=2?'☁':'☀';
+ }
+ async function load(force=false) {
+  const key=active,entry=campusNavigationData[key];
+  if(!entry)return;
+  const cached=cache.get(key);
+  if(!force&&cached&&Date.now()-cached.time<600000){display(cached.data);return;}
+  const token=++request;
+  summary.textContent='Loading weather…';forecast.textContent='Fetching current conditions…';
+  try {
+   const [latitude,longitude]=entry.coordinates;
+   const params=new URLSearchParams({latitude,longitude,current:'temperature_2m,weather_code,wind_speed_10m',timezone:'Asia/Kolkata'});
+   const response=await fetch('https://api.open-meteo.com/v1/forecast?'+params,{signal:AbortSignal.timeout(10000)});
+   if(!response.ok)throw new Error('Weather unavailable');
+   const data=(await response.json()).current;
+   if(!data||!Number.isFinite(data.temperature_2m))throw new Error('Weather unavailable');
+   cache.set(key,{data,time:Date.now()});
+   if(token===request&&key===active)display(data);
+  } catch {
+   if(token===request&&key===active){summary.textContent='Weather unavailable';forecast.textContent='Could not load current conditions. Try refresh.';icon.textContent='☁';}
+  }
+ }
+ window.updateCampusWeather=key=>{
+  active=key;request++;
+  location.textContent=(collegeDatabase[key]?.shortName||'Selected campus')+' · Local weather';
+  summary.textContent='Campus weather';forecast.textContent='Open to see current conditions.';icon.textContent='☀';
+  if(details.open)void load();
+ };
+ details.addEventListener('toggle',()=>{if(details.open)void load();});
+ document.getElementById('campusWeatherRefresh').addEventListener('click',()=>void load(true));
+})();
+</script>
 </body>
 </html>
