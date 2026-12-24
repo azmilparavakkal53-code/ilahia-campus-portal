@@ -690,6 +690,12 @@
                     </div>
                 </div>
             </section>
+            <div id="homeQuickLinks" aria-label="Homepage shortcuts">
+                <a href="#trustCampusStories"><span aria-hidden="true">▧</span><strong>Campus stories</strong><small>Photos and achievements</small></a>
+                <a href="#trustInstitutes"><span aria-hidden="true">⌘</span><strong>Explore campuses</strong><small>Browse all eight institutes</small></a>
+                <a href="#trustMissionVision"><span aria-hidden="true">✦</span><strong>Our mission</strong><small>Discover our purpose</small></a>
+                <button type="button" onclick="showTrustLeadership()"><span aria-hidden="true">♙</span><strong>Trust leadership</strong><small>Meet the team</small></button>
+            </div>
             <nav id="trustSectionNav" data-scroll-nav class="sticky top-0 z-20 mb-4 flex gap-2 overflow-x-auto rounded-xl border border-slate-200 bg-white/80 p-2 shadow-sm backdrop-blur" aria-label="Trust page sections"><a href="#trustCampusStories" class="shrink-0 rounded-lg bg-rose-50 px-3 py-2 text-xs font-bold text-rose-900 hover:bg-rose-100"><i class="fa-solid fa-newspaper mr-1" aria-hidden="true"></i>Campus stories</a><a href="#trustInstitutes" class="shrink-0 rounded-lg bg-blue-50 px-3 py-2 text-xs font-bold text-blue-900 hover:bg-blue-100">Institutions</a><a href="#trustMissionVision" class="shrink-0 rounded-lg bg-blue-50 px-3 py-2 text-xs font-bold text-blue-900 hover:bg-blue-100">Mission &amp; Vision</a><button type="button" onclick="showTrustLeadership()" aria-controls="trustLeadershipPanel" aria-expanded="false" class="shrink-0 rounded-lg bg-blue-50 px-3 py-2 text-xs font-bold text-blue-900 hover:bg-blue-100">Leadership</button><a href="#trustValues" class="shrink-0 rounded-lg bg-blue-50 px-3 py-2 text-xs font-bold text-blue-900 hover:bg-blue-100">Values</a></nav>
             <section id="trustCampusStories" class="mb-6 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm" aria-labelledby="trustCampusStoriesTitle">
                 <div class="flex flex-wrap items-end justify-between gap-3 border-b border-slate-100 p-4 sm:p-6">
@@ -20427,5 +20433,75 @@ function findAlignmentPattern(matrix, alignmentPatternQuads, topRight, topLeft, 
 <script src="/assets/tara-campus-tools.js"></script>
 <script src="/assets/magnetic-buttons.js"></script>
 <script src="/assets/portal-navigation.js"></script>
+<style id="ilahia-home-refresh">
+#instituteLanding { --home-gold:#edc76d; }
+#trustWelcome {
+ background:radial-gradient(ellipse at 82% 34%,#275a76 0%,transparent 38%),linear-gradient(120deg,#09172e,#123256 65%,#124348);
+ border-color:#bd9852; isolation:isolate;
+}
+#trustWelcome::before {
+ content:""; position:absolute; inset:0; z-index:-1; pointer-events:none;
+ background-image:radial-gradient(#e9c57666 1px,transparent 1px);
+ background-size:28px 28px; opacity:.22;
+ mask-image:linear-gradient(90deg,transparent 25%,black);
+}
+#trustWelcome h1 {font-family:Georgia,"Times New Roman",serif; letter-spacing:-.035em; text-wrap:balance}
+#trustWelcome .relative.mx-auto {isolation:isolate}
+#trustWelcome .relative.mx-auto::before {
+ content:""; position:absolute; z-index:-1; pointer-events:none;
+ width:min(95%,19rem); aspect-ratio:1; top:12%; border:1px solid #eac56c55;
+ border-radius:50%; background:radial-gradient(circle,#f4cf7020,transparent 68%);
+ box-shadow:0 0 0 1.3rem #f4cf700b,0 0 0 2.7rem #f4cf7008;
+}
+#trustWelcome .mt-6 > button:first-child {background:#e9bf61;color:#10233b;border:1px solid #f5d488}
+#trustWelcome .mt-6 > button:first-child:hover {background:#f5d488}
+#homeQuickLinks {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.7rem;margin:0 0 1.2rem}
+#homeQuickLinks > * {display:grid;grid-template-columns:2.2rem 1fr;column-gap:.65rem;align-content:center;text-align:left;padding:.85rem;border:1px solid #d5dfea;border-radius:1rem;background:#fff;color:#142c48;text-decoration:none;box-shadow:0 3px 12px #16334a0b;min-width:0}
+#homeQuickLinks span {grid-row:span 2;display:grid;place-items:center;width:2.2rem;height:2.2rem;border-radius:.75rem;background:#f8edcf;color:#62430b;font-size:1.2rem}
+#homeQuickLinks strong {font-size:.83rem}
+#homeQuickLinks small {font-size:.68rem;color:#52647a}
+#homeQuickLinks > *:focus-visible {outline:2px solid #87620c;outline-offset:2px}
+#trustCampusStories,#trustInstitutes {border-top:3px solid #d4aa50}
+#campusGalleryImage {display:block}
+@media (max-width:640px) {
+ #homeQuickLinks {grid-template-columns:repeat(2,minmax(0,1fr));gap:.5rem}
+ #homeQuickLinks > * {padding:.55rem;grid-template-columns:1.65rem 1fr;column-gap:.4rem}
+ #homeQuickLinks span {width:1.65rem;height:1.65rem;font-size:1rem}
+ #homeQuickLinks strong {font-size:.72rem}
+ #homeQuickLinks small {font-size:.62rem}
+ #trustSectionNav {position:relative;top:auto}
+ #trustWelcome .relative.mx-auto::before {width:10rem;top:5%}
+}
+@media (prefers-reduced-motion:no-preference) {
+ #trustWelcome .relative.mx-auto::before {animation:homeHalo 7s ease-in-out infinite}
+ #homeQuickLinks > * {transition:transform .2s ease,box-shadow .2s ease}
+ #homeQuickLinks > *:active {transform:scale(.97)}
+ #campusGalleryImage.home-slide-in {animation:homePhotoIn .32s ease-out}
+ @keyframes homeHalo {50% {transform:scale(1.045);opacity:.75}}
+ @keyframes homePhotoIn {from {opacity:.45;transform:scale(1.015)} to {opacity:1;transform:scale(1)}}
+}
+@media (hover:hover) and (prefers-reduced-motion:no-preference) {
+ #homeQuickLinks > *:hover {transform:translateY(-4px);box-shadow:0 8px 18px #16334a19}
+}
+</style>
+<script>
+(function(){
+ const reduced=window.matchMedia('(prefers-reduced-motion: reduce)');
+ function attachGallery(){
+  const image=document.getElementById('campusGalleryImage');
+  if(!image || image.dataset.motionBound) return;
+  image.dataset.motionBound='true';
+  const animate=()=>{
+   if(reduced.matches) return;
+   image.classList.remove('home-slide-in');
+   requestAnimationFrame(()=>{image.classList.add('home-slide-in');});
+  };
+  image.addEventListener('load',animate);
+  new MutationObserver(()=>{if(image.complete && image.naturalWidth) animate();}).observe(image,{attributes:true,attributeFilter:['src']});
+ }
+ const grid=document.getElementById('trustCampusStoriesGrid');
+ if(grid){attachGallery();new MutationObserver(attachGallery).observe(grid,{childList:true});}
+})();
+</script>
 </body>
 </html>
