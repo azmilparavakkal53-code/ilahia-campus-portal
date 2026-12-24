@@ -646,9 +646,10 @@
         <div class="mx-auto max-w-7xl">
             <section id="trustWelcome" class="relative mb-6 overflow-hidden rounded-3xl border border-blue-950 bg-gradient-to-br from-slate-950 via-blue-950 to-slate-900 px-5 py-7 text-white shadow-xl sm:px-9 sm:py-10 lg:px-12 lg:py-12" aria-labelledby="trustWelcomeTitle">
                 <div class="absolute -right-16 -top-20 h-64 w-64 rounded-full bg-blue-400/10 blur-3xl" aria-hidden="true"></div>
+                <div class="home-orbit-art" aria-hidden="true"><span></span><span></span><span></span></div>
                 <div class="relative grid items-center gap-6 md:grid-cols-[minmax(0,1.3fr)_minmax(15rem,.7fr)] lg:gap-10">
                     <div>
-                        <p class="inline-flex items-center gap-2 rounded-full border border-amber-300/30 bg-white/5 px-3 py-1.5 text-[10px] font-extrabold uppercase tracking-[.18em] text-amber-200"><i class="fa-solid fa-landmark" aria-hidden="true"></i> Ilahia Trust · Kerala</p>
+                        <p class="home-kicker"><span class="home-kicker-dot" aria-hidden="true"></span> Ilahia Trust · Kerala</p>
                         <h1 id="trustWelcomeTitle" class="mt-4 max-w-3xl text-3xl font-black leading-tight tracking-tight text-white sm:text-4xl lg:text-5xl">Learning shaped by trust.<br class="hidden sm:block"> Leadership guided by service.</h1>
                         <p class="mt-4 max-w-2xl text-sm leading-relaxed text-blue-100 sm:text-base">Explore the Ilahia story, learn about our purpose and values, and meet the people guiding our schools and colleges.</p>
                         <div class="mt-6 flex flex-wrap gap-3">
@@ -690,12 +691,12 @@
                     </div>
                 </div>
             </section>
-            <div id="homeQuickLinks" aria-label="Homepage shortcuts">
-                <a href="#trustCampusStories"><span aria-hidden="true">▧</span><strong>Campus stories</strong><small>Photos and achievements</small></a>
-                <a href="#trustInstitutes"><span aria-hidden="true">⌘</span><strong>Explore campuses</strong><small>Browse all eight institutes</small></a>
-                <a href="#trustMissionVision"><span aria-hidden="true">✦</span><strong>Our mission</strong><small>Discover our purpose</small></a>
-                <button type="button" onclick="showTrustLeadership()"><span aria-hidden="true">♙</span><strong>Trust leadership</strong><small>Meet the team</small></button>
-            </div>
+            <section id="homeQuickLinks" aria-label="Explore Ilahia">
+                <a href="#trustCampusStories"><i class="fa-solid fa-images" aria-hidden="true"></i><span><strong>Campus stories</strong><small>Photos and achievements</small></span><b aria-hidden="true">↗</b></a>
+                <a href="#trustInstitutes"><i class="fa-solid fa-building-columns" aria-hidden="true"></i><span><strong>Explore campuses</strong><small>Browse eight institutes</small></span><b aria-hidden="true">↗</b></a>
+                <a href="#trustMissionVision"><i class="fa-solid fa-compass" aria-hidden="true"></i><span><strong>Our mission</strong><small>Purpose and vision</small></span><b aria-hidden="true">↗</b></a>
+                <button type="button" onclick="showTrustLeadership()"><i class="fa-solid fa-people-group" aria-hidden="true"></i><span><strong>Trust leadership</strong><small>Meet the team</small></span><b aria-hidden="true">↗</b></button>
+            </section>
             <nav id="trustSectionNav" data-scroll-nav class="sticky top-0 z-20 mb-4 flex gap-2 overflow-x-auto rounded-xl border border-slate-200 bg-white/80 p-2 shadow-sm backdrop-blur" aria-label="Trust page sections"><a href="#trustCampusStories" class="shrink-0 rounded-lg bg-rose-50 px-3 py-2 text-xs font-bold text-rose-900 hover:bg-rose-100"><i class="fa-solid fa-newspaper mr-1" aria-hidden="true"></i>Campus stories</a><a href="#trustInstitutes" class="shrink-0 rounded-lg bg-blue-50 px-3 py-2 text-xs font-bold text-blue-900 hover:bg-blue-100">Institutions</a><a href="#trustMissionVision" class="shrink-0 rounded-lg bg-blue-50 px-3 py-2 text-xs font-bold text-blue-900 hover:bg-blue-100">Mission &amp; Vision</a><button type="button" onclick="showTrustLeadership()" aria-controls="trustLeadershipPanel" aria-expanded="false" class="shrink-0 rounded-lg bg-blue-50 px-3 py-2 text-xs font-bold text-blue-900 hover:bg-blue-100">Leadership</button><a href="#trustValues" class="shrink-0 rounded-lg bg-blue-50 px-3 py-2 text-xs font-bold text-blue-900 hover:bg-blue-100">Values</a></nav>
             <section id="trustCampusStories" class="mb-6 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm" aria-labelledby="trustCampusStoriesTitle">
                 <div class="flex flex-wrap items-end justify-between gap-3 border-b border-slate-100 p-4 sm:p-6">
@@ -20433,74 +20434,127 @@ function findAlignmentPattern(matrix, alignmentPatternQuads, topRight, topLeft, 
 <script src="/assets/tara-campus-tools.js"></script>
 <script src="/assets/magnetic-buttons.js"></script>
 <script src="/assets/portal-navigation.js"></script>
-<style id="ilahia-home-refresh">
-#instituteLanding { --home-gold:#edc76d; }
+<style id="ilahia-design-system">
+/* Shared surfaces */
+:root {
+ --il-ink:#10283f; --il-muted:#52677a; --il-navy:#102b46; --il-teal:#176e70;
+ --il-gold:#e7bd67; --il-line:#d8e3e9; --il-paper:#f3f7f8;
+}
+body {background:var(--il-paper);color:var(--il-ink)}
+#instituteLanding {background:linear-gradient(180deg,#edf3f5,#f8faf9 38rem,#eef4f5);padding-top:clamp(.8rem,2vw,1.8rem)}
+/* Public welcome */
 #trustWelcome {
- background:radial-gradient(ellipse at 82% 34%,#275a76 0%,transparent 38%),linear-gradient(120deg,#09172e,#123256 65%,#124348);
- border-color:#bd9852; isolation:isolate;
+ isolation:isolate; border:1px solid #55778a; border-radius:1.7rem;
+ background:radial-gradient(ellipse at 85% 28%,#246e72 0%,transparent 39%),linear-gradient(115deg,#0c223a,#163e57 65%,#15494d);
+ box-shadow:0 18px 42px #15374b24; padding:clamp(1.4rem,4vw,3.6rem);
 }
-#trustWelcome::before {
- content:""; position:absolute; inset:0; z-index:-1; pointer-events:none;
- background-image:radial-gradient(#e9c57666 1px,transparent 1px);
- background-size:28px 28px; opacity:.22;
- mask-image:linear-gradient(90deg,transparent 25%,black);
+#trustWelcome > .relative {z-index:1}
+#trustWelcomeTitle {font-family:Georgia,"Times New Roman",serif;font-weight:700;letter-spacing:-.04em;text-wrap:balance;line-height:1.08}
+#trustWelcome .home-kicker {display:inline-flex;align-items:center;gap:.55rem;color:#f5d58c;font-weight:750;letter-spacing:.16em;font-size:.68rem;text-transform:uppercase}
+.home-kicker-dot {width:.5rem;height:.5rem;background:var(--il-gold);border-radius:50%;box-shadow:0 0 0 4px #e7bd6725}
+#trustWelcome .mt-6 > button:first-child {background:#edc675;color:#172b3e;border:1px solid #f3d795}
+#trustWelcome .mt-6 > button:first-child:hover {background:#f5d68b}
+#trustWelcome .mt-6 > button:last-child {background:#ffffff0d;border-color:#ffffff42}
+#trustWelcome .mt-7 > div {background:#ffffff0c;border-color:#ffffff25;border-radius:1rem}
+.home-orbit-art {position:absolute;right:-3%;top:50%;width:clamp(15rem,36vw,33rem);aspect-ratio:1;transform:translateY(-50%);pointer-events:none;z-index:-1;opacity:.65}
+.home-orbit-art span {position:absolute;inset:0;border:1px solid #f0d18b38;border-radius:50%}
+.home-orbit-art span:nth-child(2) {inset:13%;border-style:dashed}
+.home-orbit-art span:nth-child(3) {inset:27%;background:radial-gradient(circle,#efd18b18,transparent 72%)}
+#trustMascotStage {filter:drop-shadow(0 12px 16px #06192936)}
+/* Links and sections */
+#homeQuickLinks {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.8rem;margin:1.1rem 0 1.35rem}
+#homeQuickLinks > * {display:grid;grid-template-columns:2.6rem minmax(0,1fr) auto;gap:.7rem;align-items:center;text-align:left;padding:.9rem;border:1px solid var(--il-line);border-radius:1.1rem;background:#fff;color:var(--il-ink);box-shadow:0 4px 12px #193b4c0a;text-decoration:none}
+#homeQuickLinks i {display:grid;place-items:center;width:2.6rem;height:2.6rem;border-radius:.85rem;background:#e3f1ef;color:var(--il-teal);font-size:1.1rem}
+#homeQuickLinks > :nth-child(even) i {background:#f9efd9;color:#76541d}
+#homeQuickLinks strong,#homeQuickLinks small {display:block}
+#homeQuickLinks strong {font-size:.86rem}
+#homeQuickLinks small {font-size:.68rem;color:var(--il-muted);margin-top:.15rem}
+#homeQuickLinks b {color:var(--il-teal);font-size:.9rem}
+#trustSectionNav {background:#ffffffeb;border-color:var(--il-line);border-radius:1rem;box-shadow:0 4px 12px #193b4c0d;top:0;z-index:20}
+#trustSectionNav > * {display:inline-flex;align-items:center;white-space:nowrap}
+#trustCampusStories,#trustInstitutes,#trustMissionVision > article,#trustValues {
+ border:1px solid var(--il-line);border-radius:1.35rem;box-shadow:0 6px 20px #193b4c0b;
 }
-#trustWelcome h1 {font-family:Georgia,"Times New Roman",serif; letter-spacing:-.035em; text-wrap:balance}
-#trustWelcome .relative.mx-auto {isolation:isolate}
-#trustWelcome .relative.mx-auto::before {
- content:""; position:absolute; z-index:-1; pointer-events:none;
- width:min(95%,19rem); aspect-ratio:1; top:12%; border:1px solid #eac56c55;
- border-radius:50%; background:radial-gradient(circle,#f4cf7020,transparent 68%);
- box-shadow:0 0 0 1.3rem #f4cf700b,0 0 0 2.7rem #f4cf7008;
-}
-#trustWelcome .mt-6 > button:first-child {background:#e9bf61;color:#10233b;border:1px solid #f5d488}
-#trustWelcome .mt-6 > button:first-child:hover {background:#f5d488}
-#homeQuickLinks {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.7rem;margin:0 0 1.2rem}
-#homeQuickLinks > * {display:grid;grid-template-columns:2.2rem 1fr;column-gap:.65rem;align-content:center;text-align:left;padding:.85rem;border:1px solid #d5dfea;border-radius:1rem;background:#fff;color:#142c48;text-decoration:none;box-shadow:0 3px 12px #16334a0b;min-width:0}
-#homeQuickLinks span {grid-row:span 2;display:grid;place-items:center;width:2.2rem;height:2.2rem;border-radius:.75rem;background:#f8edcf;color:#62430b;font-size:1.2rem}
-#homeQuickLinks strong {font-size:.83rem}
-#homeQuickLinks small {font-size:.68rem;color:#52647a}
-#homeQuickLinks > *:focus-visible {outline:2px solid #87620c;outline-offset:2px}
-#trustCampusStories,#trustInstitutes {border-top:3px solid #d4aa50}
+#trustCampusStories,#trustInstitutes {border-top:3px solid #b9954c}
+#trustCampusStoriesTitle,#trustInstitutesTitle,#trustMissionVision h2 {letter-spacing:-.035em;color:var(--il-ink)}
 #campusGalleryImage {display:block}
-@media (max-width:640px) {
- #homeQuickLinks {grid-template-columns:repeat(2,minmax(0,1fr));gap:.5rem}
- #homeQuickLinks > * {padding:.55rem;grid-template-columns:1.65rem 1fr;column-gap:.4rem}
- #homeQuickLinks span {width:1.65rem;height:1.65rem;font-size:1rem}
- #homeQuickLinks strong {font-size:.72rem}
- #homeQuickLinks small {font-size:.62rem}
- #trustSectionNav {position:relative;top:auto}
- #trustWelcome .relative.mx-auto::before {width:10rem;top:5%}
+.institute-card {border-color:var(--il-line);border-radius:1.1rem;box-shadow:0 4px 12px #193b4c0d}
+.institute-filter-button[aria-pressed="true"] {background:var(--il-teal);color:white;border-color:var(--il-teal)}
+/* College pages */
+#collegeContent > header {background:linear-gradient(120deg,#0b243c,#175256);border-bottom:3px solid #c8a252}
+#collegeContent > header h1 {font-family:Georgia,"Times New Roman",serif;letter-spacing:-.035em}
+#collegeContent > header .mt-8 {gap:.65rem}
+#collegeContent > header .mt-8 > * {border-radius:.85rem}
+#campusEventInbox {background:#fbf5e7;border-color:#e5d7b8}
+#campusRequestBoard {background:#eaf3f1;border-color:#d2e5e0}
+#overview .grid > div,#details .grid > div {border-radius:1.15rem}
+#campus-navigation {background:#edf4f5;border-color:var(--il-line)}
+/* Portal workspaces */
+#portalMenuCard,#studentDashboardCard,#teacherDashboardCard,#adminDashboardCard {
+ border:1px solid var(--il-line);border-radius:1.4rem;box-shadow:0 18px 55px #10283f30;
 }
+#portalMenuCard > .space-y-4 > div {border-radius:1rem;background:#f3f8f8;border-color:var(--il-line)}
+#studentDashboardCard > div:first-child,#teacherDashboardCard > div:first-child,#adminWorkspaceHeader {
+ background:linear-gradient(110deg,#102b46,#17575d);border-bottom:2px solid #c6a052;
+}
+#studentDashboardCard,#teacherDashboardCard,#adminDashboardCard {background:#f4f7f8}
+#studentDashboardCard h3,#teacherDashboardCard h3,#adminWorkspaceHeader h3 {letter-spacing:-.025em}
+#adminDashboardCard aside {background:#e8f1f1}
+#adminNavMenu .adm-tab-btn[aria-current="page"] {background:#17575d;border-color:#17575d}
+#adminSectionViewport {background:#f4f7f8}
+#adminSectionViewport .adm-section > .grid > div {border-color:var(--il-line);border-radius:1rem}
+#studentSuccessRadar,#teacherAssignmentsSection {border-radius:1.15rem}
+/* Motion stays inside small surfaces */
 @media (prefers-reduced-motion:no-preference) {
- #trustWelcome .relative.mx-auto::before {animation:homeHalo 7s ease-in-out infinite}
- #homeQuickLinks > * {transition:transform .2s ease,box-shadow .2s ease}
- #homeQuickLinks > *:active {transform:scale(.97)}
- #campusGalleryImage.home-slide-in {animation:homePhotoIn .32s ease-out}
- @keyframes homeHalo {50% {transform:scale(1.045);opacity:.75}}
- @keyframes homePhotoIn {from {opacity:.45;transform:scale(1.015)} to {opacity:1;transform:scale(1)}}
+ .home-orbit-art span:nth-child(2) {animation:ilOrbit 45s linear infinite}
+ #homeQuickLinks > *,.institute-card,#campusGalleryImage {transition:transform .22s ease,box-shadow .22s ease,opacity .22s ease}
+ #homeQuickLinks > *:active,.institute-card:active {transform:scale(.98)}
+ #campusGalleryImage.il-photo-enter {animation:ilPhotoEnter .32s ease-out}
+ @keyframes ilOrbit {to {transform:rotate(360deg)}}
+ @keyframes ilPhotoEnter {from {opacity:.5;transform:scale(1.015)} to {opacity:1;transform:scale(1)}}
 }
 @media (hover:hover) and (prefers-reduced-motion:no-preference) {
- #homeQuickLinks > *:hover {transform:translateY(-4px);box-shadow:0 8px 18px #16334a19}
+ #homeQuickLinks > *:hover,.institute-card:hover {transform:translateY(-4px);box-shadow:0 9px 20px #193b4c1c}
+}
+@media (max-width:767px) {
+ #trustWelcome {border-radius:1.25rem;padding:1.3rem 1rem}
+ #trustWelcomeTitle {font-size:clamp(1.85rem,7vw,2.7rem)}
+ #trustWelcome .mt-6 {display:grid;grid-template-columns:1fr;gap:.55rem}
+ #trustWelcome .mt-6 > button {justify-content:center;min-height:2.8rem}
+ #trustWelcome .mt-7 {grid-template-columns:repeat(3,minmax(0,1fr));gap:.4rem}
+ #trustWelcome .mt-7 > div {padding:.55rem}
+ #trustWelcome .mt-7 p {overflow-wrap:anywhere}
+ .home-orbit-art {width:13rem;right:-3rem;top:70%}
+ #homeQuickLinks {grid-template-columns:repeat(2,minmax(0,1fr));gap:.5rem}
+ #homeQuickLinks > * {padding:.55rem;grid-template-columns:1.8rem minmax(0,1fr);gap:.4rem}
+ #homeQuickLinks i {width:1.8rem;height:1.8rem;font-size:.85rem}
+ #homeQuickLinks strong {font-size:.74rem}
+ #homeQuickLinks small {font-size:.62rem}
+ #homeQuickLinks b {display:none}
+ #trustSectionNav {position:relative;top:auto}
+ #collegeContent > header {padding-top:1.5rem;padding-bottom:1.5rem}
+ #collegeContent > header .mt-8 {gap:.45rem}
+ #collegeContent > header .mt-8 > * {padding:.65rem .8rem;font-size:.78rem}
+ #studentDashboardCard,#teacherDashboardCard,#adminDashboardCard {max-height:94dvh;border-radius:1rem}
 }
 </style>
 <script>
 (function(){
  const reduced=window.matchMedia('(prefers-reduced-motion: reduce)');
- function attachGallery(){
-  const image=document.getElementById('campusGalleryImage');
-  if(!image || image.dataset.motionBound) return;
-  image.dataset.motionBound='true';
-  const animate=()=>{
-   if(reduced.matches) return;
-   image.classList.remove('home-slide-in');
-   requestAnimationFrame(()=>{image.classList.add('home-slide-in');});
-  };
-  image.addEventListener('load',animate);
-  new MutationObserver(()=>{if(image.complete && image.naturalWidth) animate();}).observe(image,{attributes:true,attributeFilter:['src']});
- }
  const grid=document.getElementById('trustCampusStoriesGrid');
- if(grid){attachGallery();new MutationObserver(attachGallery).observe(grid,{childList:true});}
+ if(!grid)return;
+ function bindPhoto(){
+  const image=document.getElementById('campusGalleryImage');
+  if(!image || image.dataset.designBound)return;
+  image.dataset.designBound='true';
+  new MutationObserver(()=>{
+   if(reduced.matches)return;
+   image.classList.remove('il-photo-enter');
+   requestAnimationFrame(()=>image.classList.add('il-photo-enter'));
+  }).observe(image,{attributes:true,attributeFilter:['src']});
+ }
+ bindPhoto();
+ new MutationObserver(bindPhoto).observe(grid,{childList:true});
 })();
 </script>
 </body>
