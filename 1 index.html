@@ -841,7 +841,8 @@
                     <h1 id="navTitle" class="font-bold text-base sm:text-lg text-slate-900 leading-tight">ICET Muvattupuzha</h1>
                     <p id="navSub" class="text-xs text-slate-500">Mulavoor P.O., Muvattupuzha, Kerala</p>
                 </div>
-                <div id="campusWeather" aria-label="Campus weather">
+            </div>
+            <div id="campusWeather" aria-label="Campus weather">
                     <details class="campus-weather-panel">
                         <summary aria-label="Show campus weather"><span aria-hidden="true" class="campus-weather-icon">☀</span><span id="campusWeatherSummary">Campus weather</span><span class="campus-weather-chevron" aria-hidden="true">⌄</span></summary>
                         <div class="campus-weather-details" aria-live="polite">
@@ -851,7 +852,6 @@
                             <a href="https://open-meteo.com/" target="_blank" rel="noopener noreferrer">Weather by Open-Meteo</a>
                         </div>
                     </details>
-                </div>
             </div>
             <button id="mobilePortalAccess" type="button" onclick="openPortalModal()" class="md:hidden inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-emerald-700 px-4 py-3 text-sm font-extrabold text-white shadow-sm transition hover:bg-emerald-800 focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:ring-offset-2" aria-label="Open portals"><i class="fa-solid fa-right-to-bracket" aria-hidden="true"></i><span>Portals</span><i class="fa-solid fa-arrow-right ml-auto" aria-hidden="true"></i></button>
             <!-- Desktop Links & Portal Buttons -->
@@ -8977,6 +8977,7 @@ async function requestMentorAppointment(event) {
                 const isNew = seenRelease !== WHATS_NEW_RELEASE;
                 if (badge) badge.classList.toggle('hidden', !isNew);
             } catch (_) { if (badge) badge.classList.remove('hidden'); }
+            refreshWhatsNewVisibility();
             if (button && window.matchMedia('(pointer: fine)').matches) {
                 button.addEventListener('pointermove', event => {
                     const bounds = button.getBoundingClientRect();
@@ -9018,7 +9019,9 @@ async function requestMentorAppointment(event) {
                 const seen = new Set(JSON.parse(localStorage.getItem('ilahiaWhatsNewSeenCampusUpdates') || '[]'));
                 const unseen = (window.whatsNewCurrentUpdateIds || []).some(id => !seen.has(id));
                 const fresh = unseen || localStorage.getItem('ilahiaWhatsNewSeenRelease') !== WHATS_NEW_RELEASE;
-                document.getElementById('whatsNewSection')?.classList.remove('hidden');
+                const panel = document.getElementById('whatsNewPanel');
+                const open = panel && !panel.classList.contains('hidden');
+                document.getElementById('whatsNewSection')?.classList.toggle('hidden', !fresh && !open);
                 document.getElementById('whatsNewBadge')?.classList.toggle('hidden', !fresh);
             } catch (_) {}
         }
@@ -20806,6 +20809,19 @@ body {background:var(--il-paper);color:var(--il-ink)}
 })();
 </script>
 <style id="weather-nav-finish">
+#mainNav > .max-w-7xl {position:relative;}
+#mainNav #campusWeather {margin-left:0;align-self:center;}
+#whatsNewSection.hidden {display:none!important;}
+#campusNewsTicker {
+ position:fixed;bottom:0;left:0;right:0;z-index:35;
+ padding-bottom:max(.45rem,env(safe-area-inset-bottom));
+ box-shadow:0 -3px 16px #10243c25;
+}
+body:has(#campusNewsTicker:not(.hidden)) {padding-bottom:3.5rem;}
+@media (max-width:767px) {
+ #mainNav #campusWeather {align-self:flex-start;}
+ #campusNewsTicker {gap:.4rem;}
+}
 #campusNavIdentity {min-width:0;}
 #campusNavIdentity > #campusWeather {margin-left:.75rem;}
 #campusWeather {position:relative;z-index:80;flex-shrink:0;}
@@ -20819,7 +20835,7 @@ body {background:var(--il-paper);color:var(--il-ink)}
  background:#12344a;box-shadow:0 12px 28px #142b4533;white-space:normal;
 }
 @media (max-width:767px) {
- #campusNavIdentity {display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:.4rem;}
+ #campusNavIdentity {display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:.4rem;}
  #campusNavIdentity > * {margin:0!important;min-width:0;}
  #campusNavIdentity #navSub {overflow-wrap:anywhere;}
  #campusWeather .campus-weather-details {left:auto;right:0;}
