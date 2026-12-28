@@ -564,27 +564,15 @@ document.addEventListener('click', function(event) {
 </script>
 
 <style id="compact-campus-wheel">
-#fixedCampusWheel {display:flex !important; align-items:center; justify-content:center; flex-wrap:wrap; gap:14px; padding:12px 8px; background:#f0f5fa; color:#173653;}
-#fixedCampusWheel .fixed-wheel-disc {position:relative; width:144px; height:144px; flex:0 0 144px; border-radius:50%; border:1px solid #aac1d6; background:repeating-conic-gradient(#dbe8f3 0deg 44deg,#b6cce0 44deg 45deg);}
-#fixedCampusWheel .fixed-wheel-center {position:absolute; inset:44px; border-radius:50%; background:#173653; color:white; display:grid; place-content:center; text-align:center; font-size:10px; font-weight:700;}
-#fixedCampusWheel .fixed-wheel-stop {position:absolute; width:25px; height:25px; transform:translate(-50%,-50%); border-radius:50%; border:1px solid white; background:#173653; color:white; display:grid; place-items:center; font-size:11px; cursor:pointer;}
-#fixedCampusWheel .fixed-wheel-stop strong {display:none;}
-#fixedCampusWheel .fixed-wheel-stop:nth-child(2) {left:50%;top:10%}
-#fixedCampusWheel .fixed-wheel-stop:nth-child(3) {left:78%;top:22%}
-#fixedCampusWheel .fixed-wheel-stop:nth-child(4) {left:90%;top:50%}
-#fixedCampusWheel .fixed-wheel-stop:nth-child(5) {left:78%;top:78%}
-#fixedCampusWheel .fixed-wheel-stop:nth-child(6) {left:50%;top:90%}
-#fixedCampusWheel .fixed-wheel-stop:nth-child(7) {left:22%;top:78%}
-#fixedCampusWheel .fixed-wheel-stop:nth-child(8) {left:10%;top:50%}
-#fixedCampusWheel .fixed-wheel-stop:nth-child(9) {left:22%;top:22%}
-#fixedCampusWheel .fixed-wheel-list {flex:1 1 220px; max-width:520px;}
-#fixedCampusWheel .fixed-wheel-list h3 {font-size:15px;font-weight:700;}
-#fixedCampusWheel .fixed-wheel-list p {font-size:12px;margin:3px 0 8px;}
-#fixedCampusWheel .fixed-wheel-names {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px;}
-#fixedCampusWheel .fixed-wheel-names button {background:white;border:1px solid #adc3d6;color:#173653;border-radius:8px;padding:6px;font-size:12px;text-align:left;min-height:32px;}
-#fixedCampusWheel button:hover, #fixedCampusWheel button:focus-visible {outline:2px solid #b48731;outline-offset:2px;}
-#trustCampusStoriesGrid .campus-wheel-controls {display:none !important;}
-@media(max-width:480px) {#fixedCampusWheel .fixed-wheel-list {flex-basis:100%;}}
+#trustCampusStoriesGrid .campus-wheel-controls {display:flex !important; flex-wrap:wrap; align-items:center; gap:14px; padding:10px 0;}
+#trustCampusStoriesGrid .campus-wheel-ring {position:relative; width:144px; height:144px; flex:0 0 144px; margin:0; border-radius:50%; background:repeating-conic-gradient(#dbe8f3 0deg 44deg,#b6cce0 44deg 45deg); border:1px solid #aac1d6;}
+#trustCampusStoriesGrid #campusGalleryDots {position:absolute; inset:0; transform:none !important; z-index:2;}
+#trustCampusStoriesGrid .campus-wheel-stop {position:absolute; width:25px; height:25px; padding:0; transform:translate(-50%,-50%) !important; border:2px solid white; border-radius:50%; overflow:hidden; background:#173653; color:white;}
+#trustCampusStoriesGrid .campus-wheel-stop[aria-pressed="true"] {border-color:#e9ba62; box-shadow:0 0 0 2px #173653;}
+#trustCampusStoriesGrid .campus-wheel-ring > .absolute {width:52px; height:52px; font-size:9px;}
+#campusGalleryLabels {display:grid !important; grid-template-columns:repeat(2,minmax(0,1fr)); gap:5px; max-height:none !important; overflow:visible !important;}
+#campusGalleryLabels .campus-wheel-label {min-height:32px; padding:4px 6px; font-size:12px; white-space:normal;}
+@media(max-width:480px) {#trustCampusStoriesGrid .campus-wheel-controls {justify-content:center;} #trustCampusStoriesGrid .campus-wheel-controls > .min-w-0 {flex-basis:100%;}}
 </style>
 </head>
 <body class="bg-slate-50 text-slate-900 font-sans antialiased">
@@ -762,9 +750,6 @@ document.addEventListener('click', function(event) {
                     <div><p class="text-[10px] font-extrabold uppercase tracking-[.18em] text-rose-700">Ilahia in the news</p><h2 id="trustCampusStoriesTitle" class="mt-1 text-xl font-extrabold text-slate-900 sm:text-2xl">Campus life &amp; achievements</h2><p class="mt-1 text-xs text-slate-600">Explore campus views, student stories and milestones across Ilahia.</p></div>
                     <a href="#trustInstitutes" class="rounded-lg bg-blue-50 px-3 py-2 text-xs font-bold text-blue-900">Explore institutes →</a>
                 </div>
-                <div id="fixedCampusWheel" class="fixed-campus-wheel">
-<div class="fixed-wheel-disc"><div class="fixed-wheel-center">Ilahia<br>Campuses</div><button type="button" class="fixed-wheel-stop" data-campus="icet" style="--stop:0" aria-label="ICET"><span>1</span><strong>ICET</strong></button><button type="button" class="fixed-wheel-stop" data-campus="arts" style="--stop:1" aria-label="Arts & Science"><span>2</span><strong>Arts &amp; Science</strong></button><button type="button" class="fixed-wheel-stop" data-campus="poly" style="--stop:2" aria-label="Polytechnic"><span>3</span><strong>Polytechnic</strong></button><button type="button" class="fixed-wheel-stop" data-campus="school" style="--stop:3" aria-label="Public School"><span>4</span><strong>Public School</strong></button><button type="button" class="fixed-wheel-stop" data-campus="iti" style="--stop:4" aria-label="Private ITI"><span>5</span><strong>Private ITI</strong></button><button type="button" class="fixed-wheel-stop" data-campus="law" style="--stop:5" aria-label="Law College"><span>6</span><strong>Law College</strong></button><button type="button" class="fixed-wheel-stop" data-campus="pharmacy" style="--stop:6" aria-label="Pharmacy"><span>7</span><strong>Pharmacy</strong></button><button type="button" class="fixed-wheel-stop" data-campus="kmlps" style="--stop:7" aria-label="KMLP School"><span>8</span><strong>KMLP School</strong></button></div>
-<div class="fixed-wheel-list"><h3>Explore all 8 institutes</h3><p>Select any institute to open its page.</p><div class="fixed-wheel-names"><button type="button" data-campus="icet">ICET</button><button type="button" data-campus="arts">Arts &amp; Science</button><button type="button" data-campus="poly">Polytechnic</button><button type="button" data-campus="school">Public School</button><button type="button" data-campus="iti">Private ITI</button><button type="button" data-campus="law">Law College</button><button type="button" data-campus="pharmacy">Pharmacy</button><button type="button" data-campus="kmlps">KMLP School</button></div></div></div>
                 <div id="trustCampusStoriesGrid" class="p-4 sm:p-6"><p class="text-xs text-slate-600">Loading campus gallery…</p></div>
                 <div class="mx-4 mb-4 rounded-xl border border-blue-100 bg-blue-50 p-4 sm:mx-6">
                     <h3 class="font-bold text-blue-950">Campus photo survey</h3>
