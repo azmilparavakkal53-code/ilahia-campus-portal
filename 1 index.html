@@ -529,6 +529,12 @@
   }
 </style>
 <style>#trustCampusStories, #trustCampusStories #trustCampusStoriesGrid { opacity:1 !important; transform:none !important; visibility:visible !important; }</style>
+<style>
+#trustCampusStoriesGrid #campusGalleryDots .campus-wheel-stop { width:32px; height:32px; padding:0; overflow:hidden; border:2px solid #fff; background:#dce8f4; box-shadow:0 2px 5px #153a5d30; }
+#trustCampusStoriesGrid #campusGalleryDots .campus-wheel-stop[aria-pressed="true"] { border-color:#e9ba62; box-shadow:0 0 0 2px #173b65; }
+#trustCampusStoriesGrid #campusGalleryDots { transform:none; }
+@media(max-width:767px) { #trustCampusStoriesGrid #campusGalleryDots .campus-wheel-stop { width:26px; height:26px; } }
+</style>
 </head>
 <body class="bg-slate-50 text-slate-900 font-sans antialiased">
     <div id="ilahiaLaunchSplash" role="status" aria-label="Ilahia Ecosystem loading">
