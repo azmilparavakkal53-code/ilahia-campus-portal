@@ -1076,6 +1076,7 @@
                 <h2 class="text-2xl sm:text-3xl font-bold text-slate-900 mt-2">Campus Navigation & Site Plans</h2>
                 <p class="text-sm text-slate-600 mt-2 max-w-3xl">Choose a campus for its map and directions. The diagrams are illustrative visitor guides, not surveyed or official architectural plans; confirm building locations with the institution.</p>
             </div>
+            <div class="mb-3 flex flex-wrap items-center gap-3"><button type="button" onclick="showAllCampusPins()" class="rounded-lg bg-blue-700 px-4 py-2 text-xs font-bold text-white">Show all institute pins</button><span class="text-xs text-slate-600">Some institutes share an approximate area pin. Select a pin to see the list.</span></div>
             <div id="campusDirectory" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 mb-8"></div>
             <div class="mb-6 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
                 <div class="flex flex-col gap-4 border-b border-slate-200 p-5 sm:flex-row sm:items-center sm:justify-between">
@@ -6635,6 +6636,14 @@ async function requestMentorAppointment(event) {
             } else switchCollegePage(key);
         }
  
+        function showAllCampusPins() {
+            if (!campusLeafletMap || !window.L) return;
+            const points = Object.values(campusNavigationData).map(entry => entry.coordinates);
+            campusLeafletMap.invalidateSize();
+            campusLeafletMap.fitBounds(L.latLngBounds(points), { padding: [35, 35], maxZoom: 16 });
+            document.getElementById('campusMapFrame')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        }
+
         function renderCampusNavigation() {
             const directory = document.getElementById('campusDirectory');
             const mapContainer = document.getElementById('campusMapFrame');
@@ -6719,7 +6728,26 @@ async function requestMentorAppointment(event) {
             if (campusDepartmentLabels) campusDepartmentLabels.clearLayers();
             campusBuildingsLayer.clearLayers();
             const markerLabel = campus.approximate ? `${institution.shortName} — approximate area pin` : institution.shortName;
-            L.marker([lat, lon]).bindPopup(`<strong>${escapeHTML(markerLabel)}</strong><br>${escapeHTML(campus.mapQuery)}`).addTo(campusMapMarkers);
+            const pinGroups = new Map();
+            Object.entries(campusNavigationData).forEach(([key, entry]) => {
+                if (!collegeDatabase[key]) return;
+                const groupKey = entry.coordinates.join(',');
+                if (!pinGroups.has(groupKey)) pinGroups.set(groupKey, []);
+                pinGroups.get(groupKey).push(key);
+            });
+            pinGroups.forEach(keys => {
+                const point = campusNavigationData[keys[0]].coordinates;
+                const popup = document.createElement('div');
+                keys.forEach(key => {
+                    const button = document.createElement('button');
+                    button.type = 'button';
+                    button.className = 'block w-full text-left font-semibold text-blue-700 underline py-1';
+                    button.textContent = collegeDatabase[key].shortName + (campusNavigationData[key].approximate ? ' (approximate)' : '');
+                    button.addEventListener('click', () => selectCampusMap(key));
+                    popup.appendChild(button);
+                });
+                L.marker(point).bindPopup(popup).addTo(campusMapMarkers);
+            });
             setTimeout(() => campusLeafletMap && campusLeafletMap.invalidateSize(), 100);
             if (dataStatus) dataStatus.textContent = campus.approximate
                 ? 'Showing an approximate Pezhakkappilly area pin; confirm the exact ITI entrance in Google Maps.'
