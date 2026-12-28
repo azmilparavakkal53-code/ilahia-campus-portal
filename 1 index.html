@@ -554,6 +554,28 @@
  #campusGalleryLabels .campus-wheel-label { font-size:12px; }
 }
 </style>
+<style id="fixed-campus-wheel-style">
+#fixedCampusWheel { display:flex !important; visibility:visible !important; opacity:1 !important; align-items:center; justify-content:center; flex-wrap:wrap; gap:24px; padding:20px 12px; color:#173653; background:#f0f5fa; }
+#fixedCampusWheel .fixed-wheel-disc { position:relative; width:240px; height:240px; flex:0 0 240px; border-radius:50%; border:2px solid #b9cfe1; background:repeating-conic-gradient(#dbe8f3 0deg 44deg,#b6cce0 44deg 45deg); }
+#fixedCampusWheel .fixed-wheel-center { position:absolute; inset:76px; border-radius:50%; background:#173653; color:white; display:grid; place-content:center; text-align:center; font-weight:700; font-size:12px; }
+#fixedCampusWheel .fixed-wheel-stop { position:absolute; left:calc(50% + 86px * cos(calc(var(--stop) * 45deg - 90deg))); top:calc(50% + 86px * sin(calc(var(--stop) * 45deg - 90deg))); transform:translate(-50%,-50%); width:42px; height:42px; border:2px solid white; border-radius:50%; background:#173653; color:white; display:grid; place-items:center; cursor:pointer; }
+#fixedCampusWheel .fixed-wheel-stop strong { display:none; }
+#fixedCampusWheel .fixed-wheel-list { flex:1 1 260px; max-width:650px; }
+#fixedCampusWheel .fixed-wheel-list h3 { font-weight:700; font-size:20px; }
+#fixedCampusWheel .fixed-wheel-list p { font-size:14px; margin:5px 0 12px; }
+#fixedCampusWheel .fixed-wheel-names { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; }
+#fixedCampusWheel .fixed-wheel-names button { background:white; border:1px solid #adc3d6; color:#173653; border-radius:10px; padding:10px; font-weight:600; min-height:44px; text-align:left; }
+#fixedCampusWheel button:hover, #fixedCampusWheel button:focus-visible { outline:2px solid #b48731; outline-offset:2px; }
+#trustCampusStoriesGrid .campus-wheel-controls { display:none !important; }
+@media(max-width:540px) { #fixedCampusWheel { gap:12px; } #fixedCampusWheel .fixed-wheel-list { flex-basis:100%; } }
+</style>
+<script>
+document.addEventListener('click', function(event) {
+ const button=event.target.closest && event.target.closest('#fixedCampusWheel button[data-campus]');
+ if (!button) return;
+ if (typeof navigateCollegePage === 'function') navigateCollegePage(button.dataset.campus);
+});
+</script>
 </head>
 <body class="bg-slate-50 text-slate-900 font-sans antialiased">
     <div id="ilahiaLaunchSplash" role="status" aria-label="Ilahia Ecosystem loading">
@@ -730,6 +752,9 @@
                     <div><p class="text-[10px] font-extrabold uppercase tracking-[.18em] text-rose-700">Ilahia in the news</p><h2 id="trustCampusStoriesTitle" class="mt-1 text-xl font-extrabold text-slate-900 sm:text-2xl">Campus life &amp; achievements</h2><p class="mt-1 text-xs text-slate-600">Explore campus views, student stories and milestones across Ilahia.</p></div>
                     <a href="#trustInstitutes" class="rounded-lg bg-blue-50 px-3 py-2 text-xs font-bold text-blue-900">Explore institutes →</a>
                 </div>
+                <div id="fixedCampusWheel" class="fixed-campus-wheel">
+<div class="fixed-wheel-disc"><div class="fixed-wheel-center">Ilahia<br>Campuses</div><button type="button" class="fixed-wheel-stop" data-campus="icet" style="--stop:0" aria-label="ICET"><span>1</span><strong>ICET</strong></button><button type="button" class="fixed-wheel-stop" data-campus="arts" style="--stop:1" aria-label="Arts & Science"><span>2</span><strong>Arts &amp; Science</strong></button><button type="button" class="fixed-wheel-stop" data-campus="poly" style="--stop:2" aria-label="Polytechnic"><span>3</span><strong>Polytechnic</strong></button><button type="button" class="fixed-wheel-stop" data-campus="school" style="--stop:3" aria-label="Public School"><span>4</span><strong>Public School</strong></button><button type="button" class="fixed-wheel-stop" data-campus="iti" style="--stop:4" aria-label="Private ITI"><span>5</span><strong>Private ITI</strong></button><button type="button" class="fixed-wheel-stop" data-campus="law" style="--stop:5" aria-label="Law College"><span>6</span><strong>Law College</strong></button><button type="button" class="fixed-wheel-stop" data-campus="pharmacy" style="--stop:6" aria-label="Pharmacy"><span>7</span><strong>Pharmacy</strong></button><button type="button" class="fixed-wheel-stop" data-campus="kmlps" style="--stop:7" aria-label="KMLP School"><span>8</span><strong>KMLP School</strong></button></div>
+<div class="fixed-wheel-list"><h3>Explore all 8 institutes</h3><p>Select any institute to open its page.</p><div class="fixed-wheel-names"><button type="button" data-campus="icet">ICET</button><button type="button" data-campus="arts">Arts &amp; Science</button><button type="button" data-campus="poly">Polytechnic</button><button type="button" data-campus="school">Public School</button><button type="button" data-campus="iti">Private ITI</button><button type="button" data-campus="law">Law College</button><button type="button" data-campus="pharmacy">Pharmacy</button><button type="button" data-campus="kmlps">KMLP School</button></div></div></div>
                 <div id="trustCampusStoriesGrid" class="p-4 sm:p-6"><p class="text-xs text-slate-600">Loading campus gallery…</p></div>
                 <div class="mx-4 mb-4 rounded-xl border border-blue-100 bg-blue-50 p-4 sm:mx-6">
                     <h3 class="font-bold text-blue-950">Campus photo survey</h3>
