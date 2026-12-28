@@ -535,6 +535,25 @@
 #trustCampusStoriesGrid #campusGalleryDots { transform:none; }
 @media(max-width:767px) { #trustCampusStoriesGrid #campusGalleryDots .campus-wheel-stop { width:26px; height:26px; } }
 </style>
+<style id="campus-wheel-layout">
+#trustCampusStories, #trustCampusStoriesGrid, #trustCampusStoriesGrid > *, #trustCampusStoriesGrid .campus-wheel-controls, #campusGalleryLabels, #campusGalleryLabels button {
+ opacity:1 !important; visibility:visible !important;
+}
+#trustCampusStoriesGrid > * { transform:none !important; }
+#trustCampusStoriesGrid .campus-wheel-controls { display:flex; flex-wrap:wrap; align-items:center; gap:16px; }
+#trustCampusStoriesGrid .campus-wheel-ring { position:relative; width:208px; height:208px; flex:0 0 208px; }
+#trustCampusStoriesGrid #campusGalleryDots { position:absolute; inset:0; transform:none !important; }
+#trustCampusStoriesGrid .campus-wheel-stop { position:absolute; width:32px; height:32px; padding:0; overflow:hidden; transform:translate(-50%,-50%); border:2px solid white; border-radius:50%; background:#dce8f4; }
+#campusGalleryLabels { display:grid !important; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; max-height:none !important; overflow:visible !important; }
+#campusGalleryLabels .campus-wheel-label { display:flex; align-items:center; min-height:44px; min-width:0; white-space:normal; text-align:left; overflow-wrap:anywhere; }
+@media(min-width:900px) { #campusGalleryLabels { grid-template-columns:repeat(4,minmax(0,1fr)); } }
+@media(max-width:767px) {
+ #trustCampusStoriesGrid .campus-wheel-controls { flex-direction:column; align-items:stretch; }
+ #trustCampusStoriesGrid .campus-wheel-ring { width:180px; height:180px; flex:0 0 180px; margin:0 auto; }
+ #trustCampusStoriesGrid .campus-wheel-stop { width:26px; height:26px; }
+ #campusGalleryLabels .campus-wheel-label { font-size:12px; }
+}
+</style>
 </head>
 <body class="bg-slate-50 text-slate-900 font-sans antialiased">
     <div id="ilahiaLaunchSplash" role="status" aria-label="Ilahia Ecosystem loading">
@@ -9306,7 +9325,7 @@ async function requestMentorAppointment(event) {
             if (reducedMotion || !canObserve) return;
 
             const revealSelector = '#trustMissionVision,#trustInstitutes,#trustValues,#leadership,#details,#overview,#campus-navigation,#departmentProfilePage,#trustLeadershipPanel';
-            const cardSelector = '#trustCampusStoriesGrid > *,#trustInstitutes button.group,#offeringsGrid > *,#leadershipGrid > *,#departmentDirectoryGrid > *,#departmentFacultyGrid > article,#departmentProgramList > article,#campusEventInboxList > article,#trustLeadershipPanel article';
+            const cardSelector = '#trustInstitutes button.group,#offeringsGrid > *,#leadershipGrid > *,#departmentDirectoryGrid > *,#departmentFacultyGrid > article,#departmentProgramList > article,#campusEventInboxList > article,#trustLeadershipPanel article';
             const observed = new WeakSet();
             const revealObserver = new IntersectionObserver(entries => {
                 entries.forEach(entry => {
