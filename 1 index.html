@@ -528,6 +528,7 @@
     *,*::before,*::after { scroll-behavior:auto !important; animation-duration:.01ms !important; animation-iteration-count:1 !important; transition-duration:.01ms !important; }
   }
 </style>
+<style>#trustCampusStories, #trustCampusStories #trustCampusStoriesGrid { opacity:1 !important; transform:none !important; visibility:visible !important; }</style>
 </head>
 <body class="bg-slate-50 text-slate-900 font-sans antialiased">
     <div id="ilahiaLaunchSplash" role="status" aria-label="Ilahia Ecosystem loading">
@@ -9298,7 +9299,7 @@ async function requestMentorAppointment(event) {
             counters.forEach(element => { element.textContent = reducedMotion || !canObserve ? String(Number(element.dataset.target)) : '0'; });
             if (reducedMotion || !canObserve) return;
 
-            const revealSelector = '#trustCampusStories,#trustMissionVision,#trustInstitutes,#trustValues,#leadership,#details,#overview,#campus-navigation,#departmentProfilePage,#trustLeadershipPanel';
+            const revealSelector = '#trustMissionVision,#trustInstitutes,#trustValues,#leadership,#details,#overview,#campus-navigation,#departmentProfilePage,#trustLeadershipPanel';
             const cardSelector = '#trustCampusStoriesGrid > *,#trustInstitutes button.group,#offeringsGrid > *,#leadershipGrid > *,#departmentDirectoryGrid > *,#departmentFacultyGrid > article,#departmentProgramList > article,#campusEventInboxList > article,#trustLeadershipPanel article';
             const observed = new WeakSet();
             const revealObserver = new IntersectionObserver(entries => {
@@ -9310,7 +9311,7 @@ async function requestMentorAppointment(event) {
             }, { threshold: 0.12, rootMargin: '0px 0px -28px 0px' });
             const prepare = (element, index) => {
                 if (!(element instanceof Element) || observed.has(element)) return;
-                const reveal = element.matches(revealSelector);
+                const reveal = Boolean(revealSelector) && element.matches(revealSelector);
                 const card = element.matches(cardSelector);
                 if (!reveal && !card) return;
                 observed.add(element);
@@ -9322,7 +9323,7 @@ async function requestMentorAppointment(event) {
             };
             const scan = root => {
                 if (!(root instanceof Element || root instanceof Document)) return;
-                const selectors = `${revealSelector},${cardSelector}`;
+                const selectors = [revealSelector, cardSelector].filter(Boolean).join(',');
                 if (root instanceof Element) prepare(root, 0);
                 root.querySelectorAll(selectors).forEach((element, index) => prepare(element, index));
             };
