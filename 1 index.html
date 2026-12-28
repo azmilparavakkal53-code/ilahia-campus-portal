@@ -564,15 +564,23 @@ document.addEventListener('click', function(event) {
 </script>
 
 <style id="compact-campus-wheel">
-#trustCampusStoriesGrid .campus-wheel-controls {display:flex !important; flex-wrap:wrap; align-items:center; gap:14px; padding:10px 0;}
-#trustCampusStoriesGrid .campus-wheel-ring {position:relative; width:144px; height:144px; flex:0 0 144px; margin:0; border-radius:50%; background:repeating-conic-gradient(#dbe8f3 0deg 44deg,#b6cce0 44deg 45deg); border:1px solid #aac1d6;}
+#trustCampusStoriesGrid .campus-wheel-controls {display:flex !important; flex-wrap:wrap; align-items:center; gap:16px; padding:14px; margin-top:12px; border:1px solid #d1e0ed; border-radius:16px; background:linear-gradient(135deg,#f4f8fc,#e5eff7);}
+#trustCampusStoriesGrid .campus-wheel-ring {position:relative; width:144px; height:144px; flex:0 0 144px; margin:0; border-radius:50%; background:repeating-conic-gradient(#dbe8f3 0deg 44deg,#b6cce0 44deg 45deg); border:1px solid #aac1d6; box-shadow:inset 0 0 0 5px #f4f8fc,0 5px 14px #17365325;}
 #trustCampusStoriesGrid #campusGalleryDots {position:absolute; inset:0; transform:none !important; z-index:2;}
-#trustCampusStoriesGrid .campus-wheel-stop {position:absolute; width:25px; height:25px; padding:0; transform:translate(-50%,-50%) !important; border:2px solid white; border-radius:50%; overflow:hidden; background:#173653; color:white;}
-#trustCampusStoriesGrid .campus-wheel-stop[aria-pressed="true"] {border-color:#e9ba62; box-shadow:0 0 0 2px #173653;}
+#trustCampusStoriesGrid .campus-wheel-stop {position:absolute; width:27px; height:27px; padding:0; transform:translate(-50%,-50%) !important; border:2px solid white; border-radius:50%; overflow:hidden; background:#173653; color:white; box-shadow:0 2px 5px #17365335;}
+#trustCampusStoriesGrid .campus-wheel-stop img {width:100%;height:100%;object-fit:cover;}
+#trustCampusStoriesGrid .campus-wheel-stop[aria-pressed="true"] {border-color:#e9ba62; box-shadow:0 0 0 2px #173653,0 3px 9px #17365355; z-index:4;}
 #trustCampusStoriesGrid .campus-wheel-ring > .absolute {width:52px; height:52px; font-size:9px;}
 #campusGalleryLabels {display:grid !important; grid-template-columns:repeat(2,minmax(0,1fr)); gap:5px; max-height:none !important; overflow:visible !important;}
-#campusGalleryLabels .campus-wheel-label {min-height:32px; padding:4px 6px; font-size:12px; white-space:normal;}
-@media(max-width:480px) {#trustCampusStoriesGrid .campus-wheel-controls {justify-content:center;} #trustCampusStoriesGrid .campus-wheel-controls > .min-w-0 {flex-basis:100%;}}
+#campusGalleryLabels .campus-wheel-label {min-height:36px; padding:5px 7px; font-size:12px; white-space:normal; border-radius:9px; border:1px solid #cad9e7; background:white; color:#173653;}
+#campusGalleryLabels .campus-wheel-label[aria-pressed="true"] {background:#173653; color:white; border-color:#b98d3c; box-shadow:inset 3px 0 #e9ba62;}
+#trustCampusStoriesGrid button:focus-visible {outline:2px solid #b48731;outline-offset:2px;}
+@media(prefers-reduced-motion:no-preference) {
+ #trustCampusStoriesGrid #campusGalleryPointer {transition:transform .5s cubic-bezier(.2,.75,.25,1) !important;}
+ #campusGalleryLabels .campus-wheel-label, #trustCampusStoriesGrid .campus-wheel-stop {transition:background-color .2s ease,box-shadow .2s ease,border-color .2s ease;}
+ #campusGalleryImage {transition:opacity .22s ease !important; transform:none !important;}
+}
+@media(max-width:480px) {#trustCampusStoriesGrid .campus-wheel-controls {justify-content:center;padding:10px;} #trustCampusStoriesGrid .campus-wheel-controls > .min-w-0 {flex-basis:100%;}}
 </style>
 </head>
 <body class="bg-slate-50 text-slate-900 font-sans antialiased">
@@ -8978,18 +8986,31 @@ async function requestMentorAppointment(event) {
             const image = document.getElementById('campusGalleryImage');
             const dots = document.getElementById('campusGalleryDots');
             let paused = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+            let wheelAngle = 0;
+            let requestedImage = '';
             const pause = document.getElementById('campusGalleryPause');
             function show(index) {
                 campusGalleryIndex = (index + slides.length) % slides.length;
                 const slide = slides[campusGalleryIndex];
-                image.style.visibility = 'visible'; image.alt = slide.title;
-                image.onerror = () => { image.alt = 'Photo unavailable'; image.style.visibility = 'hidden'; };
-                image.onload = () => { image.style.visibility = 'visible'; };
-                if (slide.image) { image.src = slide.image; image.style.visibility = 'visible'; }
-                else { image.removeAttribute('src'); image.style.visibility = 'hidden'; }
+                image.alt = slide.title;
+                const fallbackLabel = document.getElementById('campusGalleryPlaceholder');
+                if (fallbackLabel) fallbackLabel.textContent = slide.title + ' - campus photo';
+                if (requestedImage !== slide.image) {
+                    requestedImage = slide.image;
+                    const source = slide.image;
+                    image.style.opacity = '0';
+                    image.onload = () => { if (requestedImage === source) { image.style.visibility = 'visible'; image.style.opacity = '1'; } };
+                    image.onerror = () => { if (requestedImage === source) { image.style.visibility = 'hidden'; image.style.opacity = '1'; const fallback = document.getElementById('campusGalleryPlaceholder'); if (fallback) { fallback.hidden = false; fallback.style.display = 'flex'; } } };
+                    if (source) { image.style.visibility = 'visible'; image.src = source; }
+                    else { image.removeAttribute('src'); image.style.visibility = 'hidden'; image.style.opacity = '1'; }
+                }
                 const placeholder = document.getElementById('campusGalleryPlaceholder');
                 if (placeholder) { placeholder.hidden = Boolean(slide.image); placeholder.style.display = slide.image ? 'none' : 'flex'; }
-                document.getElementById('campusGalleryPointer').style.transform = 'rotate(' + (campusGalleryIndex * 360 / slides.length) + 'deg)';
+                const step = 360 / slides.length;
+                const target = campusGalleryIndex * step;
+                const delta = ((target - wheelAngle % 360 + 540) % 360) - 180;
+                wheelAngle += delta;
+                document.getElementById('campusGalleryPointer').style.transform = 'rotate(' + wheelAngle + 'deg)';
                 [...document.getElementById('campusGalleryLabels').children].forEach((label, i) => label.setAttribute('aria-pressed', String(i === campusGalleryIndex)));
                 document.getElementById('campusGalleryKind').textContent = slide.kind;
                 document.getElementById('campusGalleryTitle').textContent = slide.title;
@@ -9011,13 +9032,13 @@ async function requestMentorAppointment(event) {
                     const thumb = document.createElement('img'); thumb.src = slide.image; thumb.alt = ''; thumb.loading = 'lazy'; thumb.onerror = () => { button.textContent = String(index + 1); }; button.appendChild(thumb);
                 } else button.textContent = String(index + 1);
                 button.title = slide.title; button.setAttribute('aria-label', slide.title);
-                button.onclick = () => show(index); dots.appendChild(button);
+                button.onclick = () => { paused = true; schedule(); show(index); }; dots.appendChild(button);
                 const label = document.createElement('button'); label.type = 'button';
                 const mini = document.createElement('span'); mini.className = 'campus-mini-dot'; mini.textContent = String(index + 1);
                 const name = document.createElement('span'); name.textContent = collegeDatabase[slide.key]?.shortName || slide.title;
                 label.append(mini, name);
                 label.className = 'campus-wheel-label rounded-lg bg-blue-50 px-2 py-1 text-left text-xs font-semibold text-blue-900';
-                label.setAttribute('aria-label', slide.title); label.onclick = () => show(index); document.getElementById('campusGalleryLabels').appendChild(label);
+                label.setAttribute('aria-label', slide.title); label.onclick = () => { paused = true; schedule(); show(index); }; document.getElementById('campusGalleryLabels').appendChild(label);
             });
             function schedule() {
                 clearInterval(campusGalleryTimer);
@@ -9026,8 +9047,8 @@ async function requestMentorAppointment(event) {
                     if (!document.hidden && grid.isConnected && grid.getBoundingClientRect().bottom > 0 && grid.getBoundingClientRect().top < innerHeight) show(campusGalleryIndex + 1);
                 }, 6000);
             }
-            document.getElementById('campusGalleryPrev').onclick = () => show(campusGalleryIndex - 1);
-            document.getElementById('campusGalleryNext').onclick = () => show(campusGalleryIndex + 1);
+            document.getElementById('campusGalleryPrev').onclick = () => { paused = true; schedule(); show(campusGalleryIndex - 1); };
+            document.getElementById('campusGalleryNext').onclick = () => { paused = true; schedule(); show(campusGalleryIndex + 1); };
             pause.onclick = () => { paused = !paused; schedule(); };
             const stories = document.getElementById('campusGalleryStories');
             (Array.isArray(items) ? items : []).forEach(item => {
