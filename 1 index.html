@@ -9047,7 +9047,7 @@ async function requestMentorAppointment(event) {
                 pause.textContent = paused ? 'Play' : 'Pause';
                 if (!paused && slides.length > 1) campusGalleryTimer = setInterval(() => {
                     if (!document.hidden && grid.isConnected && grid.getBoundingClientRect().bottom > 0 && grid.getBoundingClientRect().top < innerHeight) show(campusGalleryIndex + 1);
-                }, 6000);
+                }, 4000);
             }
             document.getElementById('campusGalleryPrev').onclick = () => { paused = true; schedule(); show(campusGalleryIndex - 1); };
             document.getElementById('campusGalleryNext').onclick = () => { paused = true; schedule(); show(campusGalleryIndex + 1); };
