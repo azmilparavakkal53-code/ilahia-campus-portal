@@ -6629,7 +6629,10 @@ async function requestMentorAppointment(event) {
 
         async function navigateCollegePage(key) {
             if (!collegeDatabase[key]) return;
-            switchCollegePage(key);
+            if (document.startViewTransition && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+                const transition = document.startViewTransition(() => switchCollegePage(key));
+                await transition.finished.catch(() => {});
+            } else switchCollegePage(key);
         }
  
         function renderCampusNavigation() {
@@ -20889,5 +20892,50 @@ body {background:var(--il-paper);color:var(--il-ink)}
  #homeQuickLinks > *:hover i {transform:rotate(-8deg) scale(1.08);transition:transform .2s ease;}
 }
 </style>
+<style id="cinematic-motion">
+@media (prefers-reduced-motion:no-preference) {
+ #ilahiaLaunchSplash h1 {animation:goldReveal .75s ease-out both;}
+ #ilahiaLaunchSplash p {animation:captionReveal .7s ease-out both;}
+ #trustCampusStoriesGrid .campus-wheel-ring {perspective:700px;transform-style:preserve-3d;box-shadow:0 10px 26px #10283f25,inset 0 0 16px #d6ae6033;}
+ #trustCampusStoriesGrid .campus-wheel-ring #campusGalleryDots {transform:rotateX(12deg);transform-style:preserve-3d;}
+ #trustCampusStoriesGrid .campus-wheel-stop[aria-pressed="true"] {z-index:4;filter:brightness(1.12);}
+ #trustCampusStoriesGrid .campus-wheel-stop:active {scale:.92;}
+ #trustCampusStoriesGrid .campus-wheel-stop {transition:box-shadow .3s ease,filter .3s ease;}
+ #trustCampusStoriesGrid .campus-wheel-stop[aria-pressed="true"] {filter:brightness(1.12);box-shadow:0 0 0 3px #d7aa50,0 0 18px #d7aa5070;}
+ #campusGalleryPointer {transition:transform .65s cubic-bezier(.2,.8,.2,1)!important;}
+ #campusGalleryImage {transform:scale(1.025);transition:transform .7s ease,opacity .4s ease;}
+ #trustCampusStoriesGrid:hover #campusGalleryImage {transform:scale(1);}
+ #trustWelcome .trust-mascot-character {animation:taraEntrance .8s cubic-bezier(.2,.75,.25,1) both;}
+ #campusPlanGrid > * {animation:mapMarker .5s ease-out both;animation-delay:calc(var(--marker-index,0) * 65ms);}
+ #campusPlanGrid > :nth-child(2) {--marker-index:1}
+ #campusPlanGrid > :nth-child(3) {--marker-index:2}
+ #campusPlanGrid > :nth-child(4) {--marker-index:3}
+ #campusPlanGrid > :nth-child(5) {--marker-index:4}
+ #campusPlanGrid > :nth-child(6) {--marker-index:5}
+ ::view-transition-old(root) {animation:pageOut .22s ease both;}
+ ::view-transition-new(root) {animation:pageIn .38s ease both;}
+ @keyframes goldReveal {from {opacity:0;transform:scale(.88);letter-spacing:.28em} to {opacity:1;transform:scale(1);letter-spacing:.19em}}
+ @keyframes captionReveal {0%,30% {opacity:0;transform:translateY(8px)} 100% {opacity:1;transform:translateY(0)}}
+ @keyframes taraEntrance {from {opacity:0;transform:translateY(12px)} to {opacity:1;transform:translateY(0)}}
+ @keyframes mapMarker {from {opacity:0;transform:translateY(8px) scale(.96)} to {opacity:1;transform:translateY(0) scale(1)}}
+ @keyframes pageOut {to {opacity:0;transform:scale(.99)}}
+ @keyframes pageIn {from {opacity:0;transform:scale(1.01)} to {opacity:1;transform:scale(1)}}
+}
+</style>
+<script>
+(() => {
+ const motion=matchMedia('(prefers-reduced-motion: reduce)');
+ if(motion.matches)return;
+ const hero=document.getElementById('trustWelcome');
+ let ticking=false;
+ function update(){
+  ticking=false;
+  if(!hero||document.hidden)return;
+  const box=hero.getBoundingClientRect();
+  if(box.bottom>0&&box.top<innerHeight)hero.style.backgroundPosition='center '+Math.max(-18,Math.min(18,-box.top*.06))+'px';
+ }
+ window.addEventListener('scroll',()=>{if(!ticking){ticking=true;requestAnimationFrame(update);}},{passive:true});
+})();
+</script>
 </body>
 </html>
