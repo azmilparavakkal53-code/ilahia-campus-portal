@@ -583,6 +583,25 @@ document.addEventListener('click', function(event) {
 }
 @media(max-width:480px) {#trustCampusStoriesGrid .campus-wheel-controls {justify-content:center;padding:10px;} #trustCampusStoriesGrid .campus-wheel-controls > .min-w-0 {flex-basis:100%;}}
 </style>
+<style id="smooth-panel-opening">
+@media (prefers-reduced-motion: no-preference) {
+ #portalModal:not(.hidden) { animation: portalBackdropIn .25s ease-out both; }
+ #portalModal:not(.hidden) > :not(.hidden),
+ #chatWindow:not(.hidden),
+ #studentChatWindow:not(.hidden),
+ #teacherChatWindow:not(.hidden),
+ #skillChatPanel:not(.hidden),
+ #demoStudentChatPanel:not(.hidden) {
+   animation: panelRiseIn .32s cubic-bezier(.18,.8,.24,1) both;
+ }
+ #chatWindow:not(.hidden), #studentChatWindow:not(.hidden), #teacherChatWindow:not(.hidden) { transform-origin: bottom right; }
+ @keyframes portalBackdropIn { from { opacity:0; } to { opacity:1; } }
+ @keyframes panelRiseIn {
+   from { opacity:0; transform:translateY(12px) scale(.975); }
+   to { opacity:1; transform:translateY(0) scale(1); }
+ }
+}
+</style>
 </head>
 <body class="bg-slate-50 text-slate-900 font-sans antialiased">
     <div id="ilahiaLaunchSplash" role="status" aria-label="Ilahia Ecosystem loading">
