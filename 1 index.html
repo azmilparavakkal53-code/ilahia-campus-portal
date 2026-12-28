@@ -576,6 +576,26 @@ document.addEventListener('click', function(event) {
  if (typeof navigateCollegePage === 'function') navigateCollegePage(button.dataset.campus);
 });
 </script>
+<style id="named-campus-wheel">
+#fixedCampusWheel .fixed-wheel-disc { display:grid !important; grid-template-columns:repeat(3,minmax(0,1fr)); grid-template-rows:repeat(3,minmax(0,1fr)); gap:5px; padding:12px; box-sizing:border-box; width:min(100%,360px); height:auto; aspect-ratio:1; flex:0 1 360px; border-radius:50%; }
+#fixedCampusWheel .fixed-wheel-center { position:static; grid-area:2 / 2; display:grid; inset:auto; border-radius:50%; font-size:12px; }
+#fixedCampusWheel .fixed-wheel-stop { position:static !important; transform:none !important; width:auto; height:auto; min-width:0; border-radius:12px; display:flex; flex-direction:column; justify-content:center; align-items:center; padding:4px; font-size:11px; line-height:1.15; }
+#fixedCampusWheel .fixed-wheel-stop strong { display:block; overflow-wrap:anywhere; }
+#fixedCampusWheel .fixed-wheel-stop span { font-size:10px; opacity:.85; }
+#fixedCampusWheel .fixed-wheel-stop:nth-child(2) { grid-area:1 / 2; }
+#fixedCampusWheel .fixed-wheel-stop:nth-child(3) { grid-area:1 / 3; }
+#fixedCampusWheel .fixed-wheel-stop:nth-child(4) { grid-area:2 / 3; }
+#fixedCampusWheel .fixed-wheel-stop:nth-child(5) { grid-area:3 / 3; }
+#fixedCampusWheel .fixed-wheel-stop:nth-child(6) { grid-area:3 / 2; }
+#fixedCampusWheel .fixed-wheel-stop:nth-child(7) { grid-area:3 / 1; }
+#fixedCampusWheel .fixed-wheel-stop:nth-child(8) { grid-area:2 / 1; }
+#fixedCampusWheel .fixed-wheel-stop:nth-child(9) { grid-area:1 / 1; }
+#fixedCampusWheel .fixed-wheel-list { display:none; }
+@media(max-width:400px) {
+ #fixedCampusWheel .fixed-wheel-disc { padding:9px; gap:4px; }
+ #fixedCampusWheel .fixed-wheel-stop { font-size:10px; }
+}
+</style>
 </head>
 <body class="bg-slate-50 text-slate-900 font-sans antialiased">
     <div id="ilahiaLaunchSplash" role="status" aria-label="Ilahia Ecosystem loading">
