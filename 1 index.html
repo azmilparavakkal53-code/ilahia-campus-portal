@@ -20937,5 +20937,26 @@ body {background:var(--il-paper);color:var(--il-ink)}
  window.addEventListener('scroll',()=>{if(!ticking){ticking=true;requestAnimationFrame(update);}},{passive:true});
 })();
 </script>
+<style id="aurora-campus-motion">
+#trustWelcome {isolation:isolate;}
+#trustWelcome::before {
+ content:"";position:absolute;inset:-30%;z-index:-1;pointer-events:none;
+ background:radial-gradient(ellipse at 65% 40%,#45bdb54d,transparent 32%),
+ radial-gradient(ellipse at 80% 65%,#e9bd6026,transparent 28%);
+ opacity:.7;
+}
+@media (prefers-reduced-motion:no-preference) {
+ #trustWelcome::before {animation:auroraDrift 16s ease-in-out infinite alternate;}
+ .institute-card {view-transition-class:campus-card;}
+ ::view-transition-old(root) {animation:campusFadeOut .25s ease both;}
+ ::view-transition-new(root) {animation:campusPortalIn .55s cubic-bezier(.2,.75,.3,1) both;}
+ @keyframes auroraDrift {from {transform:translate(-4%,0) rotate(-4deg)} to {transform:translate(5%,3%) rotate(5deg)}}
+ @keyframes campusFadeOut {to {opacity:0}}
+ @keyframes campusPortalIn {from {opacity:0;clip-path:circle(12% at 75% 35%);transform:scale(1.025)} to {opacity:1;clip-path:circle(150% at 75% 35%);transform:scale(1)}}
+}
+@media (max-width:767px) {
+ #trustWelcome::before {opacity:.5;}
+}
+</style>
 </body>
 </html>
