@@ -1,0 +1,14 @@
+#trustDiscovery {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin:0 0 24px;color:#173653}
+#trustDiscovery .td-section {min-width:0;background:#fff;border:1px solid #d5e2ec;border-radius:18px;padding:20px;box-shadow:0 5px 16px #1736530c}
+#trustDiscovery h2 {font-size:1.25rem;font-weight:750;letter-spacing:-.025em;margin:0 0 5px}
+#trustDiscovery .td-muted {font-size:.875rem;color:#51677b;line-height:1.5;margin:0}
+#trustDiscovery .td-content {margin-top:14px;display:grid;gap:10px}
+#trustDiscovery .td-card {border:1px solid #dbe5ed;background:#f4f8fb;border-radius:12px;padding:12px;overflow:hidden}
+#trustDiscovery .td-card h3 {font-size:1rem;font-weight:700;margin:0 0 4px}
+#trustDiscovery .td-card img {width:100%;max-height:180px;object-fit:cover;border-radius:8px;margin-bottom:8px}
+#trustDiscovery .td-tabs,#trustDiscovery .td-results {display:flex;flex-wrap:wrap;gap:7px}
+#trustDiscovery button {border:1px solid #b7ccdd;background:#f1f6fa;color:#173653;padding:8px 12px;border-radius:10px;font-size:.85rem;font-weight:600;min-height:40px;cursor:pointer}
+#trustDiscovery button[aria-pressed="true"] {background:#173653;color:white;border-color:#c59a46}
+#trustDiscovery button:focus-visible {outline:2px solid #b48731;outline-offset:2px}
+@media (prefers-reduced-motion:no-preference) {#trustDiscovery button {transition:background-color .2s ease,box-shadow .2s ease} #trustDiscovery button:hover {box-shadow:0 4px 12px #17365325}}
+@media (max-width:700px) {#trustDiscovery {grid-template-columns:1fr;gap:10px} #trustDiscovery .td-section {padding:15px}}

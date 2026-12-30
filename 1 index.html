@@ -9210,6 +9210,7 @@ async function requestMentorAppointment(event) {
                 const ids = items.map(item => String(item.id || item.title || '')).filter(Boolean);
                 const previousIds = window.lilyLastNewsIds;
                 window.lilyLatestNews = items;
+                document.dispatchEvent(new CustomEvent('ilahia-public-news-updated', { detail: items }));
                 renderTrustCampusStories(items);
                 if (Array.isArray(previousIds)) {
                     const fresh = items.filter(item => !previousIds.includes(String(item.id || item.title || '')));
@@ -21055,5 +21056,7 @@ body {background:var(--il-paper);color:var(--il-ink)}
  #trustWelcome::before {opacity:.5;}
 }
 </style>
+<link rel="stylesheet" href="/assets/trust-discovery.css">
+<script src="/assets/trust-discovery.js"></script>
 </body>
 </html>
