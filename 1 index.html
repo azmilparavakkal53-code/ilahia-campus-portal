@@ -667,11 +667,13 @@ document.addEventListener('click', function(event) {
         <div id="whatsNewPanel" role="region" aria-label="Recent portal improvements and campus updates" class="whats-new-pop hidden mt-2 overflow-hidden rounded-xl border border-indigo-200 bg-white shadow-lg">
             <div class="grid gap-4 p-4 md:grid-cols-2">
                 <div>
-                    <h2 class="text-[10px] font-extrabold uppercase tracking-[.16em] text-indigo-800">Portal improvements</h2>
+                    <h2 class="text-[10px] font-extrabold uppercase tracking-[.16em] text-indigo-800">Latest portal improvements</h2>
                     <ul class="mt-2 space-y-2 text-xs leading-relaxed text-slate-700">
-                        <li class="flex gap-2"><i class="fa-solid fa-circle-check mt-0.5 text-emerald-600" aria-hidden="true"></i><span>Report a problem submissions are collected in the Admin Dashboard under Complaints → Website bug reports.</span></li>
-                        <li class="flex gap-2"><i class="fa-solid fa-circle-check mt-0.5 text-emerald-600" aria-hidden="true"></i><span>Language switching and small-screen layouts have received recent fixes.</span></li>
-                        <li class="flex gap-2"><i class="fa-solid fa-circle-check mt-0.5 text-emerald-600" aria-hidden="true"></i><span>Published campus notices and events are brought together in the campus news feed.</span></li>
+                        <li>Trust landing page now includes Student Spotlight, Campus Moments and Upcoming Events.</li>
+                        <li>Explore Trust Achievements, interests and the Ilahia history timeline.</li>
+                        <li>The compact campus wheel automatically changes photos every 2.5 seconds.</li>
+                        <li>Portal and Tara chat panels open with a smooth animation.</li>
+                        <li>The stray golden circle was removed from the campus wheel.</li>
                     </ul>
                 </div>
                 <div>
@@ -9065,7 +9067,7 @@ async function requestMentorAppointment(event) {
             const status = document.getElementById('trustCampusStoriesStatus');
             if (status) status.textContent = 'Campus views and published photo stories. Student activities and graduation photos appear when institutes publish them.';
         }
-        const WHATS_NEW_RELEASE = 'portal-updates-2026-12-magnetic';
+        const WHATS_NEW_RELEASE = 'trust-discovery-2026-12';
         function initializeWhatsNewPanel() {
             const panel = document.getElementById('whatsNewPanel');
             const badge = document.getElementById('whatsNewBadge');
@@ -9121,7 +9123,7 @@ async function requestMentorAppointment(event) {
                 const fresh = unseen || localStorage.getItem('ilahiaWhatsNewSeenRelease') !== WHATS_NEW_RELEASE;
                 const panel = document.getElementById('whatsNewPanel');
                 const open = panel && !panel.classList.contains('hidden');
-                document.getElementById('whatsNewSection')?.classList.toggle('hidden', !fresh && !open);
+                document.getElementById('whatsNewSection')?.classList.remove('hidden');
                 document.getElementById('whatsNewBadge')?.classList.toggle('hidden', !fresh);
             } catch (_) {}
         }
