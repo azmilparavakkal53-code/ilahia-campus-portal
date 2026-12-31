@@ -1,0 +1,152 @@
+[
+  {
+    "id": "e9db486b828e4caf0f3da62bb86a277b127dc5d0",
+    "date": "2026-12-31T13:07:10+05:30",
+    "title": "Add approved project showcase and exhibition feedback"
+  },
+  {
+    "id": "fe4bf147c5b4dae7e711e5fb1037f59de58f570e",
+    "date": "2026-12-30T18:32:19+05:30",
+    "title": "Embed Trust discovery panels to avoid asset loading failures"
+  },
+  {
+    "id": "3cadd9da67a3e3bdf98cb314ce198da851127dd9",
+    "date": "2026-12-30T18:30:02+05:30",
+    "title": "Serve Trust discovery scripts and styles on Render"
+  },
+  {
+    "id": "9e12872fbf3e72376e8927feca4adf83d06226ed",
+    "date": "2026-12-30T18:24:16+05:30",
+    "title": "Refresh What’s New and keep update panel accessible"
+  },
+  {
+    "id": "32d00b0d6afc84425681387d9621f9f779786b8c",
+    "date": "2026-12-30T18:20:39+05:30",
+    "title": "Add six campus discovery sections to Trust landing page"
+  },
+  {
+    "id": "36380c89dc9f502c6ade7d873c43b3676ca27b55",
+    "date": "2026-12-30T13:20:17+05:30",
+    "title": "Simplify campus wheel to photo-only selection"
+  },
+  {
+    "id": "0fa40bd9871f1b57faa48004071773b078f39c8b",
+    "date": "2026-12-29T12:50:18+05:30",
+    "title": "Remove stray golden orbit indicator from campus wheel"
+  },
+  {
+    "id": "519b9c40a6e665963467de59e8f5b78e9fac39e2",
+    "date": "2026-12-28T22:50:46+05:30",
+    "title": "Add gentle opening transitions to portal and chat panels"
+  },
+  {
+    "id": "b60a97d6263ae2fae744b26ad170c209e41c8419",
+    "date": "2026-12-28T22:18:16+05:30",
+    "title": "Autoplay campus wheel without play or pause controls"
+  },
+  {
+    "id": "698c10345e0cfe8569d1ae30226c4459d810df24",
+    "date": "2026-12-28T22:15:36+05:30",
+    "title": "Set campus playback to requested 2.5 seconds"
+  },
+  {
+    "id": "74032aa351e32afd980d1fe86e244f1c5658eec9",
+    "date": "2026-12-28T22:15:13+05:30",
+    "title": "Set campus photo playback to two seconds"
+  },
+  {
+    "id": "61be3a421580f7c81b222e0bd22054a71a018050",
+    "date": "2026-12-28T20:51:48+05:30",
+    "title": "Advance campus photos every four seconds in play mode"
+  },
+  {
+    "id": "fda060a11ee6b6b4c8fa4541f1fa304eed3464af",
+    "date": "2026-12-28T20:43:45+05:30",
+    "title": "Stabilize manual campus wheel selection and thumbnail fallback"
+  },
+  {
+    "id": "1980560f707542fd7bfd363f3e985f7fcacc7e65",
+    "date": "2026-12-28T16:58:36+05:30",
+    "title": "Polish compact wheel selection and smooth photo transitions"
+  },
+  {
+    "id": "c1df8dbad28388d28c6e3226a19a22b2b62a205c",
+    "date": "2026-12-28T16:55:15+05:30",
+    "title": "Restore original gallery wheel in compact layout"
+  },
+  {
+    "id": "9cd9c4c33fd4efc07080a15776fc599e4536c93f",
+    "date": "2026-12-28T16:53:00+05:30",
+    "title": "Restore compact circular campus wheel"
+  },
+  {
+    "id": "c5722a4ca30748d0193f5ff1a4c3866a707b7db3",
+    "date": "2026-12-28T16:50:44+05:30",
+    "title": "Label every institute directly on the responsive campus wheel"
+  },
+  {
+    "id": "1766521663d16a16a5e097ca42e4eacbf7a377c1",
+    "date": "2026-12-28T16:49:57+05:30",
+    "title": "Render eight campus wheel selectors directly in HTML"
+  },
+  {
+    "id": "519e11d6b52da816476720442efa3fc823ecec46",
+    "date": "2026-12-28T16:47:51+05:30",
+    "title": "Rebuild responsive campus wheel with eight visible selectors"
+  },
+  {
+    "id": "bfaf59dfba95eb9e2be4b7bb869657bca6d00f74",
+    "date": "2026-12-28T16:26:38+05:30",
+    "title": "Size and position all eight campus wheel stops consistently"
+  },
+  {
+    "id": "0b68fb5563c75d7721fd039a484e8b33f28a2015",
+    "date": "2026-12-28T16:26:18+05:30",
+    "title": "Keep homepage campus wheel visible during scroll"
+  },
+  {
+    "id": "7d39d8cce6e88acf15b7416d308d2adc0ef9c05a",
+    "date": "2026-12-28T16:24:00+05:30",
+    "title": "Keep all eight institutes on the homepage campus wheel"
+  },
+  {
+    "id": "f05670e6ff6c32455ec78d4006e0da087a9426e0",
+    "date": "2026-12-28T16:20:59+05:30",
+    "title": "Show all institute map pins and group shared locations"
+  },
+  {
+    "id": "7c3eb77e5fd93a49214562db79ff15a86060d04c",
+    "date": "2026-12-28T16:17:19+05:30",
+    "title": "Add subtle gold sparkles to magnetic buttons"
+  },
+  {
+    "id": "c5de8950c82eebaea499f6c9ac7b5df1e1b6da51",
+    "date": "2026-12-28T16:15:26+05:30",
+    "title": "Add aurora hero and circular campus transitions"
+  },
+  {
+    "id": "1cad17f664d899fb6c7ec1c121f30ae94a4cd38a",
+    "date": "2026-12-28T15:41:32+05:30",
+    "title": "Add cinematic campus motion and page transitions"
+  },
+  {
+    "id": "64cb808a6b13a2f008a4aacb08496274b701f600",
+    "date": "2026-12-28T13:32:46+05:30",
+    "title": "Add subtle homepage entrance and hover animations"
+  },
+  {
+    "id": "57390ba54d678ffcc29fd74ca0a67a315859508e",
+    "date": "2026-12-25T02:25:31+05:30",
+    "title": "Restore sliding news to original top position"
+  },
+  {
+    "id": "e7a95c10e38c46aa3efeff99994ce4fe2f0ae873",
+    "date": "2026-12-25T02:13:35+05:30",
+    "title": "Place news ticker at bottom and hide acknowledged updates"
+  },
+  {
+    "id": "e1f4e6a3723653511a6a79b5b0926b32a8fec37f",
+    "date": "2026-12-25T02:10:36+05:30",
+    "title": "Fix duplicate news text and mobile ticker motion"
+  }
+]

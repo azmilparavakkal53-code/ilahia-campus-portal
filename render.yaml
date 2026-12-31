@@ -4,7 +4,7 @@ services:
     runtime: node
     plan: free
     rootDir: .
-    buildCommand: node --check server.js
+    buildCommand: node --check server.js && node build-release-notes.js
     startCommand: node server.js
     healthCheckPath: /api/health
     envVars:

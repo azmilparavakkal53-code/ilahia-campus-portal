@@ -668,13 +668,7 @@ document.addEventListener('click', function(event) {
             <div class="grid gap-4 p-4 md:grid-cols-2">
                 <div>
                     <h2 class="text-[10px] font-extrabold uppercase tracking-[.16em] text-indigo-800">Latest portal improvements</h2>
-                    <ul class="mt-2 space-y-2 text-xs leading-relaxed text-slate-700">
-                        <li>Trust landing page now includes Student Spotlight, Campus Moments and Upcoming Events.</li>
-                        <li>Explore Trust Achievements, interests and the Ilahia history timeline.</li>
-                        <li>The compact campus wheel automatically changes photos every 2.5 seconds.</li>
-                        <li>Portal and Tara chat panels open with a smooth animation.</li>
-                        <li>The stray golden circle was removed from the campus wheel.</li>
-                    </ul>
+                    <ul id="whatsNewReleaseList" class="mt-2 space-y-2 text-xs leading-relaxed text-slate-700" aria-live="polite"><li>Loading recent improvements...</li></ul>
                 </div>
                 <div>
                     <h2 class="text-[10px] font-extrabold uppercase tracking-[.16em] text-indigo-800">Latest campus updates</h2>
@@ -9069,7 +9063,38 @@ async function requestMentorAppointment(event) {
             const status = document.getElementById('trustCampusStoriesStatus');
             if (status) status.textContent = 'Campus views and published photo stories. Student activities and graduation photos appear when institutes publish them.';
         }
-        const WHATS_NEW_RELEASE = 'trust-discovery-2026-12';
+        let WHATS_NEW_RELEASE = '';
+        let whatsNewReleaseRequest = null;
+        async function loadWhatsNewReleases() {
+            if (whatsNewReleaseRequest) return whatsNewReleaseRequest;
+            whatsNewReleaseRequest = (async () => {
+                try {
+                    const response = await fetch('/api/public/release-notes', { cache: 'no-store' });
+                    if (!response.ok) throw new Error();
+                    const data = await response.json();
+                    const releases = Array.isArray(data.releases) ? data.releases : [];
+                    if (!releases.length) throw new Error();
+                    WHATS_NEW_RELEASE = String(releases[0].id);
+                    const list = document.getElementById('whatsNewReleaseList');
+                    if (list) {
+                        list.replaceChildren();
+                        releases.slice(0, 30).forEach(release => {
+                            const row = document.createElement('li');
+                            const date = release.date ? new Date(release.date) : null;
+                            const stamp = date && !Number.isNaN(date.getTime()) ? date.toLocaleDateString() + ' - ' : '';
+                            row.textContent = stamp + release.title;
+                            list.append(row);
+                        });
+                    }
+                    if (!document.getElementById('whatsNewPanel')?.classList.contains('hidden')) markWhatsNewSeen();
+                    else refreshWhatsNewVisibility();
+                } catch (_) {
+                    const list = document.getElementById('whatsNewReleaseList');
+                    if (list && !WHATS_NEW_RELEASE) list.textContent = 'Release updates are temporarily unavailable. Please try again shortly.';
+                }
+            })().finally(() => { whatsNewReleaseRequest = null; });
+            return whatsNewReleaseRequest;
+        }
         function initializeWhatsNewPanel() {
             const panel = document.getElementById('whatsNewPanel');
             const badge = document.getElementById('whatsNewBadge');
@@ -9082,6 +9107,9 @@ async function requestMentorAppointment(event) {
                 if (badge) badge.classList.toggle('hidden', !isNew);
             } catch (_) { if (badge) badge.classList.remove('hidden'); }
             refreshWhatsNewVisibility();
+            void loadWhatsNewReleases();
+            setInterval(() => { if (!document.hidden) void loadWhatsNewReleases(); }, 60000);
+            document.addEventListener('visibilitychange', () => { if (!document.hidden) void loadWhatsNewReleases(); });
             if (button && window.matchMedia('(pointer: fine)').matches) {
                 button.addEventListener('pointermove', event => {
                     const bounds = button.getBoundingClientRect();
@@ -9110,7 +9138,7 @@ async function requestMentorAppointment(event) {
 
         function markWhatsNewSeen() {
             try {
-                localStorage.setItem('ilahiaWhatsNewSeenRelease', WHATS_NEW_RELEASE);
+                if (WHATS_NEW_RELEASE) localStorage.setItem('ilahiaWhatsNewSeenRelease', WHATS_NEW_RELEASE);
                 const seenIds = new Set(JSON.parse(localStorage.getItem('ilahiaWhatsNewSeenCampusUpdates') || '[]'));
                 (window.whatsNewCurrentUpdateIds || []).forEach(id => seenIds.add(id));
                 localStorage.setItem('ilahiaWhatsNewSeenCampusUpdates', JSON.stringify([...seenIds].slice(-100)));
@@ -9122,7 +9150,7 @@ async function requestMentorAppointment(event) {
             try {
                 const seen = new Set(JSON.parse(localStorage.getItem('ilahiaWhatsNewSeenCampusUpdates') || '[]'));
                 const unseen = (window.whatsNewCurrentUpdateIds || []).some(id => !seen.has(id));
-                const fresh = unseen || localStorage.getItem('ilahiaWhatsNewSeenRelease') !== WHATS_NEW_RELEASE;
+                const fresh = unseen || Boolean(WHATS_NEW_RELEASE && localStorage.getItem('ilahiaWhatsNewSeenRelease') !== WHATS_NEW_RELEASE);
                 const panel = document.getElementById('whatsNewPanel');
                 const open = panel && !panel.classList.contains('hidden');
                 document.getElementById('whatsNewSection')?.classList.remove('hidden');

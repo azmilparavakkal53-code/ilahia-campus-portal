@@ -5,6 +5,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const crypto = require('node:crypto');
 const zlib = require('node:zlib');
+const { getReleaseNotes } = require('./build-release-notes');
 const { SOURCES: GOVERNMENT_SOURCES, candidates: governmentCandidates } = require('./government-notices');
 
 const ROOT = __dirname;
@@ -1487,6 +1488,9 @@ const server = http.createServer(async (req, res) => {
       } else { sendJson(res, 400, { error: 'Choose publish or dismiss.' }); return; }
       item.reviewedAt = new Date().toISOString();
       writeJsonArray(GOVERNMENT_REVIEW_FILE, review); sendJson(res, 200, { ok: true }); return;
+    }
+    if (req.method === 'GET' && pathname === '/api/public/release-notes') {
+      sendJson(res, 200, { releases: getReleaseNotes() }); return;
     }
     if (req.method === 'GET' && pathname === '/api/public/campus-events') {
       const campusKey = String(url.searchParams.get('campusKey') || '');
