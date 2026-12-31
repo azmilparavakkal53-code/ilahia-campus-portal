@@ -1784,9 +1784,30 @@ const server = http.createServer(async (req, res) => {
         adminMentorshipRequests: session.role === 'admin' ? data.mentorshipRequests.filter(inCampus) : [],
         busRoutes: data.busRoutes.filter(item => inCampus(item) && item.status === 'published'),
         busTracking: data.busTracking.filter(item => inCampus(item) && item.status !== 'archived'),
-        projects: data.projects.filter(item => inCampus(item) && (['admin', 'teacher', 'hod'].includes(session.role) ? item.status !== 'removed' : item.status === 'published' || (item.ownerId === session.userId && ['pending', 'declined'].includes(item.status)))).map(({ ownerId, ...item }) => ({ ...item, ...(['teacher', 'hod', 'admin'].includes(session.role) ? { studentId: ownerId } : { isMine: ownerId === session.userId }) }))
+        projects: data.projects.filter(item => inCampus(item) && (['admin', 'teacher', 'hod'].includes(session.role) ? item.status !== 'removed' : item.status === 'published' || (item.ownerId === session.userId && ['pending', 'declined'].includes(item.status)))).map(({ ownerId, ratings, ...item }) => ({ ...item, ratingCount: (ratings || []).length, ...(['teacher', 'hod', 'admin'].includes(session.role) ? { studentId: ownerId, feedback: (ratings || []).map(({ stars, comment }) => ({ stars, comment })) } : { isMine: ownerId === session.userId }) }))
       });
       return;
+    }
+    if (pathname === '/api/public/featured-projects' && req.method === 'GET') {
+      const projects = readCampusLife().projects.filter(p => p.status === 'published').map(p => ({
+        id: p.id, title: p.title, field: p.field, summary: p.summary, campusKey: p.campusKey,
+        projectUrl: p.projectUrl || '', mediaUrl: p.mediaUrl || '', exhibitionDate: p.exhibitionDate || '',
+        reviewedAt: p.reviewedAt || '', ratingCount: (p.ratings || []).length,
+        rating: (p.ratings || []).length ? Math.round(p.ratings.reduce((n, r) => n + r.stars, 0) / p.ratings.length * 10) / 10 : null
+      }));
+      sendJson(res, 200, { projects }); return;
+    }
+    const projectFeedback = pathname.match(/^\/api\/campus-life\/projects\/([a-f0-9-]+)\/feedback$/i);
+    if (projectFeedback && req.method === 'POST') {
+      const session = getSession(req);
+      if (!session || session.role !== 'student') { sendJson(res, 401, { error: 'Sign in as a student to leave feedback.' }); return; }
+      const body = await readJson(req), stars = Number(body.stars), comment = safeText(body.comment, 400);
+      if (!Number.isInteger(stars) || stars < 1 || stars > 5) { sendJson(res, 400, { error: 'Choose a rating from 1 to 5.' }); return; }
+      const data = readCampusLife(), project = data.projects.find(p => p.id === projectFeedback[1] && p.status === 'published');
+      if (!project) { sendJson(res, 404, { error: 'Published project not found.' }); return; }
+      project.ratings = (project.ratings || []).filter(r => r.userId !== session.userId);
+      project.ratings.push({ userId: session.userId, stars, comment, updatedAt: new Date().toISOString() });
+      writeCampusLife(data); sendJson(res, 200, { ok: true }); return;
     }
     if (pathname === '/api/campus-life/projects' && req.method === 'POST') {
       const session = getSession(req);
@@ -1794,7 +1815,10 @@ const server = http.createServer(async (req, res) => {
       const body = await readJson(req), title = safeText(body.title, 120), field = safeText(body.field, 80), summary = safeText(body.summary, 1200), collaborators = safeText(body.collaborators, 240), projectUrl = String(body.projectUrl || '').trim();
       if (title.length < 5 || field.length < 2 || summary.length < 20) { sendJson(res, 400, { error: 'Enter a project title, study area, and a summary of at least 20 characters.' }); return; }
       if (projectUrl) { try { const parsed = new URL(projectUrl); if (parsed.protocol !== 'https:') throw new Error(); } catch { sendJson(res, 400, { error: 'Project links must be valid HTTPS URLs.' }); return; } }
-      const data = readCampusLife(), item = { id: crypto.randomUUID(), ownerId: session.userId, studentName: safeText(session.displayName, 60) || 'Student', campusKey: session.campusKey, title, field, summary, collaborators, projectUrl, status: 'pending', createdAt: new Date().toISOString() };
+      const mediaUrl = String(body.mediaUrl || '').trim(), exhibitionDate = String(body.exhibitionDate || '').trim();
+      if (mediaUrl) { try { if (new URL(mediaUrl).protocol !== 'https:' || mediaUrl.length > 500) throw new Error(); } catch { sendJson(res, 400, { error: 'Media link must be a valid HTTPS URL.' }); return; } }
+      if (exhibitionDate && !/^\d{4}-\d{2}-\d{2}$/.test(exhibitionDate)) { sendJson(res, 400, { error: 'Choose a valid exhibition date.' }); return; }
+      const data = readCampusLife(), item = { id: crypto.randomUUID(), ownerId: session.userId, studentName: safeText(session.displayName, 60) || 'Student', campusKey: session.campusKey, title, field, summary, collaborators, projectUrl, mediaUrl, exhibitionDate, status: 'pending', createdAt: new Date().toISOString() };
       data.projects.unshift(item); writeCampusLife(data); sendJson(res, 201, { id: item.id, status: item.status }); return;
     }
     const campusProjectAction = pathname.match(/^\/api\/campus-life\/projects\/([a-f0-9-]+)\/action$/i);
