@@ -660,7 +660,7 @@ document.addEventListener('click', function(event) {
         <div id="campusNewsViewport" class="flex-1"><div id="campusNewsTrack" aria-live="polite"><span class="campus-news-item">Loading important campus updates…</span></div></div>
         <button id="campusNewsPause" type="button" onclick="toggleCampusNewsTicker()" class="shrink-0 rounded-md border border-slate-500 px-2.5 py-2 text-[10px] font-semibold text-white hover:bg-slate-800" aria-label="Pause scrolling news">Pause</button>
     </section>
-    <section id="whatsNewSection" class="mx-auto w-full max-w-7xl px-3 pt-2 sm:px-5" aria-label="Recent portal updates">
+    <section id="whatsNewSection" class="hidden mx-auto w-full max-w-7xl px-3 pt-2 sm:px-5" aria-label="Recent portal updates">
         <div class="flex justify-end">
             <button id="whatsNewToggle" type="button" onclick="toggleWhatsNewPanel()" aria-expanded="false" aria-controls="whatsNewPanel" class="whats-new-magnet inline-flex items-center gap-2 rounded-full border border-indigo-200 bg-white px-3 py-2 text-[11px] font-bold text-indigo-900 shadow-sm hover:border-indigo-400 hover:shadow-md focus:outline-none focus:ring-2 focus:ring-indigo-500"><i class="fa-solid fa-sparkles text-indigo-700" aria-hidden="true"></i><span>What’s new</span><span id="whatsNewBadge" class="rounded-full bg-indigo-700 px-1.5 py-0.5 text-[8px] font-extrabold uppercase text-white">New</span></button>
         </div>
@@ -905,7 +905,6 @@ document.addEventListener('click', function(event) {
                     <h1 id="navTitle" class="font-bold text-base sm:text-lg text-slate-900 leading-tight">ICET Muvattupuzha</h1>
                     <p id="navSub" class="text-xs text-slate-500">Mulavoor P.O., Muvattupuzha, Kerala</p>
                 </div>
-            </div>
             <div id="campusWeather" aria-label="Campus weather">
                     <details class="campus-weather-panel">
                         <summary aria-label="Show campus weather"><span aria-hidden="true" class="campus-weather-icon">☀</span><span id="campusWeatherSummary">Campus weather</span><span class="campus-weather-chevron" aria-hidden="true">⌄</span></summary>
@@ -916,6 +915,7 @@ document.addEventListener('click', function(event) {
                             <a href="https://open-meteo.com/" target="_blank" rel="noopener noreferrer">Weather by Open-Meteo</a>
                         </div>
                     </details>
+            </div>
             </div>
             <button id="mobilePortalAccess" type="button" onclick="openPortalModal()" class="md:hidden inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-emerald-700 px-4 py-3 text-sm font-extrabold text-white shadow-sm transition hover:bg-emerald-800 focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:ring-offset-2" aria-label="Open portals"><i class="fa-solid fa-right-to-bracket" aria-hidden="true"></i><span>Portals</span><i class="fa-solid fa-arrow-right ml-auto" aria-hidden="true"></i></button>
             <!-- Desktop Links & Portal Buttons -->
@@ -9103,7 +9103,7 @@ async function requestMentorAppointment(event) {
             panel.classList.add('hidden');
             try {
                 const seenRelease = localStorage.getItem('ilahiaWhatsNewSeenRelease');
-                const isNew = seenRelease !== WHATS_NEW_RELEASE;
+                const isNew = Boolean(WHATS_NEW_RELEASE && seenRelease !== WHATS_NEW_RELEASE);
                 if (badge) badge.classList.toggle('hidden', !isNew);
             } catch (_) { if (badge) badge.classList.remove('hidden'); }
             refreshWhatsNewVisibility();
@@ -9153,7 +9153,7 @@ async function requestMentorAppointment(event) {
                 const fresh = unseen || Boolean(WHATS_NEW_RELEASE && localStorage.getItem('ilahiaWhatsNewSeenRelease') !== WHATS_NEW_RELEASE);
                 const panel = document.getElementById('whatsNewPanel');
                 const open = panel && !panel.classList.contains('hidden');
-                document.getElementById('whatsNewSection')?.classList.remove('hidden');
+                document.getElementById('whatsNewSection')?.classList.toggle('hidden', !fresh && !open);
                 document.getElementById('whatsNewBadge')?.classList.toggle('hidden', !fresh);
             } catch (_) {}
         }
@@ -21253,5 +21253,22 @@ body {background:var(--il-paper);color:var(--il-ink)}
  load();
 })();
 </script>
+<style id="campus-weather-layout">
+#mainNav > .max-w-7xl {align-items:center;gap:.75rem;}
+#mainNav #campusNavIdentity {display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:.65rem;min-width:0;margin:0;}
+#mainNav #campusNavIdentity > * {margin:0!important;min-width:0;}
+#mainNav #navTitle,#mainNav #navSub {overflow-wrap:anywhere;}
+#mainNav #campusWeather {position:relative;align-self:center;justify-self:start;z-index:80;}
+#mainNav #campusWeatherSummary {max-width:none;overflow:visible;text-overflow:clip;}
+@media(max-width:767px) {
+ #mainNav > .max-w-7xl {align-items:stretch;}
+ #mainNav #campusNavIdentity {grid-template-columns:auto minmax(0,1fr);gap:.35rem .65rem;}
+ #mainNav #campusWeather {grid-column:2;align-self:start;}
+ #mainNav #campusWeather .campus-weather-details {left:0;right:auto;}
+}
+@media(min-width:768px) and (max-width:1199px) {
+ #mainNav > .max-w-7xl {flex-wrap:wrap;justify-content:flex-start;}
+}
+</style>
 </body>
 </html>
