@@ -21308,20 +21308,28 @@ body {background:var(--il-paper);color:var(--il-ink)}
 })();
 </script>
 <style id="campus-weather-layout">
-#mainNav > .max-w-7xl {align-items:center;gap:.75rem;}
-#mainNav #campusNavIdentity {display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:.65rem;min-width:0;margin:0;}
+#mainNav > .max-w-7xl {align-items:center;gap:.75rem;flex-wrap:wrap;}
+#mainNav #campusNavIdentity {
+ display:grid;grid-template-columns:auto minmax(0,1fr) auto;
+ grid-template-areas:"logo identity weather";align-items:center;gap:.65rem;
+ min-width:0;margin:0;max-width:100%;flex:0 1 auto;
+}
 #mainNav #campusNavIdentity > * {margin:0!important;min-width:0;}
+#mainNav #navLogoBg {grid-area:logo;}
+#mainNav #campusNavIdentity > div:has(> #navTitle) {grid-area:identity;min-width:0;}
 #mainNav #navTitle,#mainNav #navSub {overflow-wrap:anywhere;}
-#mainNav #campusWeather {position:relative;align-self:center;justify-self:start;z-index:80;}
+#mainNav #campusWeather {grid-area:weather;position:relative;align-self:center;justify-self:start;z-index:80;}
 #mainNav #campusWeatherSummary {max-width:none;overflow:visible;text-overflow:clip;}
 @media(max-width:767px) {
- #mainNav > .max-w-7xl {align-items:stretch;}
- #mainNav #campusNavIdentity {grid-template-columns:auto minmax(0,1fr);gap:.35rem .65rem;}
- #mainNav #campusWeather {grid-column:2;align-self:start;}
- #mainNav #campusWeather .campus-weather-details {left:0;right:auto;}
-}
-@media(min-width:768px) and (max-width:1199px) {
- #mainNav > .max-w-7xl {flex-wrap:wrap;justify-content:flex-start;}
+ #mainNav > .max-w-7xl {align-items:stretch;flex-wrap:nowrap;}
+ #mainNav #campusNavIdentity {
+  grid-template-columns:auto minmax(0,1fr);
+  grid-template-areas:"logo identity" "logo weather";gap:.3rem .65rem;width:100%;
+ }
+ #mainNav #campusWeather {align-self:start;}
+ #mainNav #campusWeather .campus-weather-details {left:0;right:auto;width:min(19rem, calc(100vw - 6.5rem));max-width:none;}
+ #mainNav #campusWeather .campus-weather-panel summary {white-space:normal;}
+ #mainNav #navLogoBg {align-self:start;}
 }
 </style>
 </body>
