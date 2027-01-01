@@ -6558,8 +6558,11 @@ async function requestMentorAppointment(event) {
         }
         let quickActionSelectedIndex = 0;
         let quickActionItems = [];
+        function hasCampusCanteen(key) {
+            return ['icet', 'arts', 'poly', 'iti', 'law', 'pharmacy'].includes(key);
+        }
         function updateCanteenBookingAvailability(onInstitutePage = true) {
-            const unavailableCampus = onInstitutePage && ['school', 'kmlps'].includes(currentActiveKey);
+            const unavailableCampus = !onInstitutePage || !hasCampusCanteen(currentActiveKey);
             ['desktopCanteenBookingLink', 'mobileCanteenBookingLink', 'landingCanteenBookingLink'].forEach(id => {
                 const link = document.getElementById(id);
                 if (!link) return;
@@ -6578,7 +6581,7 @@ async function requestMentorAppointment(event) {
                 { label: 'Ask Tara', detail: 'Open the campus guide chat', icon: 'fa-comments', run: () => { openCampusGuideChat(); document.getElementById('chatInput')?.focus(); } }
             ];
             const institutePageOpen = !document.getElementById('collegeContent')?.classList.contains('hidden');
-            if (!(institutePageOpen && ['school', 'kmlps'].includes(currentActiveKey))) {
+            if (institutePageOpen && hasCampusCanteen(currentActiveKey)) {
                 items.splice(4, 0, { label: 'Campus Café · College Mess', detail: 'Browse menu, place an order and track pickup', icon: 'fa-utensils', run: () => openCanteenBookingPanel() });
             }
             document.querySelectorAll('#collegeSwitcherPanel .college-tab-btn').forEach(button => {
@@ -20063,6 +20066,7 @@ function findAlignmentPattern(matrix, alignmentPatternQuads, topRight, topLeft, 
     }
     if (routeCommand && /\b(mess|canteen|cafeteria|campus café|campus cafe|food menu)\b/i.test(query)) {
       if (!routeCampus) return { text: 'Choose or name an institute first, then ask me to open its Campus Café.' };
+      if (!hasCampusCanteen(routeCampus)) return { text: 'Campus Cafe ordering is not available for this institute.' };
       return { text: `Opening the Campus Café for ${collegeDatabase[routeCampus]?.shortName || 'this campus'}.`, action: async () => { if (askedCampus) switchCollegePage(routeCampus); openCanteenBookingPanel(); closeChat(); } };
     }
     if (routeCommand && /\b(course finder|find a course|find my course)\b/i.test(query)) {
@@ -20539,7 +20543,7 @@ function findAlignmentPattern(matrix, alignmentPatternQuads, topRight, topLeft, 
   frame?.addEventListener('load',window.notifyCampusDiningSessionChanged);
   window.openCanteenBookingPanel=function(){
     if(!panel||!frame)return;
-    if(!document.getElementById('collegeContent')?.classList.contains('hidden')&&['school','kmlps'].includes(currentActiveKey))return;
+    if(!hasCampusCanteen(currentActiveKey))return;
     frame.setAttribute('src','/canteen.html?embedded=1&campusKey='+encodeURIComponent(currentActiveKey));
     previousOverflow=document.body.style.overflow;
     panel.style.display='flex';

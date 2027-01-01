@@ -75,12 +75,18 @@ body{background:radial-gradient(ellipse at 85% 0%,#f2e5cd70,transparent 32%),var
 .filter-body input{accent-color:#17594a;width:18px;height:18px}
 .filter-foot{border-top:1px solid #e4ded3;border-bottom:0}
 @media(prefers-reduced-motion:reduce){.filter-sheet,.filter-scrim{transition:none}}
+</style><style>
+#diningSummary{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:10px 0;color:#245548;font-size:13px}
+#diningSummary button{border:1px solid #c5ddd1;border-radius:10px;background:#fff;color:#17594a;padding:8px 12px;font-weight:750}
+#filterCount[hidden],#clearDiningFilters[hidden]{display:none}
+#menuGrid .food-card:focus-within{box-shadow:0 0 0 2px #6c9c83}
+@media(max-width:560px){#diningSummary{font-size:12px}.filter-sheet{width:min(360px,92vw)}}
 </style></head><body>
 <header class="topbar"><a class="brand" href="/" onclick="return goCampus(event)" aria-label="Ilahia Campus Café campus dining"><img class="brand-logo" src="/assets/icons/ilahia-ecosystem-appicon-i-v35-512.png" alt="Ilahia Ecosystem I mark"><span class="brand-copy"><strong><span>Ilahia</span> <em>Campus Café</em></strong><small>Campus dining · Order ahead</small></span></a><div class="top-actions"><a class="back" href="/" onclick="return goCampus(event)">← Campus portal</a><button class="cart-top" onclick="openCart()">Your basket <b id="cartCount">0</b></button></div></header>
 <main class="wrap"><section class="hero"><div class="hero-content"><div class="eyebrow"><span class="live-dot"></span> COLLEGE MESS · ORDER AHEAD</div><h1>Good college meals.<br>More time for you.</h1><p>Browse your college mess menu, schedule a pickup, and follow your order from kitchen to counter.</p><div class="hero-meta"><span>🥗 Freshly prepared</span><span>⏱️ Choose a pickup time</span><span>💳 Pay at the college counter</span></div></div></section>
 <div id="sessionBanner" class="session-banner show"><span id="sessionMessage">Checking your campus sign-in…</span><button id="sessionAction" class="back" type="button" onclick="openLoginModal()">Sign in to order →</button></div>
 <div class="tabs"><button class="tab active" data-tab="menu" onclick="switchTab('menu')">🍴 Menu</button><button class="tab" data-tab="orders" onclick="switchTab('orders')">📦 My orders</button><button id="kitchenTab" class="tab hidden" data-tab="kitchen" onclick="switchTab('kitchen')">👩‍🍳 Kitchen queue</button></div>
-<section id="menuPanel" class="panel active"><div class="tools"><label class="search"><span>⌕</span><input id="search" type="search" placeholder="Search college mess dishes" oninput="renderMenu()"></label><div id="filters" class="filters"></div><button id="filterOpen" type="button" onclick="openDiningFilters()" aria-haspopup="dialog" aria-controls="filterDrawer">Filters <span id="filterCount" hidden></span></button></div><div id="diningShortcuts" aria-label="Quick menu filters"><button type="button" data-quick="all" aria-pressed="true">All picks</button><button type="button" data-quick="budget" aria-pressed="false">Under ₹50</button><button type="button" data-quick="fast" aria-pressed="false">Prep in 5 min</button><button type="button" data-quick="popular" aria-pressed="false">Popular</button></div><p id="menuResultCount" aria-live="polite"></p><div class="sectionhead"><div><h2>Today's college mess menu</h2><p>College meals and student favourites prepared on campus</p></div><select id="sort" class="sort" onchange="renderMenu()"><option value="popular">Sort: Popular</option><option value="price-low">Price: low to high</option><option value="price-high">Price: high to low</option></select></div><div id="menuGrid" class="cards"></div></section>
+<section id="menuPanel" class="panel active"><div class="tools"><label class="search"><span>⌕</span><input id="search" type="search" placeholder="Search college mess dishes" oninput="renderMenu()"></label><div id="filters" class="filters"></div><button id="filterOpen" type="button" onclick="openDiningFilters()" aria-haspopup="dialog" aria-controls="filterDrawer">Filters <span id="filterCount" hidden></span></button></div><div id="diningShortcuts" aria-label="Quick menu filters"><button type="button" data-quick="all" aria-pressed="true">All picks</button><button type="button" data-quick="budget" aria-pressed="false">Under ₹50</button><button type="button" data-quick="fast" aria-pressed="false">Prep in 5 min</button><button type="button" data-quick="popular" aria-pressed="false">Popular</button></div><div id="diningSummary"><p id="menuResultCount" aria-live="polite"></p><button type="button" id="clearDiningFilters" hidden onclick="clearAppliedDiningFilters()">Clear filters</button></div><div class="sectionhead"><div><h2>Today's college mess menu</h2><p>College meals and student favourites prepared on campus</p></div><select id="sort" class="sort" onchange="renderMenu()"><option value="popular">Sort: Popular</option><option value="price-low">Price: low to high</option><option value="price-high">Price: high to low</option></select></div><div id="menuGrid" class="cards"></div></section>
 <section id="ordersPanel" class="panel"><div class="sectionhead"><div><h2>Your orders</h2><p>Live status and pickup details linked to your campus account.</p></div><button class="secondary" onclick="loadOrders()">↻ Refresh</button></div><div id="ordersList"></div></section>
 <section id="kitchenPanel" class="panel"><div class="sectionhead"><div><h2>Kitchen queue</h2><p>Update orders as they move through preparation.</p></div><button class="secondary" onclick="loadOrders()">↻ Refresh</button></div><div id="kitchenList"></div></section>
 <footer class="footer"><span>Campus Café · College campus dining</span><span>Meals priced in INR · Pay online when enabled, or at the college counter</span></footer></main>
@@ -222,8 +228,15 @@ function applyDiningFilters(){
  quickPick="all";document.querySelectorAll("[data-quick]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.quick==="all")));
  renderFilters();renderMenu();closeDiningFilters();
 }
+function clearAppliedDiningFilters(){
+ diningDiet="all";diningBudget=false;diningFast=false;favoritesOnly=false;activeCategory="All";quickPick="all";
+ document.getElementById("sort").value="popular";document.getElementById("search").value="";
+ document.querySelectorAll("[data-quick]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.quick==="all")));
+ renderFilters();renderMenu();
+}
 function updateDiningFilterCount(){
  const n=Number(diningDiet!=="all")+Number(activeCategory!=="All")+Number(diningBudget)+Number(diningFast)+Number(favoritesOnly);
+ document.getElementById("clearDiningFilters").hidden=!(n||quickPick!=="all"||document.getElementById("search").value);
  const badge=document.getElementById("filterCount");badge.textContent=n?"("+n+")":"";badge.hidden=!n;
 }
 document.addEventListener("keydown",e=>{
