@@ -1614,6 +1614,9 @@ document.addEventListener('click', function(event) {
                             <div class="flex items-center gap-3"><span class="rounded-lg bg-emerald-800 p-3"><i class="fa-solid fa-compass text-xl"></i></span><div><h4 class="text-lg font-bold">Campus Hub</h4><p id="campusHubInstituteName" class="text-xs text-emerald-200">Your calendar, student services, and campus contacts.</p></div></div>
                             <div class="flex gap-2"><button onclick="loadCampusLife()" class="rounded-lg bg-emerald-800 px-3 py-2 text-xs font-semibold"><i class="fa-solid fa-rotate mr-1"></i>Refresh</button><button onclick="closeStudentCampusHub()" class="rounded-lg bg-white/10 px-3 py-2 text-xs font-semibold"><i class="fa-solid fa-arrow-left mr-1"></i>Back to portal</button></div>
                         </div>
+                        <section class="mb-4 rounded-xl border border-teal-200 bg-teal-50 p-4 shadow-sm" aria-labelledby="dailyBriefTitle">
+<div class="flex flex-wrap items-center justify-between gap-2"><div><p class="text-xs font-bold text-teal-800">Your personal overview</p><h5 id="dailyBriefTitle" class="text-lg font-bold">Daily briefing</h5></div><button type="button" onclick="refreshDailyBriefing()" class="rounded-lg border border-teal-300 bg-white px-3 py-2 text-xs font-bold">Refresh briefing</button></div>
+<div id="dailyBriefContent" class="mt-3 space-y-2 text-sm" aria-live="polite">Loading your briefing...</div></section>
                         <div class="grid grid-cols-1 gap-4 lg:grid-cols-2">
                             <section class="rounded-xl border border-blue-200 bg-white p-4 shadow-sm"><h5 class="font-bold text-slate-900"><i class="fa-solid fa-calendar-days mr-2 text-blue-700"></i>Campus calendar & reminders</h5><p class="my-2 text-[11px] text-slate-500">Campus events and mentor appointments appear with your study tasks. Tasks are tied to your student account and sync across devices.</p><h6 class="mb-2 mt-3 text-xs font-bold text-slate-800">Personal study planner</h6><form onsubmit="addPlannerReminder(event)" class="grid grid-cols-1 gap-2 rounded-lg bg-blue-50 p-3 sm:grid-cols-2"><label class="text-[11px] font-semibold">Study task<input id="plannerTitle" name="task" required maxlength="140" class="mt-1 w-full rounded-lg border border-slate-300 bg-white p-2" placeholder="Review lecture notes"></label><label class="text-[11px] font-semibold">Subject<input id="plannerSubject" name="subject" required maxlength="100" class="mt-1 w-full rounded-lg border border-slate-300 bg-white p-2" placeholder="Data structures"></label><label class="text-[11px] font-semibold">Due date<input id="plannerDate" name="dueDate" type="date" required class="mt-1 w-full rounded-lg border border-slate-300 bg-white p-2"></label><label class="text-[11px] font-semibold">Study block (minutes)<input id="plannerMinutes" name="minutes" type="number" min="5" max="600" step="5" value="30" required class="mt-1 w-full rounded-lg border border-slate-300 bg-white p-2"></label><label class="text-[11px] font-semibold">Priority<select id="plannerPriority" name="priority" class="mt-1 w-full rounded-lg border border-slate-300 bg-white p-2"><option value="normal">Normal</option><option value="high">High</option><option value="low">Low</option></select></label><div class="flex items-end"><button class="w-full rounded-lg bg-blue-700 px-3 py-2 text-xs font-bold text-white hover:bg-blue-800">Add to study plan</button></div></form><p id="studyPlanSummary" class="mt-3 text-[10px] font-semibold text-slate-600" aria-live="polite"></p><div id="studyPlanTaskList" class="mt-2 space-y-2" aria-live="polite"><p class="text-xs text-slate-500">Loading your study plan…</p></div><section class="mt-4 rounded-lg border border-amber-200 bg-amber-50 p-3"><div class="flex flex-wrap items-center justify-between gap-2"><div><h6 class="text-xs font-bold text-slate-900"><i class="fa-solid fa-bell mr-1 text-amber-700"></i>Teacher assignments & daily reminders</h6><p class="mt-1 text-[10px] text-slate-600">Assignment deadlines are shared by your teachers and added to your calendar.</p></div><div class="flex items-center gap-2"><label class="text-[10px] font-semibold">Daily reminder<input id="assignmentReminderTime" type="time" value="18:00" class="ml-1 rounded border border-amber-300 bg-white p-1.5"></label><button type="button" onclick="enableAssignmentNotifications()" class="rounded-lg bg-amber-700 px-3 py-2 text-[10px] font-bold text-white">Enable alerts</button></div></div><p id="assignmentReminderStatus" class="mt-2 text-[10px] text-slate-600" aria-live="polite">Daily alerts appear while this portal is open. Allow notifications when prompted.</p><div id="studentAssignmentList" class="mt-3 space-y-2" aria-live="polite"><p class="text-xs text-slate-500">Loading teacher assignments…</p></div></section><h6 class="mt-4 border-t border-slate-200 pt-3 text-xs font-bold text-slate-800">Campus calendar & reminders</h6><div id="campusCalendarList class="mt-2 space-y-2"><p class="text-xs text-slate-500">Loading your calendar…</p></div></section>
                             <section class="rounded-xl border border-violet-200 bg-white p-4 shadow-sm"><h5 class="font-bold text-slate-900"><i class="fa-solid fa-user-clock mr-2 text-violet-700"></i>Book a mentor appointment</h5><p class="my-2 text-[11px] text-slate-500">Choose a future time and explain what you need help with. Your mentor can approve or decline it.</p><form onsubmit="requestMentorAppointment(event)" class="space-y-2"><label class="block text-[11px] font-semibold">Topic<input id="mentorAppointmentTopic" required maxlength="120" class="mt-1 w-full rounded-lg border border-slate-300 p-2" placeholder="Course planning, assignment help…"></label><div class="grid grid-cols-2 gap-2"><label class="text-[11px] font-semibold">Date<input id="mentorAppointmentDate" type="date" required class="mt-1 w-full rounded-lg border border-slate-300 p-2"></label><label class="text-[11px] font-semibold">Time<input id="mentorAppointmentTime" type="time" required class="mt-1 w-full rounded-lg border border-slate-300 p-2"></label></div><label class="block text-[11px] font-semibold">What would you like to discuss?<textarea id="mentorAppointmentNote" required maxlength="800" rows="2" class="mt-1 w-full rounded-lg border border-slate-300 p-2" placeholder="A short note for your mentor"></textarea></label><button class="rounded-lg bg-violet-700 px-4 py-2 text-xs font-bold text-white">Send appointment request</button></form><div id="studentAppointmentList" class="mt-3 space-y-2"></div></section>
@@ -4559,6 +4562,49 @@ document.addEventListener('click', function(event) {
                 if (status) status.textContent = error.message || 'Could not sync all updates.';
             } finally { personalUpdatesLoading = false; }
         }
+        function briefingDateKey(date = new Date()) {
+            return [date.getFullYear(), String(date.getMonth()+1).padStart(2,'0'), String(date.getDate()).padStart(2,'0')].join('-');
+        }
+        function getDailyBriefingLines() {
+            if (currentSessionRole !== 'student' || !currentSessionUserId) return [];
+            const now = new Date(), today = briefingDateKey(now);
+            const clock = String(now.getHours()).padStart(2,'0') + ':' + String(now.getMinutes()).padStart(2,'0');
+            const day = now.getDay() || 7, lines = [];
+            const classes = (timetableSnapshot.startsWith(portalDataScope() + '|') ? studentTimetableItems : []).filter(x => Number(x.dayOfWeek) === day).sort((a,b) => a.startTime.localeCompare(b.startTime));
+            lines.push(['Classes today', !timetableSnapshot.startsWith(portalDataScope() + '|') ? 'Timetable not loaded yet. Try refreshing.' : classes.length ? classes.map(x => x.startTime + ' - ' + x.endTime + ' · ' + x.subject + (x.room ? ' · ' + x.room : '') + (x.startTime <= clock && x.endTime > clock ? ' (in progress)' : '')).join('\n') : 'No classes published for today.']);
+            const pending = (studentAssignmentsSnapshot.startsWith(portalDataScope()) ? studentClassAssignments : []).filter(x => !x.submitted).sort((a,b) => a.dueDate.localeCompare(b.dueDate));
+            lines.push(['Pending assignments', !studentAssignmentsSnapshot.startsWith(portalDataScope()) ? 'Assignments not loaded yet. Try refreshing.' : pending.length ? pending.slice(0,6).map(x => x.title + ' · ' + x.subject + ' · ' + (x.dueDate < today ? 'Overdue ' : 'Due ') + x.dueDate).join('\n') + (pending.length > 6 ? '\n+' + (pending.length-6) + ' more in Campus Hub' : '') : 'No pending assignments in the loaded list.']);
+            const events = (campusLifeScope === portalDataScope() ? campusLifeData.events || [] : []).filter(x => x.date === today).sort((a,b) => String(a.time || '').localeCompare(String(b.time || '')));
+            lines.push(['Campus events today', campusLifeScope !== portalDataScope() ? 'Campus updates not loaded yet. Try refreshing.' : events.length ? events.map(x => x.title + (x.time ? ' · ' + x.time : '') + (x.location ? ' · ' + x.location : '')).join('\n') : 'No events published for today.']);
+            const alerts = campusLifeScope === portalDataScope() ? campusLifeData.alerts || [] : [];
+            if (alerts.length) lines.push(['Campus alerts', alerts.slice(0,4).map(x => x.title || 'Campus alert').join('\n')]);
+            return lines;
+        }
+        let dailyBriefWeather = '', dailyBriefScope = '';
+        function renderDailyBriefing() {
+            const box = document.getElementById('dailyBriefContent');
+            if (!box || currentSessionRole !== 'student') return;
+            const lines = getDailyBriefingLines();
+            if (dailyBriefScope === portalDataScope() && dailyBriefWeather) lines.push(['Campus weather', dailyBriefWeather]);
+            box.replaceChildren();
+            const date = document.createElement('p'); date.className = 'font-semibold text-teal-900';
+            date.textContent = new Date().toLocaleDateString(undefined, {weekday:'long', month:'long', day:'numeric'});
+            box.append(date);
+            lines.forEach(([label, detail]) => {
+                const row = document.createElement('div'); row.className = 'rounded-lg border border-teal-100 bg-white p-3';
+                const title = document.createElement('strong'); title.textContent = label;
+                const content = document.createElement('p'); content.className = 'mt-1 whitespace-pre-line text-xs text-slate-700'; content.textContent = detail;
+                row.append(title, content); box.append(row);
+            });
+        }
+        async function refreshDailyBriefing() {
+            if (currentSessionRole !== 'student') return;
+            const scope = portalDataScope(), key = currentSessionCampusKey;
+            if (dailyBriefScope !== scope) { dailyBriefScope = scope; dailyBriefWeather = ''; }
+            await Promise.allSettled([loadCampusLife(), loadStudentAssignments(), loadStudentTimetable(),
+                (async () => { const weather = await window.getTaraWeatherAdvice?.(key); if (scope === portalDataScope()) dailyBriefWeather = weather || ''; })()]);
+            if (scope === portalDataScope()) renderDailyBriefing();
+        }
         function openStudentCampusHub() {
             if (currentSessionRole !== 'student') return;
             document.getElementById('studentCampusHubSection')?.classList.remove('hidden');
@@ -4572,7 +4618,7 @@ document.addEventListener('click', function(event) {
             const today = new Date();
             const localDate = new Date(today.getTime() - today.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
             for (const id of ['plannerDate', 'mentorAppointmentDate']) { const input = document.getElementById(id); if (input) input.min = localDate; }
-            renderLibraryCatalog(); renderVerifiedCampusContacts(); void loadCampusLife();
+            renderLibraryCatalog(); renderVerifiedCampusContacts(); void loadCampusLife(); void refreshDailyBriefing();
         }
         let campusHubRefreshTimer = null;
         let campusIssueStatusRefreshTimer = null;
@@ -19899,6 +19945,14 @@ function findAlignmentPattern(matrix, alignmentPatternQuads, topRight, topLeft, 
   }
   async function makeReply(question) {
     const english = await taraEnglishQuestion(question);
+    if (/\b(daily briefing|my briefing|my day|today(?:'s|s) schedule|what(?:'s| is) on today)\b/i.test(english)) {
+      if (currentSessionRole !== 'student') return 'Sign in to your student portal for your personal daily briefing.';
+      await refreshDailyBriefing();
+      if (currentSessionRole !== 'student') return 'Please sign in as a student to view your briefing.';
+      const lines = getDailyBriefingLines();
+      if (dailyBriefScope === portalDataScope() && dailyBriefWeather) lines.push(['Campus weather', dailyBriefWeather]);
+      return 'Here is your daily briefing:\n' + lines.map(([label, detail]) => label + ':\n' + detail).join('\n\n');
+    }
     const query = `${english} ${question}`.toLowerCase();
     if (/\b(admin(?:istrator)?(?: panel| dashboard| portal| login)?|webmaster dashboard)\b/.test(query)) {
       return 'Admin tools are reserved for authorized administrators. I can help with public campus information, news, events, and student portal destinations.';
