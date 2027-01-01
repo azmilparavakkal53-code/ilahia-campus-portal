@@ -21131,7 +21131,6 @@ body {background:var(--il-paper);color:var(--il-ink)}
   const moments = section('Campus moments', 'Approved campus photos shared by students.');
   const events = section('Upcoming events', 'Published events across the eight institutes.');
   const achievements = section('Trust achievements', 'Published awards and milestones.');
-  const interests = section('Explore by interest', 'Find an institute that matches your interests.');
   const timeline = section('Ilahia through the years', 'A few milestones in the Trust’s educational journey.');
   const empty = (el, message) => el.replaceChildren(node('p', message, 'td-muted'));
   function card(title, detail, image, action) {
@@ -21145,25 +21144,6 @@ body {background:var(--il-paper);color:var(--il-ink)}
     return el;
   }
   const instituteName = key => collegeDatabase[key]?.shortName || '';
-  const openInstitute = key => {
-    const button = node('button', 'Open ' + instituteName(key));
-    button.type = 'button'; button.onclick = () => navigateCollegePage(key); return button;
-  };
-  const groups = [
-    ['Engineering', ['icet','poly']], ['Arts & Management', ['arts']],
-    ['Law', ['law']], ['Pharmacy', ['pharmacy']],
-    ['Vocational training', ['iti']], ['School education', ['school','kmlps']]
-  ];
-  const results = node('div', '', 'td-results');
-  const tabs = node('div', '', 'td-tabs');
-  function selectGroup(index) {
-    [...tabs.children].forEach((button, i) => button.setAttribute('aria-pressed', String(i === index)));
-    results.replaceChildren(...groups[index][1].filter(key => collegeDatabase[key]).map(key => openInstitute(key)));
-  }
-  groups.forEach(([label], index) => {
-    const button = node('button', label); button.type = 'button'; button.onclick = () => selectGroup(index); tabs.append(button);
-  });
-  interests.append(tabs, results); selectGroup(0);
   const years = [ ['1992', 'Ilahia Trust established'], ['1995', 'Ilahia College of Arts & Science began'],
     ['2002', 'Ilahia College of Engineering & Technology established'], ['2020', 'Ilahia Polytechnic College established'] ];
   timeline.append(...years.map(([year, title]) => card(year, title)));
