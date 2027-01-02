@@ -81,6 +81,49 @@ body{background:radial-gradient(ellipse at 85% 0%,#f2e5cd70,transparent 32%),var
 #filterCount[hidden],#clearDiningFilters[hidden]{display:none}
 #menuGrid .food-card:focus-within{box-shadow:0 0 0 2px #6c9c83}
 @media(max-width:560px){#diningSummary{font-size:12px}.filter-sheet{width:min(360px,92vw)}}
+</style><style id="mobile-dining-layout">
+@media(max-width:640px){
+ .topbar{height:auto;min-height:58px;padding:7px max(12px,env(safe-area-inset-right)) 7px max(12px,env(safe-area-inset-left))}
+ .brand-logo{width:32px;height:36px}.brand-copy strong{font-size:12px}.brand-copy strong em{font-size:14px}
+ .top-actions .back{font-size:0;width:40px;height:40px;display:grid;place-items:center;padding:0}
+ .top-actions .back::after{content:"←";font-size:20px}
+ .cart-top{min-height:40px;white-space:nowrap}
+ .wrap{padding:12px 12px calc(88px + env(safe-area-inset-bottom))}
+ .hero{padding:18px 16px;border-radius:17px}.hero h1{font-size:clamp(26px,7vw,36px);line-height:1.1}
+ .hero p{font-size:13px;line-height:1.5}.hero-meta{gap:5px;margin-top:10px}.hero-meta span{font-size:9px;padding:4px 7px}
+ .session-banner.show{margin:10px 0;padding:10px;gap:8px;flex-direction:row;align-items:center}
+ .session-banner button{flex-shrink:0;min-height:40px}
+ .tabs{position:sticky;top:58px;z-index:8;margin:10px 0;background:#fffdf9;padding:3px;border-radius:10px}
+ .tab{min-height:40px;flex:1;padding:8px;font-size:12px}
+ #menuPanel .tools{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+ #menuPanel .search{min-width:0;flex:1 1 calc(100% - 105px);max-width:none}
+ #menuPanel .search input{min-height:44px;padding-left:32px}
+ #filterOpen{order:1;min-height:44px;padding:8px 12px}
+ #filters{order:2;width:100%;display:flex;flex-wrap:nowrap;overflow:auto;padding-bottom:4px;gap:6px}
+ #filters .chip,#diningShortcuts button{flex:none;min-height:38px;white-space:nowrap}
+ #diningShortcuts{margin:8px 0;gap:6px}
+ .sectionhead{margin:10px 0;align-items:center}.sectionhead h2{font-size:18px}.sectionhead p{font-size:11px}
+ .sectionhead .sort{max-width:115px;font-size:11px!important;padding:8px 5px;min-height:38px}
+ .cards{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+ .food-card{border-radius:14px;min-width:0}.food-art{height:clamp(95px,29vw,160px)}
+ .food-title{font-size:13px;line-height:1.25}.price{font-size:13px}
+ .food-info{padding:9px}.food-desc{font-size:11px;line-height:1.35}
+ .food-details{font-size:11px}.food-details summary{min-height:30px}
+ .card-bottom{gap:5px}.card-bottom .qty{font-size:10px;width:100%}
+ .add,.food-quantity button{min-height:42px}.add{width:100%;font-size:12px}
+ .food-quantity{width:100%;justify-content:space-between}.food-quantity button{width:38px}
+ .fav{width:34px;height:34px}.food-badge{max-width:calc(100% - 42px)}
+ .dock{bottom:calc(8px + env(safe-area-inset-bottom));padding:9px 10px;border-radius:13px;gap:7px}
+ .dock-detail{min-width:0}.dock-detail small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+ .dock button{min-height:42px;padding:8px 10px;white-space:nowrap}
+ .modal-backdrop{padding:0;align-items:flex-end}.modal{max-height:92dvh;border-radius:18px 18px 0 0;width:100%}
+ .modalbody{padding:12px 14px calc(14px + env(safe-area-inset-bottom))}
+ .modalhead{padding:12px 14px}.close{width:40px;height:40px}
+ .checkout-actions button,.field{min-height:44px}
+ .filter-sheet{width:min(340px,92vw)}.filter-body label{min-height:44px}
+ .filter-foot button{min-height:44px}
+}
+@media(max-width:340px){.cards{grid-template-columns:1fr}.food-art{height:135px}.brand-copy strong em{font-size:12px}}
 </style></head><body>
 <header class="topbar"><a class="brand" href="/" onclick="return goCampus(event)" aria-label="Ilahia Campus Café campus dining"><img class="brand-logo" src="/assets/icons/ilahia-ecosystem-appicon-i-v35-512.png" alt="Ilahia Ecosystem I mark"><span class="brand-copy"><strong><span>Ilahia</span> <em>Campus Café</em></strong><small>Campus dining · Order ahead</small></span></a><div class="top-actions"><a class="back" href="/" onclick="return goCampus(event)">← Campus portal</a><button class="cart-top" onclick="openCart()">Your basket <b id="cartCount">0</b></button></div></header>
 <main class="wrap"><section class="hero"><div class="hero-content"><div class="eyebrow"><span class="live-dot"></span> COLLEGE MESS · ORDER AHEAD</div><h1>Good college meals.<br>More time for you.</h1><p>Browse your college mess menu, schedule a pickup, and follow your order from kitchen to counter.</p><div class="hero-meta"><span>🥗 Freshly prepared</span><span>⏱️ Choose a pickup time</span><span>💳 Pay at the college counter</span></div></div></section>
