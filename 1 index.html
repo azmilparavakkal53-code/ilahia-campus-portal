@@ -21409,5 +21409,55 @@ body {background:var(--il-paper);color:var(--il-ink)}
  #mainNav #navLogoBg {align-self:start;}
 }
 </style>
+<style id="whole-site-phone-layout">
+@media(max-width:767px){
+ html{scroll-padding-top:7rem;-webkit-text-size-adjust:100%}
+ body{overflow-x:clip}
+ #instituteLanding,#collegeContent,#mainNav{min-width:0;max-width:100%}
+ #instituteLanding{padding-inline:10px;padding-bottom:calc(80px + env(safe-area-inset-bottom))}
+ #trustWelcome{padding:18px 14px;border-radius:18px;overflow:hidden}
+ #trustWelcome h1{font-size:clamp(27px,7.4vw,38px);line-height:1.12;letter-spacing:-.035em}
+ #trustWelcome .mt-6 button,#homeQuickLinks > *{min-height:44px}
+ #trustWelcome .mt-7.grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+ #trustWelcome .mt-7.grid > div{min-width:0;padding:8px 6px}
+ #trustWelcome .mt-7.grid p{font-size:11px;line-height:1.35;letter-spacing:normal}
+ #homeQuickLinks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+ #homeQuickLinks > *{min-width:0;overflow-wrap:anywhere}
+ #trustSectionNav{position:static!important;display:flex;overflow-x:auto;gap:6px;scrollbar-width:thin}
+ #trustSectionNav > *{flex:none;min-height:40px;white-space:nowrap}
+ #trustDiscovery,#trustCampusStoriesGrid,#trustInstitutes{min-width:0}
+ #trustInstituteCardGrid .institute-card{min-width:0;overflow-wrap:anywhere}
+ #mainNav > .max-w-7xl{padding:8px 10px;gap:7px;align-items:stretch}
+ #mainNav #campusNavIdentity{width:100%;grid-template-columns:auto minmax(0,1fr);grid-template-areas:"logo identity" "logo weather";gap:4px 9px}
+ #mainNav #navTitle{font-size:16px;line-height:1.25}
+ #mainNav #navSub{font-size:12px;line-height:1.35}
+ #mainNav #campusWeather{grid-area:weather;justify-self:start;align-self:start}
+ #mainNav #campusWeather .campus-weather-details{left:0;right:auto;width:min(18rem,calc(100vw - 5rem))}
+ #mainNav #mobilePortalAccess{min-height:44px}
+ #mainNav #mobileNavActions{display:flex!important;flex-wrap:nowrap;overflow-x:auto;gap:6px;padding:2px 0 5px;scrollbar-width:thin}
+ #mobileNavActions > *{flex:none;min-height:42px;white-space:nowrap}
+ #collegeContent > header{padding:24px 14px;min-height:0}
+ #collegeContent > header h1,#collegeContent > header h2{font-size:clamp(26px,7vw,36px);line-height:1.13;overflow-wrap:anywhere}
+ #collegeContent .grid > *,#studentDashboardCard .grid > *,#teacherDashboardCard .grid > *,#adminDashboardCard .grid > *{min-width:0}
+ #collegeContent section{scroll-margin-top:8rem}
+ #portalModal,#adminModal{padding:max(5px,env(safe-area-inset-top)) 6px max(5px,env(safe-area-inset-bottom));align-items:center;overflow-y:auto}
+ #studentDashboardCard,#teacherDashboardCard,#adminDashboardCard{width:100%;max-width:100%;height:calc(100dvh - 12px);max-height:calc(100dvh - 12px);border-radius:12px;min-height:0}
+ #studentDashboardCard .overflow-y-auto,#teacherDashboardCard .overflow-y-auto,#adminSectionViewport{min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:12px}
+ #studentDashboardCard .grid,#teacherDashboardCard .grid,#adminDashboardCard .grid{grid-template-columns:minmax(0,1fr)}
+ #studentDashboardCard .grid > *,#teacherDashboardCard .grid > *,#adminDashboardCard .grid > *{grid-column:auto}
+ #studentCampusHubSection{padding:10px;overscroll-behavior:contain}
+ #studentCampusHubSection .grid{grid-template-columns:minmax(0,1fr)}
+ #portalModal input,#portalModal select,#portalModal textarea,#adminModal input,#adminModal select,#adminModal textarea{font-size:16px;max-width:100%}
+ #portalModal button,#adminModal button{touch-action:manipulation}
+ #portalModal table,#adminModal table{display:block;max-width:100%;overflow-x:auto}
+ #campusGuideWidget{right:max(8px,env(safe-area-inset-right))!important;bottom:max(8px,env(safe-area-inset-bottom))!important;left:auto!important;top:auto!important}
+ #chatWindow{width:min(360px,calc(100vw - 20px));max-height:70dvh;right:0}
+ #lilyConversation{left:8px;right:8px;bottom:max(8px,env(safe-area-inset-bottom));width:auto;max-width:none;max-height:90dvh}
+}
+@media(max-width:360px){
+ #trustWelcome .mt-7.grid{grid-template-columns:1fr}
+ #trustInstituteCardGrid{grid-template-columns:minmax(0,1fr)}
+}
+</style>
 </body>
 </html>
